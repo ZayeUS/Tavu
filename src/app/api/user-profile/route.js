@@ -1,0 +1,26 @@
+import { NextResponse } from 'next/server';
+import { pool } from '@/lib/db';
+
+export async function GET(req) {
+  const { searchParams } = new URL(req.url);
+  const uid = searchParams.get('uid');
+
+  if (!uid) {
+    return NextResponse.json({ message: 'Missing user ID' }, { status: 400 });
+  }
+
+  try {
+    const client = await pool.connect();
+    const result = await client.query('SELECT id, email, full_name, role, organization_id FROM users WHERE id = $1', [uid]);
+    client.release();
+
+    if (result.rows.length === 0) {
+      return NextResponse.json({ message: 'User not found' }, { status: 404 });
+    }
+
+    return NextResponse.json(result.rows[0]);
+  } catch (error) {
+    console.error('API Error:', error);
+    return NextResponse.json({ message: 'Failed to fetch user profile' }, { status: 500 });
+  }
+}

@@ -1,0 +1,52 @@
+import { NextResponse } from 'next/server';
+import { authAdmin } from '@/lib/firebase-admin';
+import { getAuth } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+
+async function verifyAuthAndGetEmail(request) {
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return { error: 'Unauthorized', status: 401 };
+    }
+    const idToken = authHeader.split('Bearer ')[1];
+    try {
+        const decodedToken = await authAdmin.verifyIdToken(idToken);
+        return { uid: decodedToken.uid, email: decodedToken.email };
+    } catch (error) {
+        return { error: 'Invalid token', status: 403 };
+    }
+}
+
+
+export async function POST(req) {
+    const authDetails = await verifyAuthAndGetEmail(req);
+    if (authDetails.error) {
+        return NextResponse.json({ message: authDetails.error }, { status: authDetails.status });
+    }
+
+    const { currentPassword, newPassword } = await req.json();
+    if (!currentPassword || !newPassword) {
+        return NextResponse.json({ message: 'All password fields are required' }, { status: 400 });
+    }
+
+    try {
+        // Firebase Admin SDK cannot directly verify a user's password.
+        // We must use the client SDK for re-authentication.
+        // This is a trade-off for security.
+        const userCredential = await signInWithEmailAndPassword(auth, authDetails.email, currentPassword);
+        
+        // If re-authentication is successful, update the password using the Admin SDK.
+        await authAdmin.updateUser(authDetails.uid, {
+            password: newPassword,
+        });
+
+        return NextResponse.json({ message: 'Password updated successfully' });
+    } catch (error) {
+        console.error('Password Change Error:', error);
+        if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            return NextResponse.json({ message: 'The current password you entered is incorrect.' }, { status: 401 });
+        }
+        return NextResponse.json({ message: 'Failed to change password.' }, { status: 500 });
+    }
+}
