@@ -3,6 +3,9 @@ import { authAdmin } from '@/lib/firebase-admin';
 import { getAuth } from "firebase/auth";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { admin } from '@/lib/firebase-admin';
+import { pool } from '@/lib/db';
+import { createAuditLog } from '@/lib/audit-log';
 
 async function verifyAuthAndGetEmail(request) {
     const authHeader = request.headers.get('authorization');
@@ -40,6 +43,26 @@ export async function POST(req) {
         await authAdmin.updateUser(authDetails.uid, {
             password: newPassword,
         });
+
+        const userId = authDetails.uid;
+
+        await admin.auth().updateUser(userId, { password: newPassword });
+        
+        const client = await pool.connect();
+        try {
+            const userResult = await client.query('SELECT email, organization_id FROM users WHERE id = $1', [userId]);
+            const user = userResult.rows[0];
+
+            await createAuditLog({
+                actorId: userId,
+                actorEmail: user.email,
+                organizationId: user.organization_id,
+                action: 'user.password.changed',
+                details: {}
+            });
+        } finally {
+            client.release();
+        }
 
         return NextResponse.json({ message: 'Password updated successfully' });
     } catch (error) {

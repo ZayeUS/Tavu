@@ -51,7 +51,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: oklch(0.6 0.2 285);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -62,7 +62,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.6 0.2 285);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -85,7 +85,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
+  --primary: oklch(0.7 0.2 285);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -96,7 +96,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: oklch(0.7 0.2 285);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -121,35 +121,134 @@
   }
 }
 
-.animated-gradient {
-  background: linear-gradient(-45deg,
-    oklch(0.98 0 0),  /* Light background */
-    oklch(0.96 0 0),  /* Slightly darker light */
-    oklch(0.94 0 0),  /* Even darker light */
-    oklch(0.97 0 0)   /* Light again */
-  );
-  background-size: 400% 400%;
-  animation: gradient 15s ease infinite;
-  transition: background 0.3s ease;
+.driverjs-theme.dark .driver-popover {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
 }
 
-.dark .animated-gradient {
-  background: linear-gradient(-45deg,
-    oklch(0.08 0 0),  /* Dark background */
-    oklch(0.12 0 0),  /* Slightly lighter dark */
-    oklch(0.05 0 0),  /* Very dark */
-    oklch(0.15 0 0)   /* Lighter dark */
-  );
+.driverjs-theme.dark .driver-popover-title {
+  color: hsl(var(--foreground));
 }
 
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
+.driverjs-theme.dark .driver-popover-description {
+  color: hsl(var(--muted-foreground));
+}
+
+.driverjs-theme.dark .driver-popover-progress-text {
+  color: hsl(var(--foreground));
+}
+
+.driverjs-theme.dark .driver-popover-navigation-btns .driver-popover-next-btn,
+.driverjs-theme.dark .driver-popover-navigation-btns .driver-popover-prev-btn {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.driverjs-theme.dark .driver-popover-navigation-btns .driver-popover-close-btn {
+  color: hsl(var(--muted-foreground));
+}
+
+.driverjs-theme.light .driver-popover {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.driverjs-theme.light .driver-popover-title {
+  color: hsl(var(--foreground));
+}
+
+.driverjs-theme.light .driver-popover-description {
+  color: hsl(var(--muted-foreground));
+}
+
+.driverjs-theme.light .driver-popover-progress-text {
+  color: hsl(var(--foreground));
+}
+
+.driverjs-theme.light .driver-popover-navigation-btns .driver-popover-next-btn,
+.driverjs-theme.light .driver-popover-navigation-btns .driver-popover-prev-btn {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.driverjs-theme.light .driver-popover-navigation-btns .driver-popover-close-btn {
+  color: hsl(var(--muted-foreground));
+}
+
+/* Custom animations for hero background */
+@keyframes gradient-x {
+  0%, 100% {
+    background-size: 400% 400%;
+    background-position: left center;
   }
   50% {
-    background-position: 100% 50%;
+    background-size: 400% 400%;
+    background-position: right center;
   }
-  100% {
-    background-position: 0% 50%;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
   }
+  33% {
+    transform: translateY(-20px) translateX(10px);
+  }
+  66% {
+    transform: translateY(-10px) translateX(-10px);
+  }
+}
+
+@keyframes float-delayed {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  33% {
+    transform: translateY(-15px) translateX(-15px);
+  }
+  66% {
+    transform: translateY(-25px) translateX(5px);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  50% {
+    transform: translateY(-30px) translateX(20px);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  33% {
+    transform: translateY(10px) translateX(-5px);
+  }
+  66% {
+    transform: translateY(20px) translateX(15px);
+  }
+}
+
+.animate-gradient-x {
+  animation: gradient-x 15s ease infinite;
+  background-size: 400% 400%;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-delayed 8s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 10s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 7s ease-in-out infinite;
 }

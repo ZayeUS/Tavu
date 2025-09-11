@@ -1,0 +1,80 @@
+import { NextResponse } from 'next/server';
+import { pool } from '@/lib/db';
+import { authAdmin as auth } from '@/lib/firebase-admin';
+
+async function verifyAdmin(req) {
+  const authHeader = req.headers.get('authorization');
+  if (!authHeader?.startsWith('Bearer ')) {
+    return { error: 'Unauthorized', status: 401 };
+  }
+  const token = authHeader.substring(7);
+  try {
+    const decodedToken = await auth.verifyIdToken(token);
+    const uid = decodedToken.uid;
+    const client = await pool.connect();
+    const result = await client.query('SELECT role, organization_id FROM users WHERE id = $1', [uid]);
+    client.release();
+    if (result.rows.length === 0 || result.rows[0].role !== 'admin') {
+      return { error: 'Forbidden', status: 403 };
+    }
+    return { uid, organizationId: result.rows[0].organization_id };
+  } catch (error) {
+    console.error('Error verifying token:', error);
+    return { error: 'Unauthorized', status: 401 };
+  }
+}
+
+export async function GET(req) {
+  const { error, status, organizationId } = await verifyAdmin(req);
+  if (error) {
+    return NextResponse.json({ message: error }, { status });
+  }
+
+  try {
+    const client = await pool.connect();
+    const result = await client.query('SELECT * FROM invitations WHERE organization_id = $1 AND expires_at > NOW()', [organizationId]);
+    client.release();
+    return NextResponse.json(result.rows);
+  } catch (err) {
+    console.error('API Error:', err);
+    return NextResponse.json({ message: 'Failed to fetch invitations' }, { status: 500 });
+  }
+}
+
+export async function POST(req) {
+    const { error, status } = await verifyAdmin(req);
+    if (error) {
+      return NextResponse.json({ message: error }, { status });
+    }
+  
+    const { invitationId } = await req.json();
+  
+    // This is a placeholder for the email sending logic
+    console.log(`Resending invitation for ID: ${invitationId}`);
+  
+    return NextResponse.json({ message: 'Invitation resent successfully' });
+  }
+  
+  export async function DELETE(req) {
+    const { error, status, organizationId } = await verifyAdmin(req);
+    if (error) {
+      return NextResponse.json({ message: error }, { status });
+    }
+  
+    const { invitationId } = await req.json();
+  
+    try {
+      const client = await pool.connect();
+      const result = await client.query('DELETE FROM invitations WHERE id = $1 AND organization_id = $2', [invitationId, organizationId]);
+      client.release();
+  
+      if (result.rowCount === 0) {
+        return NextResponse.json({ message: 'Invitation not found or you do not have permission to delete it.' }, { status: 404 });
+      }
+  
+      return NextResponse.json({ message: 'Invitation canceled successfully' });
+    } catch (err) {
+      console.error('API Error:', err);
+      return NextResponse.json({ message: 'Failed to cancel invitation' }, { status: 500 });
+    }
+  }

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from "framer-motion";
-import { Eye, EyeOff, CheckCircle, Loader2, Mail, Building, User, KeyRound } from "lucide-react";
+import { Eye, EyeOff, CheckCircle, Loader2, Mail, Building, User, KeyRound, ChevronLeft } from "lucide-react";
 import { auth } from "@/lib/firebase"; 
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import useUserStore from '@/lib/stores/useUserStore';
@@ -143,6 +144,13 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center animated-gradient px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
+       <Link href="/" className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50">
+          <Button variant="ghost">
+            <ChevronLeft className="h-4 w-4 mr-2" />
+            Home
+          </Button>
+       </Link>
+       
        {/* Theme Toggle */}
        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50">
          <ThemeToggle />
@@ -317,7 +325,7 @@ export default function AuthPage() {
               <Card className="bg-card/80 backdrop-blur-md border-primary/20 shadow-2xl">
                   <CardHeader className="text-center px-6 py-8 sm:px-8 sm:py-10">
                       <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Create a New Account</h2>
-                      <p className="text-sm sm:text-base text-muted-foreground">Join your team on NimbusDashboard.</p>
+                      <p className="text-sm sm:text-base text-muted-foreground">Join your team on Nimbus.</p>
                   </CardHeader>
                   <form onSubmit={handleSignUp}>
                       <CardContent className="px-6 sm:px-8 pb-6">

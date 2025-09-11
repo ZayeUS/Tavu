@@ -11,7 +11,13 @@ export async function GET(req) {
 
   try {
     const client = await pool.connect();
-    const result = await client.query('SELECT id, email, full_name, role, organization_id FROM users WHERE id = $1', [uid]);
+    const result = await client.query(
+      `SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, o.plan, o.name AS organization_name
+       FROM users u
+       LEFT JOIN organizations o ON u.organization_id = o.id
+       WHERE u.id = $1`,
+      [uid]
+    );
     client.release();
 
     if (result.rows.length === 0) {

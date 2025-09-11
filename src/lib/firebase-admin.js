@@ -13,3 +13,4 @@ if (!admin.apps.length) {
 const authAdmin = admin.auth();
 
 export { authAdmin };
+export default admin;

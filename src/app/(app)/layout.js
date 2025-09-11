@@ -13,12 +13,14 @@ import {
   LogOut,
   Loader2,
   User as UserIcon,
+  CreditCard,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from '@/components/ui/badge';
 import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
@@ -28,8 +30,7 @@ import { cn } from '@/lib/utils';
 export default function AppLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isLoading } = useUserStore();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const { user, isLoading, isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
@@ -58,9 +59,10 @@ export default function AppLayout({ children }) {
   }
 
   const navLinks = [
-    { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { href: '/organization', icon: Building2, label: 'Organization' },
-    { href: '/profile', icon: UserIcon, label: 'Profile' },
+    { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', id: 'nav-dashboard' },
+    { href: '/organization', icon: Building2, label: 'Organization', id: 'nav-organization' },
+    { href: '/billing', icon: CreditCard, label: 'Billing', id: 'nav-billing' },
+    { href: '/profile', icon: UserIcon, label: 'Profile', id: 'nav-profile' },
   ];
   
   const mobileNavVariants = {
@@ -82,7 +84,7 @@ export default function AppLayout({ children }) {
   const SidebarContent = ({ isMobile = false, onItemClick = () => {} }) => (
     <>
       <div className="flex items-center p-4 border-b">
-        <h1 className={cn("font-bold text-2xl", isSidebarCollapsed && !isMobile && "hidden")}>Nimbus</h1>
+        <h1 className={cn("font-bold text-2xl", isSidebarCollapsed && !isMobile && "hidden")}>Template</h1>
       </div>
       <motion.nav 
         className="flex-grow p-4 space-y-2"
@@ -101,10 +103,13 @@ export default function AppLayout({ children }) {
                 <SheetClose asChild>
                   <Button
                       asChild
-                      variant={pathname === link.href ? 'secondary' : 'ghost'}
-                      className="w-full justify-start"
+                      variant="ghost"
+                      className={cn(
+                        "w-full justify-start",
+                        pathname === link.href && "bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary"
+                      )}
                   >
-                      <Link href={link.href} className="flex items-center" onClick={onItemClick}>
+                      <Link id={`nav-${link.label.toLowerCase()}`} href={link.href} className="flex items-center" onClick={onItemClick}>
                           <link.icon className="h-5 w-5" />
                           <span className="ml-4">{link.label}</span>
                       </Link>
@@ -113,10 +118,14 @@ export default function AppLayout({ children }) {
               ) : (
                 <Button
                     asChild
-                    variant={pathname === link.href ? 'secondary' : 'ghost'}
-                    className={cn("w-full", isSidebarCollapsed && !isMobile ? 'justify-center' : 'justify-start')}
+                    variant="ghost"
+                    className={cn(
+                        "w-full",
+                        isSidebarCollapsed && !isMobile ? 'justify-center' : 'justify-start',
+                        pathname === link.href && "bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary"
+                    )}
                 >
-                    <Link href={link.href} className="flex items-center">
+                    <Link id={`nav-${link.label.toLowerCase()}`} href={link.href} className="flex items-center">
                         <link.icon className="h-5 w-5" />
                         <span className={cn("ml-4", isSidebarCollapsed && !isMobile && "hidden")}>{link.label}</span>
                     </Link>
@@ -126,17 +135,34 @@ export default function AppLayout({ children }) {
           </motion.div>
         ))}
       </motion.nav>
+      
+      <div className={cn("p-4 space-y-4 border-t", isSidebarCollapsed && !isMobile ? "hidden" : "block")}>
+        <div>
+          <p className="text-sm font-medium text-muted-foreground mb-2">Your Plan</p>
+          <div className="flex items-center justify-between">
+            <Badge variant="secondary">{user.plan ? user.plan.charAt(0).toUpperCase() + user.plan.slice(1) : 'Free'}</Badge>
+            {user.plan === 'free' && (
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/billing">Upgrade</Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="p-4 border-t">
         <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center w-full">
-                <Avatar className="h-8 w-8">
-                    <AvatarImage src={user.photoURL} />
-                    <AvatarFallback>{user.full_name ? user.full_name.charAt(0) : 'U'}</AvatarFallback>
-                </Avatar>
-                <div className={cn("ml-2 text-left", isSidebarCollapsed && !isMobile && "hidden")}>
-                    <p className="font-semibold text-sm">{user.full_name}</p>
-                    <p className="text-xs text-gray-500">{user.email}</p>
-                </div>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="flex items-center space-x-2" id="user-profile-menu">
+                    <Avatar className="h-8 w-8">
+                        <AvatarImage src={user.photoURL} />
+                        <AvatarFallback>{user.full_name ? user.full_name.charAt(0) : 'U'}</AvatarFallback>
+                    </Avatar>
+                    <div className={cn("ml-2 text-left", isSidebarCollapsed && !isMobile && "hidden")}>
+                        <p className="font-semibold text-sm">{user.full_name}</p>
+                        <p className="text-xs text-gray-500">{user.email}</p>
+                    </div>
+                </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56 mb-2 ml-2">
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
@@ -174,8 +200,9 @@ export default function AppLayout({ children }) {
         <header className="lg:hidden flex items-center justify-between p-4 bg-background border-b h-16">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu className="h-6 w-6" />
+              <Button variant="ghost" size="icon" className="md:hidden" id="mobile-sidebar-toggle">
+                <Menu />
+                <span className="sr-only">Toggle navigation menu</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-64 flex flex-col p-0">
@@ -185,7 +212,7 @@ export default function AppLayout({ children }) {
               <SidebarContent isMobile={true} onItemClick={() => {}} />
             </SheetContent>
           </Sheet>
-          <h1 className="font-bold text-xl">Nimbus</h1>
+          <h1 className="font-bold text-xl">Template</h1>
         </header>
         
         <header className="hidden lg:flex items-center justify-between p-4 bg-background border-b h-16">

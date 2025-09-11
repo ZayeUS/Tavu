@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
@@ -19,14 +20,12 @@ export default function ProfilePage() {
   // Profile state
   const [fullName, setFullName] = useState('');
   const [isSavingName, setIsSavingName] = useState(false);
-  const [nameStatus, setNameStatus] = useState('');
 
   // Password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [isSavingPassword, setIsSavingPassword] = useState(false);
-  const [passwordStatus, setPasswordStatus] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -37,8 +36,7 @@ export default function ProfilePage() {
   const handleNameSave = async (e) => {
     e.preventDefault();
     setIsSavingName(true);
-    setNameStatus('');
-    try {
+    const promise = async () => {
         const token = await auth.currentUser.getIdToken();
         const response = await fetch('/api/profile/update-name', {
             method: 'POST',
@@ -50,24 +48,26 @@ export default function ProfilePage() {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message);
-        await fetchUser(user.id); // Refresh user data in store
-        setNameStatus('Profile saved successfully!');
-    } catch (error) {
-        setNameStatus(error.message);
-    } finally {
-        setIsSavingName(false);
-    }
+        await fetchUser(user.id);
+    };
+    
+    toast.promise(promise(), {
+        loading: 'Saving changes...',
+        success: 'Profile saved successfully!',
+        error: (err) => err.message,
+        finally: () => setIsSavingName(false)
+    });
   };
   
   const handlePasswordChange = async (e) => {
       e.preventDefault();
       if(newPassword !== confirmNewPassword) {
-          setPasswordStatus("New passwords do not match.");
+          toast.error("New passwords do not match.");
           return;
       }
       setIsSavingPassword(true);
-      setPasswordStatus('');
-      try {
+
+      const promise = async () => {
           const token = await auth.currentUser.getIdToken();
           const response = await fetch('/api/profile/change-password', {
               method: 'POST',
@@ -79,15 +79,17 @@ export default function ProfilePage() {
           });
           const data = await response.json();
           if(!response.ok) throw new Error(data.message);
-          setPasswordStatus("Password changed successfully!");
           setCurrentPassword('');
           setNewPassword('');
           setConfirmNewPassword('');
-      } catch (error) {
-          setPasswordStatus(error.message);
-      } finally {
-          setIsSavingPassword(false);
-      }
+      };
+
+      toast.promise(promise(), {
+          loading: 'Changing password...',
+          success: 'Password changed successfully!',
+          error: (err) => err.message,
+          finally: () => setIsSavingPassword(false)
+      });
   };
 
   const isNameChanged = user ? fullName !== user.full_name : false;
@@ -106,14 +108,11 @@ export default function ProfilePage() {
                     <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
                 </div>
             </CardContent>
-            <CardFooter className="border-t px-6 py-4">
-                <div className="flex justify-between items-center w-full">
-                    <p className="text-sm text-muted-foreground">{nameStatus}</p>
-                    <Button type="submit" disabled={!isNameChanged || isSavingName}>
-                        {isSavingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Changes
-                    </Button>
-                </div>
+            <CardFooter className="border-t px-6 py-4 flex justify-end">
+                <Button type="submit" disabled={!isNameChanged || isSavingName}>
+                    {isSavingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save Changes
+                </Button>
             </CardFooter>
         </form>
       </Card>
@@ -138,14 +137,11 @@ export default function ProfilePage() {
                     <Input id="confirmNewPassword" type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} />
                 </div>
             </CardContent>
-            <CardFooter className="border-t px-6 py-4">
-                <div className="flex justify-between items-center w-full">
-                    <p className="text-sm text-muted-foreground">{passwordStatus}</p>
-                    <Button type="submit" disabled={isSavingPassword}>
-                        {isSavingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Change Password
-                    </Button>
-                </div>
+            <CardFooter className="border-t px-6 py-4 flex justify-end">
+                <Button type="submit" disabled={isSavingPassword}>
+                    {isSavingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Change Password
+                </Button>
             </CardFooter>
         </form>
       </Card>

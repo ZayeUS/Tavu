@@ -3,6 +3,9 @@ import { pool } from '@/lib/db';
 import { authAdmin } from '@/lib/firebase-admin';
 import { Resend } from 'resend';
 import crypto from 'crypto';
+import { admin } from '@/lib/firebase-admin';
+import { sendInvitationEmail } from '@/lib/email';
+import { createAuditLog } from '@/lib/audit-log';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -65,6 +68,14 @@ export async function POST(req) {
             to: 'ujj.code@gmail.com', // Per project constraint
             subject: 'You have been invited to join an organization on NimbusDashboard',
             html: `<p>You have been invited to join an organization. Click the link to accept: <a href="${inviteLink}">${inviteLink}</a></p>`,
+        });
+
+        await createAuditLog({
+            actorId: admin.uid,
+            actorEmail: 'admin@example.com', // Placeholder, replace with actual admin email
+            organizationId: organization_id,
+            action: 'user.invited',
+            details: { invitedEmail: inviteeEmail }
         });
 
         return NextResponse.json({ message: 'Invitation sent successfully' }, { status: 200 });

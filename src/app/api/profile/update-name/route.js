@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
+import { admin } from '@/lib/firebase-admin';
 import { pool } from '@/lib/db';
-import { authAdmin } from '@/lib/firebase-admin';
+import { createAuditLog } from '@/lib/audit-log';
 
 async function verifyAuth(request) {
     const authHeader = request.headers.get('authorization');
@@ -9,7 +10,7 @@ async function verifyAuth(request) {
     }
     const idToken = authHeader.split('Bearer ')[1];
     try {
-        const decodedToken = await authAdmin.verifyIdToken(idToken);
+        const decodedToken = await admin.auth().verifyIdToken(idToken);
         return { uid: decodedToken.uid };
     } catch (error) {
         return { error: 'Invalid token', status: 403 };
@@ -30,7 +31,18 @@ export async function POST(req) {
     const client = await pool.connect();
     try {
         await client.query('UPDATE users SET full_name = $1 WHERE id = $2', [fullName, auth.uid]);
-        await authAdmin.updateUser(auth.uid, { displayName: fullName });
+        await admin.auth().updateUser(auth.uid, { displayName: fullName });
+        
+        const userResult = await client.query('SELECT email, organization_id FROM users WHERE id = $1', [auth.uid]);
+        const user = userResult.rows[0];
+
+        await createAuditLog({
+            actorId: auth.uid,
+            actorEmail: user.email,
+            organizationId: user.organization_id,
+            action: 'user.profile.updated',
+            details: { changedField: 'Full Name' }
+        });
         
         return NextResponse.json({ message: 'Profile updated successfully' });
     } catch (error) {
