@@ -44,11 +44,12 @@ export default function AuthPage() {
   const { user, isLoading, fetchUser } = useUserStore();
 
   useEffect(() => {
-    if (user && !isLoading) {
+    // Redirect to dashboard if user is already logged in
+    if (user) {
       router.push('/dashboard');
     }
-  }, [user, isLoading, router]);
-  
+  }, [user, router]);
+
    useEffect(() => {
     if (success) {
       const timer = setTimeout(() => {

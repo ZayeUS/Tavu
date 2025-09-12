@@ -5,10 +5,6 @@ export const useUserStore = create((set, get) => ({
   isLoading: true,
   isSidebarCollapsed: false,
   fetchUser: async (uid) => {
-    if (get().user?.id === uid && !get().isLoading) {
-      return;
-    }
-    
     if (!uid) {
         return set({ user: null, isLoading: false });
     }

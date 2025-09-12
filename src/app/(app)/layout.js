@@ -43,6 +43,9 @@ export default function AppLayout({ children }) {
     setIsLoggingOut(true);
     try {
       await signOut(auth);
+      // The onAuthStateChanged listener in AuthStateProvider will handle clearing the user state
+      // but we can also clear it here immediately for a faster UI response.
+      useUserStore.getState().clearUser();
       router.push('/auth');
     } catch (error) {
       console.error('Logout Error:', error);
@@ -136,42 +139,46 @@ export default function AppLayout({ children }) {
         ))}
       </motion.nav>
       
-      <div className={cn("p-4 space-y-4 border-t", isSidebarCollapsed && !isMobile ? "hidden" : "block")}>
-        <div>
-          <p className="text-sm font-medium text-muted-foreground mb-2">Your Plan</p>
-          <div className="flex items-center justify-between">
-            <Badge variant="secondary">{user.plan ? user.plan.charAt(0).toUpperCase() + user.plan.slice(1) : 'Free'}</Badge>
-            {user.plan === 'free' && (
-              <Button asChild size="sm" variant="ghost">
-                <Link href="/billing">Upgrade</Link>
-              </Button>
-            )}
+      {user && (
+        <>
+          <div className={cn("p-4 space-y-4 border-t", isSidebarCollapsed && !isMobile ? "hidden" : "block")}>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground mb-2">Your Plan</p>
+              <div className="flex items-center justify-between">
+                <Badge variant="secondary">{user.plan ? user.plan.charAt(0).toUpperCase() + user.plan.slice(1) : 'Free'}</Badge>
+                {user.plan === 'free' && (
+                  <Button asChild size="sm" variant="ghost">
+                    <Link href="/billing">Upgrade</Link>
+                  </Button>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div className="p-4 border-t">
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center space-x-2" id="user-profile-menu">
-                    <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.photoURL} />
-                        <AvatarFallback>{user.full_name ? user.full_name.charAt(0) : 'U'}</AvatarFallback>
-                    </Avatar>
-                    <div className={cn("ml-2 text-left", isSidebarCollapsed && !isMobile && "hidden")}>
-                        <p className="font-semibold text-sm">{user.full_name}</p>
-                        <p className="text-xs text-gray-500">{user.email}</p>
-                    </div>
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56 mb-2 ml-2">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <Link href="/profile"><DropdownMenuItem>Profile</DropdownMenuItem></Link>
-                <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+          <div className="p-4 border-t">
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="flex items-center space-x-2" id="user-profile-menu">
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={user.photoURL} />
+                            <AvatarFallback>{user.full_name ? user.full_name.charAt(0) : 'U'}</AvatarFallback>
+                        </Avatar>
+                        <div className={cn("ml-2 text-left", isSidebarCollapsed && !isMobile && "hidden")}>
+                            <p className="font-semibold text-sm">{user.full_name}</p>
+                            <p className="text-xs text-gray-500">{user.email}</p>
+                        </div>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 mb-2 ml-2">
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <Link href="/profile"><DropdownMenuItem>Profile</DropdownMenuItem></Link>
+                    <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </>
+      )}
     </>
   );
 

@@ -102,6 +102,7 @@ export default function DashboardPage() {
   const { user, fetchUser } = useUserStore();
   const [isTourDialogOpen, setIsTourDialogOpen] = useState(false);
   const [startTour, setStartTour] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const { isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
 
   const completeOnboarding = async () => {
@@ -120,10 +121,19 @@ export default function DashboardPage() {
   useOnboardingTour(startTour, completeOnboarding);
 
   useEffect(() => {
-    if (user && !user.onboarding_completed) {
+    const checkIsMobile = () => {
+        setIsMobile(window.innerWidth < 768);
+    }
+    checkIsMobile();
+    window.addEventListener('resize', checkIsMobile);
+    return () => window.removeEventListener('resize', checkIsMobile);
+  }, []);
+
+  useEffect(() => {
+    if (user && !user.onboarding_completed && !isMobile) {
       setIsTourDialogOpen(true);
     }
-  }, [user]);
+  }, [user, isMobile]);
 
   const handleStartTour = () => {
     setIsTourDialogOpen(false);
