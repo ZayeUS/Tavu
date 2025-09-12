@@ -158,16 +158,27 @@ export default function AppLayout({ children }) {
           <div className="p-4 border-t">
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="flex items-center space-x-2" id="user-profile-menu">
-                        <Avatar className="h-8 w-8">
-                            <AvatarImage src={user.photoURL} />
-                            <AvatarFallback>{user.full_name ? user.full_name.charAt(0) : 'U'}</AvatarFallback>
-                        </Avatar>
-                        <div className={cn("ml-2 text-left", isSidebarCollapsed && !isMobile && "hidden")}>
-                            <p className="font-semibold text-sm">{user.full_name}</p>
-                            <p className="text-xs text-gray-500">{user.email}</p>
-                        </div>
-                    </Button>
+                    <motion.div layout="position">
+                        <Button variant="ghost" className="flex items-center space-x-2" id="user-profile-menu">
+                            <Avatar className="h-8 w-8">
+                                <AvatarImage src={user.photoURL} />
+                                <AvatarFallback>{user.full_name ? user.full_name.charAt(0) : 'U'}</AvatarFallback>
+                            </Avatar>
+                            <AnimatePresence>
+                                {!isSidebarCollapsed && (
+                                    <motion.div 
+                                        className="ml-2 text-left"
+                                        initial={{ opacity: 0, width: 0 }}
+                                        animate={{ opacity: 1, width: 'auto', transition: { duration: 0.2, delay: 0.1 } }}
+                                        exit={{ opacity: 0, width: 0, transition: { duration: 0.2 } }}
+                                    >
+                                        <p className="font-semibold text-sm">{user.full_name}</p>
+                                        <p className="text-xs text-gray-500">{user.email}</p>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </Button>
+                    </motion.div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56 mb-2 ml-2">
                     <DropdownMenuLabel>My Account</DropdownMenuLabel>

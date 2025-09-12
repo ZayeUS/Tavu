@@ -12,16 +12,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-} from '@/components/ui/dialog';
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -56,6 +46,12 @@ import { toast } from 'sonner';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { useMembers } from '@/lib/hooks/useMembers';
+
+const InviteMemberDialog = dynamic(() => import('@/components/dialogs/InviteMemberDialog'), {
+    loading: () => <p>Loading...</p>,
+});
 
 function OrganizationPageSkeleton() {
     return (
@@ -91,43 +87,15 @@ function OrganizationPageSkeleton() {
   }
 
 export default function OrganizationPage() {
-  const [members, setMembers] = useState([]);
+  const { members, isLoading, isError, mutate } = useMembers();
   const [invitations, setInvitations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState(null);
   const [isRemoveAlertOpen, setIsRemoveAlertOpen] = useState(false);
   const currentUser = useUserStore(state => state.user);
-
-  const fetchMembers = async () => {
-    try {
-      const user = auth.currentUser;
-      if (!user) {
-        throw new Error('You must be logged in to view members.');
-      }
-      const token = await user.getIdToken();
-
-      const response = await fetch('/api/organization/members', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to fetch members.');
-      }
-
-      const data = await response.json();
-      setMembers(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const fetchInvitations = async () => {
     try {
@@ -156,7 +124,7 @@ export default function OrganizationPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-        await Promise.all([fetchMembers(), fetchInvitations()]);
+        await Promise.all([mutate(), fetchInvitations()]);
     } catch(err) {
         setError(err.message);
     } finally {
@@ -165,7 +133,7 @@ export default function OrganizationPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    fetchInvitations();
   }, []);
 
   const handleInvite = async (e) => {
@@ -188,7 +156,8 @@ export default function OrganizationPage() {
         if (!response.ok) throw new Error(data.message || 'Failed to send invite.');
         
         setInviteEmail('');
-        fetchData();
+        mutate(); // Revalidate the members list
+        fetchInvitations(); // Refresh invitations
         return data;
     };
 
@@ -196,27 +165,38 @@ export default function OrganizationPage() {
         loading: 'Sending invite...',
         success: (data) => data.message,
         error: (err) => err.message,
-        finally: () => setIsDialogOpen(false)
+        finally: () => setIsInviteDialogOpen(false)
     });
   };
 
   const handleUpdateRole = async (userId, newRole) => {
+    const originalMembers = [...members];
+    
+    mutate(
+      members.map(m => m.id === userId ? { ...m, role: newRole } : m),
+      false
+    );
+
     const promise = async () => {
-      const user = auth.currentUser;
-      if (!user) throw new Error('Authentication required.');
-      const token = await user.getIdToken();
+      try {
+        const user = auth.currentUser;
+        if (!user) throw new Error('Authentication required.');
+        const token = await user.getIdToken();
 
-      const response = await fetch('/api/organization/members/update-role', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ userId, newRole }),
-      });
+        const response = await fetch('/api/organization/members/update-role', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ userId, newRole }),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to update role.');
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Failed to update role.');
+        }
+      } catch (error) {
+        mutate(originalMembers, false);
+        throw error;
       }
-      fetchMembers();
     };
 
     toast.promise(promise(), {
@@ -248,7 +228,7 @@ export default function OrganizationPage() {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Failed to remove member.');
       }
-      fetchMembers();
+      mutate(); // Revalidate the members list
     };
     
     toast.promise(promise(), {
@@ -318,8 +298,8 @@ export default function OrganizationPage() {
     });
   };
 
-  if (loading) return <OrganizationPageSkeleton />;
-  if (error) return <div className="text-red-500">Error: {error}</div>;
+  if (isLoading) return <OrganizationPageSkeleton />;
+  if (isError) return <div className="text-red-500">Error: {isError.message}</div>;
 
   return (
     <div>
@@ -334,50 +314,28 @@ export default function OrganizationPage() {
                     </Link>
                 </Button>
             )}
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogTrigger asChild>
-                    <Button>Invite Member</Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
-                    <form onSubmit={handleInvite}>
-                        <DialogHeader>
-                        <DialogTitle>Invite a New Member</DialogTitle>
-                        <DialogDescription>
-                            Enter the email of the person you want to invite to your organization.
-                        </DialogDescription>
-                        </DialogHeader>
-                        <div className="grid gap-4 py-4">
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="email" className="text-right">
-                            Email
-                            </Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                value={inviteEmail}
-                                onChange={(e) => setInviteEmail(e.target.value)}
-                                className="col-span-3"
-                                required
-                            />
-                        </div>
-                        </div>
-                        <DialogFooter>
-                        <Button type="submit">Send Invite</Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <Button onClick={() => setIsInviteDialogOpen(true)}>Invite Member</Button>
         </div>
       </div>
 
-      {members.length === 0 ? (
+      {isInviteDialogOpen && (
+        <InviteMemberDialog
+          isOpen={isInviteDialogOpen}
+          onClose={() => setIsInviteDialogOpen(false)}
+          onSubmit={handleInvite}
+          email={inviteEmail}
+          setEmail={setInviteEmail}
+        />
+      )}
+
+      {members && members.length === 0 ? (
         <EmptyState
             icon={UserPlus}
             title="No team members yet"
             description="Invite your colleagues to collaborate."
             action={{
                 label: "Invite Member",
-                onClick: () => setIsDialogOpen(true)
+                onClick: () => setIsInviteDialogOpen(true)
             }}
         />
       ) : (
@@ -392,7 +350,7 @@ export default function OrganizationPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {members.map((member, index) => (
+              {members && members.map((member, index) => (
                 <TableRow key={`${member.id}-${index}`}>
                   <TableCell className="font-medium">{member.full_name}</TableCell>
                   <TableCell>{member.email}</TableCell>

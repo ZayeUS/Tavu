@@ -10,11 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
+import { useUser } from '@/lib/hooks/useUser';
 
 export default function ProfilePage() {
-  const { user, fetchUser } = useUserStore();
+  const { user, mutate, isLoading, isError } = useUser();
   const { theme, setTheme } = useTheme();
 
   // Profile state
@@ -36,7 +36,12 @@ export default function ProfilePage() {
   const handleNameSave = async (e) => {
     e.preventDefault();
     setIsSavingName(true);
+
+    const originalName = user.full_name;
+    mutate({ ...user, full_name: fullName }, false);
+
     const promise = async () => {
+      try {
         const token = await auth.currentUser.getIdToken();
         const response = await fetch('/api/profile/update-name', {
             method: 'POST',
@@ -48,7 +53,10 @@ export default function ProfilePage() {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message);
-        await fetchUser(user.id);
+      } catch (error) {
+        mutate({ ...user, full_name: originalName }, false);
+        throw error;
+      }
     };
     
     toast.promise(promise(), {
@@ -91,6 +99,14 @@ export default function ProfilePage() {
           finally: () => setIsSavingPassword(false)
       });
   };
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (isError) {
+    return <div>Error loading profile.</div>;
+  }
 
   const isNameChanged = user ? fullName !== user.full_name : false;
 

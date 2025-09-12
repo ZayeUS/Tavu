@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { admin } from '@/lib/firebase-admin';
+import admin from '@/lib/firebase-admin';
 import { pool } from '@/lib/db';
 import { createAuditLog } from '@/lib/audit-log';
 
