@@ -4,8 +4,9 @@ import { authAdmin } from '@/lib/firebase-admin';
 import { Resend } from 'resend';
 import crypto from 'crypto';
 import { admin } from '@/lib/firebase-admin';
-import { sendInvitationEmail } from '@/lib/email';
 import { createAuditLog } from '@/lib/audit-log';
+import { render } from '@react-email/render';
+import InvitationEmail from '@/emails/InvitationEmail';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -55,6 +56,12 @@ export async function POST(req) {
 
     const client = await pool.connect();
     try {
+        const orgResult = await client.query('SELECT name FROM organizations WHERE id = $1', [organization_id]);
+        if (orgResult.rows.length === 0) {
+            return NextResponse.json({ message: 'Organization not found' }, { status: 404 });
+        }
+        const organizationName = orgResult.rows[0].name;
+
         await client.query(
             'INSERT INTO invitations (email, organization_id, token, expires_at, invited_by_user_id) VALUES ($1, $2, $3, $4, $5)',
             [inviteeEmail, organization_id, token, expires_at, admin.uid]
@@ -63,11 +70,13 @@ export async function POST(req) {
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
         const inviteLink = `${appUrl}/accept-invite?token=${token}`;
         
+        const emailHtml = render(<InvitationEmail organizationName={organizationName} inviteLink={inviteLink} />);
+        
         await resend.emails.send({
             from: 'onboarding@resend.dev',
             to: 'ujj.code@gmail.com', // Per project constraint
-            subject: 'You have been invited to join an organization on NimbusDashboard',
-            html: `<p>You have been invited to join an organization. Click the link to accept: <a href="${inviteLink}">${inviteLink}</a></p>`,
+            subject: `You have been invited to join ${organizationName} on Template`,
+            html: emailHtml,
         });
 
         await createAuditLog({

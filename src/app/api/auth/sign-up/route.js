@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { Resend } from 'resend';
+import { render } from '@react-email/render';
+import WelcomeEmail from '@/emails/WelcomeEmail';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -29,11 +31,12 @@ export async function POST(req) {
     
     // Send welcome email
     try {
+        const emailHtml = render(<WelcomeEmail fullName={fullName} />);
         await resend.emails.send({
             from: 'onboarding@resend.dev',
             to: 'ujj.code@gmail.com',
-            subject: 'Welcome to NimbusDashboard!',
-            html: `<h1>Welcome, ${fullName}!</h1><p>Thank you for signing up for NimbusDashboard. We're excited to have you.</p>`,
+            subject: 'Welcome to Template!',
+            html: emailHtml,
         });
     } catch (emailError) {
         console.error('Resend Error:', emailError);
