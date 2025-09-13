@@ -23,13 +23,35 @@ export async function POST(req) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
+  const { fullName, profileUrl } = await req.json();
+
+  if (!fullName) {
+    return NextResponse.json({ message: 'Full name is required' }, { status: 400 });
+  }
+
+  const client = await pool.connect();
   try {
-    const client = await pool.connect();
+    await client.query('BEGIN');
+    
+    // Update name
+    await client.query('UPDATE users SET full_name = $1 WHERE id = $2', [fullName, uid]);
+    
+    // Update photo if provided
+    if (profileUrl) {
+      await client.query('UPDATE users SET profile_url = $1 WHERE id = $2', [profileUrl, uid]);
+    }
+    
+    // Mark onboarding as complete
     await client.query('UPDATE users SET onboarding_completed = TRUE WHERE id = $1', [uid]);
-    client.release();
+
+    await client.query('COMMIT');
+    
     return NextResponse.json({ message: 'Onboarding completed successfully' });
   } catch (error) {
+    await client.query('ROLLBACK');
     console.error('API Error:', error);
     return NextResponse.json({ message: 'Failed to complete onboarding' }, { status: 500 });
+  } finally {
+    client.release();
   }
 }

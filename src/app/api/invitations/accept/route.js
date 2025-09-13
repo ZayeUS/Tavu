@@ -2,59 +2,49 @@ import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { authAdmin } from '@/lib/firebase-admin';
 
-export async function POST(req) {
-  const { token, fullName, password } = await req.json();
+// Helper function to manage transactions, assuming you'll create a shared utility for this
+async function withTransaction(dbClient, callback) {
+  try {
+    await dbClient.query('BEGIN');
+    const result = await callback(dbClient);
+    await dbClient.query('COMMIT');
+    return result;
+  } catch (error) {
+    await dbClient.query('ROLLBACK');
+    throw error;
+  } finally {
+    dbClient.release();
+  }
+}
 
-  if (!token || !fullName || !password) {
+export async function POST(req) {
+  const { uid, token, fullName, profileUrl, organizationId } = await req.json();
+
+  if (!uid || !token || !fullName || !organizationId) {
     return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
   }
 
   const client = await pool.connect();
+
   try {
-    await client.query('BEGIN');
-
-    // Step 1: Re-verify the token and get invitation details
-    const inviteQuery = 'SELECT email, organization_id, role, expires_at FROM invitations WHERE token = $1';
-    const inviteResult = await client.query(inviteQuery, [token]);
-
-    if (inviteResult.rows.length === 0) {
-      throw new Error('Invalid or expired invitation token.');
-    }
-
-    const { email, organization_id, role, expires_at } = inviteResult.rows[0];
-
-    if (new Date(expires_at) < new Date()) {
-      throw new Error('Invitation has expired.');
-    }
-
-    // Step 2: Create the user in Firebase Auth
-    const userRecord = await authAdmin.createUser({
-      email,
-      password,
-      displayName: fullName,
+    const { email } = await authAdmin.getUser(uid);
+    
+    await withTransaction(client, async (txClient) => {
+      // 1. Update the user's details
+      const userQuery = `
+        UPDATE users 
+        SET full_name = $1, profile_url = $2, onboarding_completed = TRUE 
+        WHERE id = $3 AND organization_id = $4
+      `;
+      await txClient.query(userQuery, [fullName, profileUrl, uid, organizationId]);
+      
+      // 2. Delete the invitation
+      await txClient.query('DELETE FROM invitations WHERE token = $1', [token]);
     });
 
-    // Step 3: Create the user record in the database
-    const userQuery = 'INSERT INTO users (id, email, full_name, organization_id, role) VALUES ($1, $2, $3, $4, $5)';
-    await client.query(userQuery, [userRecord.uid, email, fullName, organization_id, role || 'member']);
-
-    // Step 4: Delete the invitation
-    await client.query('DELETE FROM invitations WHERE token = $1', [token]);
-
-    await client.query('COMMIT');
-
-    return NextResponse.json({ message: 'Account created successfully' }, { status: 201 });
+    return NextResponse.json({ message: 'Invitation accepted successfully' });
   } catch (error) {
-    await client.query('ROLLBACK');
-    console.error('Accept Invite Error:', error);
-    
-    // Check if the error is from Firebase (e.g., email already exists)
-    if (error.code === 'auth/email-already-exists') {
-        return NextResponse.json({ message: 'An account with this email already exists.' }, { status: 409 });
-    }
-    
-    return NextResponse.json({ message: error.message || 'Failed to accept invitation' }, { status: 500 });
-  } finally {
-    client.release();
+    console.error('Accept Invitation Error:', error);
+    return NextResponse.json({ message: 'Failed to accept invitation' }, { status: 500 });
   }
 }

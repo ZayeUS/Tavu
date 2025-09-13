@@ -85,7 +85,6 @@ export default function OnboardingPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
     
     // Ensure full name is not empty
     if (!fullName.trim()) {
@@ -94,44 +93,40 @@ export default function OnboardingPage() {
         return;
     }
     
+    setIsSubmitting(true);
     try {
-        let uploadedPhotoKey = null;
-        if (selectedFile) {
-            uploadedPhotoKey = await handleUpload();
-        }
+      let uploadedPhotoKey = null;
+      if (selectedFile) {
+        // Note: handleUpload is already an async function that uploads to S3
+        // and returns the key. It should not contain other business logic.
+        uploadedPhotoKey = await handleUpload();
+      }
 
-        const token = await auth.currentUser.getIdToken();
+      const token = await auth.currentUser.getIdToken();
+      
+      const response = await fetch('/api/user/complete-onboarding', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          fullName,
+          profileUrl: uploadedPhotoKey,
+        }),
+      });
 
-        // Update name
-        if (fullName !== user.full_name) {
-            await fetch('/api/profile/update-name', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ fullName }),
-            });
-        }
-
-        // Update photo if uploaded
-        if (uploadedPhotoKey) {
-            await fetch('/api/profile/update-photo', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ key: uploadedPhotoKey }),
-            });
-        }
-        
-        // Complete onboarding
-        await fetch('/api/user/complete-onboarding', {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` },
-        });
-        
-        await fetchUser(auth.currentUser.uid); // Re-fetch user data
-        clearAvatarCache(); // Ensure the new avatar is fetched next time it's needed
-        router.push('/dashboard'); // Redirect on success
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to complete onboarding.');
+      }
+      
+      await fetchUser(auth.currentUser.uid); // Re-fetch user data
+      clearAvatarCache(); // Ensure the new avatar is fetched next time it's needed
+      router.push('/dashboard'); // Redirect on success
     } catch (error) {
         console.error("Onboarding failed:", error);
-        toast.error("Failed to complete onboarding. Please try again.");
+        toast.error(error.message || "Failed to complete onboarding. Please try again.");
         setIsSubmitting(false); // Only set to false on error
     }
   };

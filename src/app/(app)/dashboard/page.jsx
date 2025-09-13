@@ -21,6 +21,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { RecentActivityCard } from './RecentActivityCard';
+
 
 function TeamMembersCard() {
     const [members, setMembers] = useState([]);
@@ -169,11 +171,7 @@ export default function DashboardPage() {
              <Card id="recent-activity-card">
                 <CardHeader><CardTitle>Recent Activity</CardTitle></CardHeader>
                 <CardContent>
-                    <EmptyState
-                        icon={Activity}
-                        title="No Recent Activity"
-                        description="Your team's recent actions will appear here."
-                    />
+                    <RecentActivityCard />
                 </CardContent>
             </Card>
         </motion.div>
