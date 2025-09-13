@@ -42,7 +42,8 @@ ADD COLUMN stripe_price_id TEXT,
 ADD COLUMN stripe_current_period_end TIMESTAMP WITH TIME ZONE;
 
 ALTER TABLE users
-ADD COLUMN onboarding_completed BOOLEAN DEFAULT FALSE;
+ADD COLUMN onboarding_completed BOOLEAN DEFAULT FALSE,
+ADD COLUMN profile_url TEXT;
 
 ALTER TABLE organizations
 ADD CONSTRAINT organizations_name_unique UNIQUE (name);

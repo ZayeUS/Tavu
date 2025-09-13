@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
 import { motion } from 'framer-motion';
 import { Sun, Moon, Loader2 } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -27,11 +29,88 @@ export default function ProfilePage() {
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
+  // Profile picture state
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
+
   useEffect(() => {
     if (user) {
       setFullName(user.full_name || '');
     }
   }, [user]);
+
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!selectedFile) return;
+
+    setIsUploading(true);
+    const promise = async () => {
+      try {
+        const token = await auth.currentUser.getIdToken();
+        
+        // 1. Get presigned URL
+        const presignedUrlResponse = await fetch('/api/profile/upload-url', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ fileType: selectedFile.type })
+        });
+
+        if (!presignedUrlResponse.ok) {
+          throw new Error('Failed to get presigned URL.');
+        }
+
+        const { url, key } = await presignedUrlResponse.json();
+
+        // 2. Upload file to S3
+        const uploadResponse = await fetch(url, {
+          method: 'PUT',
+          body: selectedFile,
+          headers: {
+            'Content-Type': selectedFile.type,
+          }
+        });
+
+        if (!uploadResponse.ok) {
+          throw new Error('Failed to upload file to S3.');
+        }
+        
+        // 3. Update user's profile_url in the database with the S3 key
+        const updatePhotoResponse = await fetch('/api/profile/update-photo', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ key })
+        });
+        
+        if (!updatePhotoResponse.ok) {
+            throw new Error('Failed to update profile photo.');
+        }
+
+        mutate({ ...user, profile_url: key });
+        setSelectedFile(null);
+      } catch (error) {
+        console.error('Upload failed:', error);
+        throw error;
+      }
+    };
+
+    toast.promise(promise(), {
+      loading: 'Uploading profile picture...',
+      success: 'Profile picture updated successfully!',
+      error: (err) => err.message,
+      finally: () => setIsUploading(false)
+    });
+  };
 
   const handleNameSave = async (e) => {
     e.preventDefault();
@@ -131,6 +210,28 @@ export default function ProfilePage() {
                 </Button>
             </CardFooter>
         </form>
+      </Card>
+
+      <Card>
+          <CardHeader>
+              <CardTitle>Profile Picture</CardTitle>
+              <CardDescription>Upload a new profile picture.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex items-center gap-4">
+            <SecureAvatar avatarKey={user?.profile_url} fallbackText={user?.full_name} className="h-20 w-20" />
+            <div className="flex-1 space-y-2">
+                <Input id="picture" type="file" accept="image/*" onChange={handleFileChange} />
+                <p className="text-sm text-muted-foreground">
+                    {selectedFile ? selectedFile.name : "Select a file to upload."}
+                </p>
+            </div>
+          </CardContent>
+          <CardFooter className="border-t px-6 py-4 flex justify-end">
+              <Button onClick={handleUpload} disabled={!selectedFile || isUploading}>
+                  {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Upload
+              </Button>
+          </CardFooter>
       </Card>
 
       <Card>

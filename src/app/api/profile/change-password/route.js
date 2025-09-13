@@ -3,7 +3,6 @@ import { authAdmin } from '@/lib/firebase-admin';
 import { getAuth } from "firebase/auth";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { admin } from '@/lib/firebase-admin';
 import { pool } from '@/lib/db';
 import { createAuditLog } from '@/lib/audit-log';
 
@@ -37,7 +36,7 @@ export async function POST(req) {
         // Firebase Admin SDK cannot directly verify a user's password.
         // We must use the client SDK for re-authentication.
         // This is a trade-off for security.
-        const userCredential = await signInWithEmailAndPassword(auth, authDetails.email, currentPassword);
+        await signInWithEmailAndPassword(auth, authDetails.email, currentPassword);
         
         // If re-authentication is successful, update the password using the Admin SDK.
         await authAdmin.updateUser(authDetails.uid, {
@@ -45,8 +44,6 @@ export async function POST(req) {
         });
 
         const userId = authDetails.uid;
-
-        await admin.auth().updateUser(userId, { password: newPassword });
         
         const client = await pool.connect();
         try {

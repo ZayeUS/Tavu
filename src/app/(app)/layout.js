@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { Badge } from '@/components/ui/badge';
 import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
@@ -36,6 +37,9 @@ export default function AppLayout({ children }) {
   useEffect(() => {
     if (!isLoading && !user) {
       router.push('/auth');
+    }
+    if (!isLoading && user && !user.onboarding_completed) {
+      router.push('/onboarding');
     }
   }, [user, isLoading, router]);
 
@@ -160,10 +164,7 @@ export default function AppLayout({ children }) {
                 <DropdownMenuTrigger asChild>
                     <motion.div layout="position">
                         <Button variant="ghost" className="flex items-center space-x-2" id="user-profile-menu">
-                            <Avatar className="h-8 w-8">
-                                <AvatarImage src={user.photoURL} />
-                                <AvatarFallback>{user.full_name ? user.full_name.charAt(0) : 'U'}</AvatarFallback>
-                            </Avatar>
+                            <SecureAvatar avatarKey={user.profile_url} fallbackText={user.full_name} className="h-8 w-8" />
                             <AnimatePresence>
                                 {!isSidebarCollapsed && (
                                     <motion.div 

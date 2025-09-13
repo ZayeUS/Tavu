@@ -1,0 +1,39 @@
+import { NextResponse } from 'next/server';
+import { authAdmin } from '@/lib/firebase-admin';
+import { s3Client } from '@/lib/s3';
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+
+export async function GET(req) {
+  try {
+    const token = req.headers.get('authorization')?.split('Bearer ')[1];
+    if (!token) {
+      return NextResponse.json({ message: 'Authentication required' }, { status: 401 });
+    }
+
+    try {
+      await authAdmin.verifyIdToken(token);
+    } catch (error) {
+      return NextResponse.json({ message: 'Invalid token' }, { status: 403 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const key = searchParams.get('key');
+
+    if (!key) {
+      return NextResponse.json({ message: 'S3 object key is required' }, { status: 400 });
+    }
+
+    const command = new GetObjectCommand({
+      Bucket: process.env.S3_BUCKET_NAME,
+      Key: key,
+    });
+
+    const url = await getSignedUrl(s3Client, command, { expiresIn: 3600 }); // URL expires in 1 hour
+
+    return NextResponse.json({ url }, { status: 200 });
+  } catch (error) {
+    console.error('Error generating presigned URL for viewing:', error);
+    return NextResponse.json({ message: 'Failed to generate presigned URL' }, { status: 500 });
+  }
+}
