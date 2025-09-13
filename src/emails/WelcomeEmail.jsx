@@ -5,30 +5,45 @@ import {
   Head,
   Heading,
   Html,
+  Img,
   Preview,
+  Section,
   Text,
+  Hr,
 } from "@react-email/components";
 import * as React from "react";
+
+const brandColor = "#7F22F2";
 
 export const WelcomeEmail = ({ fullName }) => (
   <Html>
     <Head />
-    <Preview>Welcome to Template!</Preview>
+    <Preview>Welcome Aboard!</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Welcome to Template, {fullName}!</Heading>
+        <Section style={{ textAlign: "center", marginBottom: "20px" }}>
+            {/* You can replace this with your actual logo URL */}
+            <Heading style={h1}>Welcome to Template</Heading>
+        </Section>
+        <Heading style={h2}>Welcome Aboard, {fullName}!</Heading>
         <Text style={text}>
-          Thank you for signing up. We're excited to have you on board.
+          We're thrilled to have you join our community. You're just one step away from getting started with our platform.
         </Text>
+        <Section style={{ textAlign: "center", margin: "32px 0" }}>
+          <Button
+            style={button}
+            href={process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000/dashboard'}
+          >
+            Go to Your Dashboard
+          </Button>
+        </Section>
         <Text style={text}>
-          To get started, please visit your dashboard.
+          If you have any questions or need help getting started, please don't hesitate to reach out to our support team.
         </Text>
-        <Button
-          style={button}
-          href={process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000/dashboard'}
-        >
-          Go to Dashboard
-        </Button>
+        <Hr style={hr} />
+        <Text style={footer}>
+          Template, Inc. | 123 Main St, San Francisco, CA 94105
+        </Text>
       </Container>
     </Body>
   </Html>
@@ -37,43 +52,60 @@ export const WelcomeEmail = ({ fullName }) => (
 export default WelcomeEmail;
 
 const main = {
-  backgroundColor: "#ffffff",
-  margin: "0 auto",
+  backgroundColor: "#f6f9fc",
   fontFamily:
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
 };
 
 const container = {
-  border: "1px solid #eaeaea",
-  borderRadius: "5px",
+  backgroundColor: "#ffffff",
+  border: "1px solid #f0f0f0",
+  borderRadius: "12px",
   margin: "40px auto",
-  padding: "20px",
-  width: "465px",
+  padding: "40px",
+  width: "480px",
 };
 
 const h1 = {
-  color: "#333",
-  fontSize: "24px",
-  fontWeight: "bold",
-  margin: "30px 0",
-  padding: "0",
+    color: "#1d1c1d",
+    fontSize: "32px",
+    fontWeight: "700",
+    margin: "0",
+};
+
+const h2 = {
+    color: "#1d1c1d",
+    fontSize: "24px",
+    fontWeight: "600",
+    margin: "0 0 20px",
 };
 
 const text = {
-  color: "#555",
-  fontSize: "14px",
+  color: "#5f5f5f",
+  fontSize: "16px",
   lineHeight: "24px",
 };
 
 const button = {
-  backgroundColor: "#000000",
-  borderRadius: "5px",
+  backgroundColor: brandColor,
+  borderRadius: "8px",
   color: "#fff",
-  fontSize: "12px",
+  fontSize: "16px",
   fontWeight: "bold",
   textDecoration: "none",
   textAlign: "center",
   display: "inline-block",
-  padding: "12px 20px",
+  padding: "14px 24px",
   width: "auto",
+};
+
+const hr = {
+    borderColor: "#e6ebf1",
+    margin: "20px 0",
+};
+
+const footer = {
+    color: "#8898aa",
+    fontSize: "12px",
+    lineHeight: "16px",
 };

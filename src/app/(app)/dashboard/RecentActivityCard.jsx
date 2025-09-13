@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { auth } from '@/lib/firebase';
 import { Badge } from '@/components/ui/badge';
+import { Activity } from 'lucide-react';
 
 const fetcher = async (url) => {
   const user = auth.currentUser;
@@ -96,6 +97,7 @@ export function RecentActivityCard() {
 
         {!isLoading && !error && (!activities || activities.length === 0) && (
           <EmptyState
+            icon={Activity}
             title="No recent activity"
             description="There hasn't been any activity in your organization yet."
           />

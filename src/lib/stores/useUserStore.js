@@ -2,7 +2,6 @@ import { create } from 'zustand';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Memoization cache for in-flight requests
 const fetchPromises = new Map();
 
 export const useUserStore = create((set, get) => ({
@@ -12,24 +11,27 @@ export const useUserStore = create((set, get) => ({
   isSidebarCollapsed: false,
   fetchUser: (uid, retries = 3) => {
     if (!uid) {
-      return set({ user: null, isLoading: false });
+      set({ user: null, isLoading: false });
+      return Promise.resolve(null);
     }
 
-    // If a request for this UID is already in flight, return the existing promise
     if (fetchPromises.has(uid)) {
       return fetchPromises.get(uid);
     }
 
     const promise = (async () => {
-      set({ isLoading: true });
       try {
+        set({ isLoading: true });
         const response = await fetch(`/api/user-profile?uid=${uid}`);
         
         if (!response.ok) {
           if (response.status === 404 && retries > 0) {
             console.warn(`User profile not found for uid: ${uid}. Retrying...`);
-            await sleep(1000); // Wait for 1 second before retrying
-            // Don't return here, let the recursive call handle it
+            await sleep(1000);
+            // Crucially, we don't return here. We let the recursive call
+            // happen outside the cache check.
+            // We also need to clean up the current promise from the cache before retrying.
+            fetchPromises.delete(uid);
             return get().fetchUser(uid, retries - 1);
           }
           throw new Error('Failed to fetch user data');
@@ -39,17 +41,17 @@ export const useUserStore = create((set, get) => ({
         set({ user: userData, isLoading: false });
         return userData;
       } catch (error) {
-        console.error('Error fetching user:', error);
         set({ user: null, isLoading: false });
-        // Re-throw the error so callers can handle it if needed
-        throw error;
+        console.error('Error fetching user:', error);
+        throw error; // Re-throw so SWR or other hooks can catch it
       } finally {
-        // Clean up the promise from the cache once it has resolved or failed
-        fetchPromises.delete(uid);
+        // Only delete the promise if it's the final resolution, not a retry step
+        if (get().user || retries === 0) {
+            fetchPromises.delete(uid);
+        }
       }
     })();
 
-    // Store the promise in the cache
     fetchPromises.set(uid, promise);
     return promise;
   },

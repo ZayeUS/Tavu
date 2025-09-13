@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { Loader2, Camera } from 'lucide-react';
 import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
+import { signOut } from "firebase/auth";
 import { clearAvatarCache } from '@/components/ui/SecureAvatar';
 
 export default function OnboardingPage() {
@@ -23,14 +24,29 @@ export default function OnboardingPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      // You might want to clear user data from your store as well
+      useUserStore.setState({ user: null });
+      router.push('/auth');
+    } catch (error) {
+      toast.error("Failed to sign out.");
+    }
+  };
+
   useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace('/auth');
+      return;
+    }
     if (user) {
       if (user.onboarding_completed) {
         router.replace('/dashboard');
       }
       setFullName(user.full_name || '');
     }
-  }, [user, router]);
+  }, [user, isLoading, router]);
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -141,6 +157,9 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center animated-gradient px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
+      <div className="absolute top-4 right-4 z-10">
+        <Button variant="ghost" onClick={handleSignOut}>Sign Out</Button>
+      </div>
       <AnimatePresence>
         {isSubmitting && (
           <motion.div
