@@ -1,14 +1,12 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { authAdmin } from '@/lib/firebase-admin';
-import { Resend } from 'resend';
+import { transporter } from '@/lib/email';
 import crypto from 'crypto';
 import { admin } from '@/lib/firebase-admin';
 import { createAuditLog } from '@/lib/audit-log';
 import { render } from '@react-email/render';
 import InvitationEmail from '@/emails/InvitationEmail';
-
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function verifyAdmin(request) {
     const authHeader = request.headers.get('authorization');
@@ -70,11 +68,11 @@ export async function POST(req) {
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
         const inviteLink = `${appUrl}/accept-invite?token=${token}`;
         
-        const emailHtml = render(<InvitationEmail organizationName={organizationName} inviteLink={inviteLink} />);
+        const emailHtml = await render(<InvitationEmail organizationName={organizationName} inviteLink={inviteLink} />);
         
-        await resend.emails.send({
-            from: 'onboarding@resend.dev',
-            to: 'ujj.code@gmail.com', // Per project constraint
+        await transporter.sendMail({
+            from: `"Template" <${process.env.SMTP2GO_EMAIL}>`,
+            to: inviteeEmail,
             subject: `You have been invited to join ${organizationName} on Template`,
             html: emailHtml,
         });
