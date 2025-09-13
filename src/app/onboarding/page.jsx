@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Camera } from 'lucide-react';
 import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
 import { clearAvatarCache } from '@/components/ui/SecureAvatar';
@@ -19,6 +19,7 @@ export default function OnboardingPage() {
   const router = useRouter();
   const [fullName, setFullName] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -33,7 +34,15 @@ export default function OnboardingPage() {
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
-      setSelectedFile(e.target.files[0]);
+      const file = e.target.files[0];
+      setSelectedFile(file);
+      
+      // Create a preview URL
+      const objectUrl = URL.createObjectURL(file);
+      setPreviewUrl(objectUrl);
+
+      // Clean up the object URL when the component unmounts or the file changes
+      return () => URL.revokeObjectURL(objectUrl);
     }
   };
 
@@ -136,7 +145,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 relative">
+    <div className="min-h-screen flex items-center justify-center animated-gradient px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
       <AnimatePresence>
         {isSubmitting && (
           <motion.div
@@ -150,32 +159,40 @@ export default function OnboardingPage() {
           </motion.div>
         )}
       </AnimatePresence>
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Welcome! Let's get you set up.</CardTitle>
-          <CardDescription>Confirm your details to continue to your dashboard.</CardDescription>
+      <Card className="w-full max-w-lg">
+        <CardHeader className="text-center p-8">
+          <CardTitle className="text-3xl font-bold">Welcome!</CardTitle>
+          <CardDescription className="text-lg text-muted-foreground pt-2">
+            Let's get you set up.
+          </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name</Label>
-              <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+          <CardContent className="space-y-6 p-8">
+            <div className="space-y-4 text-center">
+              <Label htmlFor="picture" className="text-lg">Profile Picture</Label>
+              <div className="relative w-32 h-32 mx-auto">
+                <SecureAvatar
+                  avatarKey={previewUrl || user?.profile_url}
+                  fallbackText={fullName}
+                  className="w-32 h-32 text-4xl"
+                />
+                <label
+                  htmlFor="picture"
+                  className="absolute bottom-0 right-0 flex items-center justify-center w-10 h-10 bg-primary text-primary-foreground rounded-full cursor-pointer hover:bg-primary/90 transition-colors"
+                >
+                  <Camera className="w-5 h-5" />
+                  <input id="picture" type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
+                </label>
+              </div>
+              {selectedFile && <p className="text-sm text-muted-foreground">{selectedFile.name}</p>}
             </div>
             <div className="space-y-2">
-              <Label>Profile Picture (Optional)</Label>
-              <div className="flex items-center gap-4">
-                <SecureAvatar avatarKey={user?.profile_url} fallbackText={fullName} className="h-20 w-20" />
-                <div className="flex-1 space-y-2">
-                    <Input id="picture" type="file" accept="image/*" onChange={handleFileChange} />
-                    <p className="text-sm text-muted-foreground">
-                        {selectedFile ? selectedFile.name : "Select a file to upload."}
-                    </p>
-                </div>
-              </div>
+              <Label htmlFor="fullName" className="text-lg">Full Name</Label>
+              <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required className="h-12 text-lg"/>
             </div>
           </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full" disabled={isSubmitting || isUploading}>
+          <CardFooter className="p-8">
+            <Button type="submit" className="w-full h-12 text-lg" disabled={isSubmitting || isUploading}>
               {(isSubmitting || isUploading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Complete Setup
             </Button>

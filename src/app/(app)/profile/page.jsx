@@ -32,6 +32,7 @@ export default function ProfilePage() {
 
   // Profile picture state
   const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
@@ -42,7 +43,12 @@ export default function ProfilePage() {
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
-      setSelectedFile(e.target.files[0]);
+      const file = e.target.files[0];
+      setSelectedFile(file);
+
+      // Create a preview URL
+      const objectUrl = URL.createObjectURL(file);
+      setPreviewUrl(objectUrl);
     }
   };
 
@@ -216,7 +222,7 @@ export default function ProfilePage() {
               <CardDescription>Upload a new profile picture.</CardDescription>
           </CardHeader>
           <CardContent className="flex items-center gap-6">
-            <SecureAvatar avatarKey={user?.profile_url} fallbackText={user?.full_name} className="h-20 w-20" />
+            <SecureAvatar avatarKey={previewUrl || user?.profile_url} fallbackText={user?.full_name} className="h-20 w-20" />
             <div className="flex-1 space-y-2">
                 <Input 
                     id="picture" 

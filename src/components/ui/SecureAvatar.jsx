@@ -15,8 +15,14 @@ export const clearAvatarCache = () => {
 export function SecureAvatar({ avatarKey, fallbackText, ...props }) {
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState(null);
 
   useEffect(() => {
+    if (avatarKey && avatarKey.startsWith('blob:')) {
+      setAvatarUrl(avatarKey);
+      return;
+    }
+
     async function fetchAvatarUrl() {
       if (!avatarKey) {
         setAvatarUrl(null);
