@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { auth } from '@/lib/firebase';
 
-const avatarCache = new Map();
+let avatarCache = new Map();
+
+// Function to clear the cache, can be called from other components
+export const clearAvatarCache = () => {
+  avatarCache.clear();
+};
 
 export function SecureAvatar({ avatarKey, fallbackText, ...props }) {
   const [avatarUrl, setAvatarUrl] = useState(null);
@@ -53,10 +59,20 @@ export function SecureAvatar({ avatarKey, fallbackText, ...props }) {
     fetchAvatarUrl();
   }, [avatarKey]);
 
+  if (isLoading) {
+    return (
+      <Avatar {...props}>
+        <div className="flex items-center justify-center h-full w-full rounded-full bg-muted">
+          <Loader2 className="h-1/2 w-1/2 animate-spin text-muted-foreground" />
+        </div>
+      </Avatar>
+    );
+  }
+
   return (
     <Avatar {...props}>
       <AvatarImage src={avatarUrl} />
-      <AvatarFallback>{fallbackText ? fallbackText[0] : 'U'}</AvatarFallback>
+      <AvatarFallback>{fallbackText ? fallbackText.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
     </Avatar>
   );
 }

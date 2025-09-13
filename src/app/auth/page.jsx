@@ -140,7 +140,7 @@ export default function AuthPage() {
     exit: { opacity: 0, y: -30, scale: 0.98, transition: { duration: 0.2, ease: 'easeIn' } },
   };
 
-  if (isLoading) {
+  if (isLoading || user) {
     return (
         <div className="flex items-center justify-center min-h-screen animated-gradient">
             <Loader2 className="h-8 w-8 animate-spin text-foreground" />

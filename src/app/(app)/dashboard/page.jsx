@@ -98,9 +98,8 @@ function TeamMembersCard() {
 }
 
 export default function DashboardPage() {
-  const { user, fetchUser } = useUserStore();
+  const { user } = useUserStore();
   const [showTour, setShowTour] = useState(false);
-  const { isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
 
   useEffect(() => {
     const hasSeenTour = localStorage.getItem('hasSeenOnboardingTour');

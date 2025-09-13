@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
+import { clearAvatarCache } from '@/components/ui/SecureAvatar';
 
 export default function OnboardingPage() {
   const { user, isLoading, fetchUser } = useUserStore();
@@ -68,13 +69,7 @@ export default function OnboardingPage() {
       }
     };
     
-    toast.promise(promise(), {
-        loading: 'Uploading image...',
-        success: 'Image uploaded!',
-        error: (err) => err.message,
-        finally: () => setIsUploading(false)
-    });
-
+    // We are not using toast.promise here anymore as per previous request
     await promise();
     return uploadedKey;
   };
@@ -123,6 +118,7 @@ export default function OnboardingPage() {
         });
         
         await fetchUser(auth.currentUser.uid); // Re-fetch user data
+        clearAvatarCache(); // Ensure the new avatar is fetched next time it's needed
         router.push('/dashboard'); // Redirect on success
     } catch (error) {
         console.error("Onboarding failed:", error);
