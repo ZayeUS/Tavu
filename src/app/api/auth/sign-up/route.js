@@ -7,9 +7,9 @@ import WelcomeEmail from '@/emails/WelcomeEmail';
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req) {
-  const { uid, email, organizationName, fullName } = await req.json();
+  const { uid, email, organizationName } = await req.json();
 
-  if (!uid || !email || !organizationName || !fullName) {
+  if (!uid || !email || !organizationName) {
     return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
   }
 
@@ -24,14 +24,14 @@ export async function POST(req) {
     const organizationId = orgResult.rows[0].id;
 
     // Insert into users table
-    const userQuery = 'INSERT INTO users (id, email, organization_id, role, full_name) VALUES ($1, $2, $3, $4, $5)';
-    await client.query(userQuery, [uid, email, organizationId, 'admin', fullName]);
+    const userQuery = 'INSERT INTO users (id, email, organization_id, role) VALUES ($1, $2, $3, $4)';
+    await client.query(userQuery, [uid, email, organizationId, 'admin']);
 
     await client.query('COMMIT');
     
     // Send welcome email
     try {
-        const emailHtml = render(<WelcomeEmail fullName={fullName} />);
+        const emailHtml = render(<WelcomeEmail fullName={"there"} />);
         await resend.emails.send({
             from: 'onboarding@resend.dev',
             to: 'ujj.code@gmail.com',

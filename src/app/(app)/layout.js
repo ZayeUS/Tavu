@@ -31,17 +31,24 @@ import { cn } from '@/lib/utils';
 export default function AppLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isLoading, isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
+  const { user, isLoading, authReady, isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    // Wait until the initial auth check is complete before redirecting
+    if (!authReady) {
+      return;
+    }
+
+    if (!user) {
       router.push('/auth');
+    } else if (!user.onboarding_completed) {
+      // Allow access to the onboarding page itself
+      if (pathname !== '/onboarding') {
+        router.push('/onboarding');
+      }
     }
-    if (!isLoading && user && !user.onboarding_completed) {
-      router.push('/onboarding');
-    }
-  }, [user, isLoading, router]);
+  }, [user, authReady, pathname, router]);
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -57,7 +64,7 @@ export default function AppLayout({ children }) {
     }
   };
 
-  if (isLoading || !user) {
+  if (!authReady || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin" />

@@ -23,7 +23,6 @@ export default function AuthPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [organizationName, setOrganizationName] = useState('');
-  const [fullName, setFullName] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   
@@ -33,6 +32,7 @@ export default function AuthPage() {
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Forgot Password states
   const [resetEmail, setResetEmail] = useState('');
@@ -46,14 +46,20 @@ export default function AuthPage() {
   useEffect(() => {
     // Redirect to dashboard if user is already logged in
     if (user) {
-      router.push('/dashboard');
+      if (user.onboarding_completed) {
+        router.push('/dashboard');
+      } else {
+        router.push('/onboarding');
+      }
     }
   }, [user, router]);
 
    useEffect(() => {
     if (success) {
       const timer = setTimeout(() => {
-        router.push('/dashboard');
+        // The user object might not be updated yet, so we redirect manually.
+        // The main useEffect above will handle redirection for already logged-in users.
+        router.push('/onboarding');
       }, 2000);
       return () => clearTimeout(timer);
     }
@@ -73,7 +79,7 @@ export default function AuthPage() {
       const response = await fetch('/api/auth/sign-up', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: user.uid, email: user.email, organizationName, fullName }),
+        body: JSON.stringify({ uid: user.uid, email: user.email, organizationName }),
       });
       if (!response.ok) {
         const errorData = await response.json();
@@ -104,8 +110,7 @@ export default function AuthPage() {
             setLoginError('Failed to log in. Please try again.');
         }
       console.error("Login error:", error);
-    } finally {
-        setIsLoggingIn(false);
+      setIsLoggingIn(false);
     }
   };
   
@@ -338,17 +343,6 @@ export default function AuthPage() {
                                </Alert>
                              )}
                               <div className="relative">
-                                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                  <Input
-                                    className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                    id="fullName"
-                                    placeholder="Full Name"
-                                    value={fullName}
-                                    onChange={(e) => setFullName(e.target.value)}
-                                    required
-                                  />
-                              </div>
-                              <div className="relative">
                                   <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                                   <Input
                                     className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
@@ -396,11 +390,18 @@ export default function AuthPage() {
                                     className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
                                     id="confirm-password"
                                     placeholder="Confirm Password"
-                                    type="password"
+                                    type={showConfirmPassword ? "text" : "password"}
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     required
                                   />
+                                  <button
+                                     type="button"
+                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                     className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-muted/50 rounded-md transition-colors"
+                                   >
+                                      {showConfirmPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                                  </button>
                               </div>
                           </div>
                       </CardContent>

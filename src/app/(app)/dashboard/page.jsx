@@ -21,7 +21,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { useOnboardingTour } from '@/lib/hooks/useOnboardingTour';
 
 function TeamMembersCard() {
     const [members, setMembers] = useState([]);
@@ -100,45 +99,31 @@ function TeamMembersCard() {
 
 export default function DashboardPage() {
   const { user, fetchUser } = useUserStore();
-  const [isTourDialogOpen, setIsTourDialogOpen] = useState(false);
-  const [startTour, setStartTour] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [showTour, setShowTour] = useState(false);
   const { isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
 
-  const completeOnboarding = async () => {
-    try {
-      const token = await auth.currentUser.getIdToken();
-      await fetch('/api/user/complete-onboarding', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      fetchUser(auth.currentUser.uid);
-    } catch (error) {
-      console.error("Failed to complete onboarding:", error);
-    }
-  };
-  
-  useOnboardingTour(startTour, completeOnboarding);
-
   useEffect(() => {
-    const checkIsMobile = () => {
-        setIsMobile(window.innerWidth < 768);
+    const hasSeenTour = localStorage.getItem('hasSeenOnboardingTour');
+    if (user && !user.onboarding_completed && !hasSeenTour) {
+      setShowTour(true);
     }
-    checkIsMobile();
-    window.addEventListener('resize', checkIsMobile);
-    return () => window.removeEventListener('resize', checkIsMobile);
-  }, []);
+  }, [user]);
 
-  useEffect(() => {
-    if (user && !user.onboarding_completed && !isMobile) {
-      setIsTourDialogOpen(true);
-    }
-  }, [user, isMobile]);
-
-  const handleStartTour = () => {
-    setIsTourDialogOpen(false);
-    setStartTour(true);
+  const handleTourComplete = async () => {
+    setShowTour(false);
+    localStorage.setItem('hasSeenOnboardingTour', 'true');
+    // We already mark onboarding complete during the onboarding flow.
+    // This tour was an extra step. If you want to be certain,
+    // you could call an API endpoint here again.
   };
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -195,20 +180,22 @@ export default function DashboardPage() {
         </motion.div>
       </motion.div>
 
-      <Dialog open={isTourDialogOpen} onOpenChange={setIsTourDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Welcome to Acme Inc!</DialogTitle>
-            <DialogDescription>
-              Let's take a quick tour to show you around the key features of the application.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsTourDialogOpen(false)}>Skip for now</Button>
-            <Button onClick={handleStartTour}>Start Tour</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {showTour && (
+        <Dialog open={showTour} onOpenChange={setShowTour}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Welcome to Acme Inc!</DialogTitle>
+              <DialogDescription>
+                Let's take a quick tour to show you around the key features of the application.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="ghost" onClick={handleTourComplete}>Skip for now</Button>
+              <Button onClick={handleTourComplete}>Start Tour</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

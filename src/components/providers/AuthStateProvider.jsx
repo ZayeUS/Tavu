@@ -6,19 +6,20 @@ import { auth } from '@/lib/firebase';
 import useUserStore from '@/lib/stores/useUserStore';
 
 export default function AuthStateProvider({ children }) {
-  const { fetchUser, clearUser } = useUserStore();
+  const { fetchUser, clearUser, setAuthReady } = useUserStore();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
-        fetchUser(user.uid);
+        await fetchUser(user.uid);
       } else {
         clearUser();
       }
+      setAuthReady(true); // Signal that initial auth check is complete
     });
 
     return () => unsubscribe();
-  }, [fetchUser, clearUser]);
+  }, [fetchUser, clearUser, setAuthReady]);
 
   return <>{children}</>;
 }

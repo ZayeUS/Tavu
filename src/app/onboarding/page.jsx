@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,11 +10,11 @@ import { Label } from '@/components/ui/label';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import { useUser } from '@/lib/hooks/useUser';
+import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
 
 export default function OnboardingPage() {
-  const { user, mutate, isLoading } = useUser();
+  const { user, isLoading, fetchUser } = useUserStore();
   const router = useRouter();
   const [fullName, setFullName] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
@@ -60,7 +61,8 @@ export default function OnboardingPage() {
         if (!uploadResponse.ok) throw new Error('Failed to upload file.');
 
         uploadedKey = key;
-        mutate({ ...user, profile_url: uploadedKey }, false);
+        // Optimistically update the user store
+        useUserStore.setState({ user: { ...user, profile_url: uploadedKey }});
       } catch (error) {
         throw error;
       }
@@ -81,7 +83,14 @@ export default function OnboardingPage() {
     e.preventDefault();
     setIsSubmitting(true);
     
-    const promise = async () => {
+    // Ensure full name is not empty
+    if (!fullName.trim()) {
+        toast.error("Full name cannot be empty.");
+        setIsSubmitting(false);
+        return;
+    }
+    
+    try {
         let uploadedPhotoKey = null;
         if (selectedFile) {
             uploadedPhotoKey = await handleUpload();
@@ -113,18 +122,13 @@ export default function OnboardingPage() {
             headers: { 'Authorization': `Bearer ${token}` },
         });
         
-        await mutate(); // Re-fetch user data
-    };
-
-    toast.promise(promise(), {
-        loading: 'Completing setup...',
-        success: 'Onboarding complete! Redirecting...',
-        error: 'Failed to complete onboarding.',
-        finally: () => {
-            setIsSubmitting(false);
-            router.push('/dashboard');
-        }
-    });
+        await fetchUser(auth.currentUser.uid); // Re-fetch user data
+        router.push('/dashboard'); // Redirect on success
+    } catch (error) {
+        console.error("Onboarding failed:", error);
+        toast.error("Failed to complete onboarding. Please try again.");
+        setIsSubmitting(false); // Only set to false on error
+    }
   };
 
   if (isLoading || !user) {
@@ -136,7 +140,20 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 relative">
+      <AnimatePresence>
+        {isSubmitting && (
+          <motion.div
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            <p className="mt-4 text-lg">Saving your details...</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Welcome! Let's get you set up.</CardTitle>
@@ -146,10 +163,10 @@ export default function OnboardingPage() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="fullName">Full Name</Label>
-              <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </div>
             <div className="space-y-2">
-              <Label>Profile Picture</Label>
+              <Label>Profile Picture (Optional)</Label>
               <div className="flex items-center gap-4">
                 <SecureAvatar avatarKey={user?.profile_url} fallbackText={fullName} className="h-20 w-20" />
                 <div className="flex-1 space-y-2">

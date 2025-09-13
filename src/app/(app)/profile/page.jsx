@@ -13,10 +13,10 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
-import { useUser } from '@/lib/hooks/useUser';
+import useUserStore from '@/lib/stores/useUserStore';
 
 export default function ProfilePage() {
-  const { user, mutate, isLoading, isError } = useUser();
+  const { user, isLoading, fetchUser } = useUserStore();
   const { theme, setTheme } = useTheme();
 
   // Profile state
@@ -46,14 +46,13 @@ export default function ProfilePage() {
   };
 
   const handleUpload = async () => {
-    if (!selectedFile) return;
+    if (!selectedFile) return null;
 
     setIsUploading(true);
+    let uploadedKey = null;
     const promise = async () => {
       try {
         const token = await auth.currentUser.getIdToken();
-        
-        // 1. Get presigned URL
         const presignedUrlResponse = await fetch('/api/profile/upload-url', {
           method: 'POST',
           headers: {
@@ -82,33 +81,30 @@ export default function ProfilePage() {
           throw new Error('Failed to upload file to S3.');
         }
         
-        // 3. Update user's profile_url in the database with the S3 key
+        uploadedKey = key;
+        
         const updatePhotoResponse = await fetch('/api/profile/update-photo', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({ key })
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ key: uploadedKey }),
         });
         
         if (!updatePhotoResponse.ok) {
             throw new Error('Failed to update profile photo.');
         }
 
-        mutate({ ...user, profile_url: key });
+        await fetchUser(auth.currentUser.uid); // Re-fetch user data to update UI
         setSelectedFile(null);
       } catch (error) {
-        console.error('Upload failed:', error);
         throw error;
       }
     };
-
+    
     toast.promise(promise(), {
-      loading: 'Uploading profile picture...',
-      success: 'Profile picture updated successfully!',
-      error: (err) => err.message,
-      finally: () => setIsUploading(false)
+        loading: 'Uploading image...',
+        success: 'Image uploaded and profile updated!',
+        error: (err) => err.message,
+        finally: () => setIsUploading(false)
     });
   };
 
@@ -117,7 +113,7 @@ export default function ProfilePage() {
     setIsSavingName(true);
 
     const originalName = user.full_name;
-    mutate({ ...user, full_name: fullName }, false);
+    await fetchUser(auth.currentUser.uid); // Re-fetch user data to update UI
 
     const promise = async () => {
       try {
@@ -133,7 +129,7 @@ export default function ProfilePage() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.message);
       } catch (error) {
-        mutate({ ...user, full_name: originalName }, false);
+        await fetchUser(auth.currentUser.uid); // Re-fetch user data to update UI
         throw error;
       }
     };
@@ -179,12 +175,12 @@ export default function ProfilePage() {
       });
   };
 
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (isError) {
-    return <div>Error loading profile.</div>;
+  if (isLoading || !user) {
+    return (
+      <div className="flex items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
   }
 
   const isNameChanged = user ? fullName !== user.full_name : false;
