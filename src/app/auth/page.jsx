@@ -23,6 +23,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useTheme } from "next-themes";
+import LiquidEther from '@/components/LiquidEther';
 
 const GoogleIcon = ({ theme, ...props }) => {
     if (theme === 'dark') {
@@ -229,6 +230,26 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center animated-gradient px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* LiquidEther Background */}
+      <div className="absolute inset-0 w-full h-full opacity-40">
+        <LiquidEther
+          colors={['#5227FF', '#FF9FFC', '#B19EEF']}
+          mouseForce={20}
+          cursorSize={100}
+          isViscous={false}
+          viscous={30}
+          iterationsViscous={32}
+          iterationsPoisson={32}
+          resolution={0.4}
+          isBounce={false}
+          autoDemo={true}
+          autoSpeed={0.4}
+          autoIntensity={2.0}
+          takeoverDuration={0.25}
+          autoResumeDelay={2500}
+          autoRampDuration={0.5}
+        />
+      </div>
        <Link href="/" className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50">
           <Button variant="ghost">
             <ChevronLeft className="h-4 w-4 mr-2" />

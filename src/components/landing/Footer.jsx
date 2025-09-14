@@ -1,14 +1,7 @@
 import Link from 'next/link';
-import { Separator } from '@/components/ui/separator';
-import { Github, Twitter, Dribbble } from 'lucide-react';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-  const socialLinks = [
-    { name: 'GitHub', href: '#', icon: Github },
-    { name: 'Twitter', href: '#', icon: Twitter },
-    { name: 'Dribbble', href: '#', icon: Dribbble },
-  ];
   const navLinks = [
     { name: 'Features', href: '#features' },
     { name: 'Pricing', href: '#pricing' },
@@ -17,7 +10,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="border-t bg-background">
+    <footer className="relative border-t bg-background/80 backdrop-blur-sm z-10">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col items-center justify-center space-y-6">
           <div className="text-2xl font-bold">
@@ -28,14 +21,6 @@ export function Footer() {
               <Link key={link.name} href={link.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
                 {link.name}
               </Link>
-            ))}
-          </div>
-          <div className="flex items-center space-x-6">
-            {socialLinks.map((social) => (
-              <a key={social.name} href={social.href} className="text-muted-foreground hover:text-primary transition-colors">
-                <social.icon className="w-5 h-5" />
-                <span className="sr-only">{social.name}</span>
-              </a>
             ))}
           </div>
           <p className="text-sm text-muted-foreground">

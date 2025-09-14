@@ -6,14 +6,16 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Zap, ShieldCheck, Users } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { HeroBackground } from './HeroBackground';
+import LiquidEther from '../LiquidEther';
 import { LogoSlider } from './LogoSlider';
+import { HowItWorks } from './HowItWorks';
+import { Faq } from './Faq';
 import { useEffect, useState } from 'react';
 
 const SectionWrapper = ({ children, id, className }) => (
   <motion.section
     id={id}
-    className={`py-20 ${className}`}
+    className={`relative py-20 bg-background/80 backdrop-blur-sm z-10 ${className}`}
     initial={{ opacity: 0, y: 50 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, amount: 0.3 }}
@@ -91,11 +93,31 @@ export function LandingPage() {
   };
 
   return (
-    <main className="bg-background">
+    <main className="relative min-h-screen bg-background overflow-hidden">
+      {/* LiquidEther Background - Full Page */}
+      <div className="fixed inset-0 w-full h-full z-0">
+        <LiquidEther
+          colors={['#5227FF', '#FF9FFC', '#B19EEF']}
+          mouseForce={20}
+          cursorSize={100}
+          isViscous={false}
+          viscous={30}
+          iterationsViscous={32}
+          iterationsPoisson={32}
+          resolution={0.5}
+          isBounce={false}
+          autoDemo={true}
+          autoSpeed={0.5}
+          autoIntensity={2.2}
+          takeoverDuration={0.25}
+          autoResumeDelay={3000}
+          autoRampDuration={0.6}
+        />
+      </div>
+
       {/* Hero Section */}
-      <div className="relative min-h-screen flex items-center justify-center text-center overflow-hidden">
-        <HeroBackground />
-        <div className="relative z-10 p-4">
+      <div className="relative min-h-screen flex items-center justify-center text-center z-10">
+        <div className="relative z-10 p-4 max-w-4xl mx-auto">
             <motion.div
               className="space-y-6"
               variants={containerVariants}
@@ -126,7 +148,7 @@ export function LandingPage() {
       </div>
 
       {/* "Trusted By" Section */}
-      <div className="py-12 bg-background">
+      <div className="relative py-12 bg-background/80 backdrop-blur-sm z-10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-center text-sm font-semibold text-muted-foreground tracking-wider uppercase">
             Trusted by the world's best companies
@@ -162,6 +184,9 @@ export function LandingPage() {
         </div>
       </SectionWrapper>
 
+      {/* How It Works Section */}
+      <HowItWorks />
+
       {/* Testimonials Section */}
       <SectionWrapper id="testimonials" className="bg-muted/50">
         <div className="text-center space-y-4 mb-12">
@@ -193,6 +218,9 @@ export function LandingPage() {
           ))}
         </div>
       </SectionWrapper>
+
+      {/* FAQ Section */}
+      <Faq />
 
       {/* Pricing Section */}
       <SectionWrapper id="pricing">
