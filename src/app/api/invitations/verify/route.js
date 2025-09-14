@@ -25,6 +25,7 @@ export async function GET(req) {
 
     const invitation = rows[0];
     if (new Date(invitation.expires_at) < new Date()) {
+      await client.query('DELETE FROM invitations WHERE token = $1', [token]);
       return NextResponse.json({ message: 'Invitation has expired' }, { status: 410 });
     }
 

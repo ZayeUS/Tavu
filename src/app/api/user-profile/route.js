@@ -27,6 +27,10 @@ export async function GET(req) {
     return NextResponse.json(result.rows[0]);
   } catch (error) {
     console.error('API Error:', error);
+    if (error.code) {
+        // Handle PostgreSQL error codes
+        return NextResponse.json({ message: `Database error: ${error.message}` }, { status: 500 });
+    }
     return NextResponse.json({ message: 'Failed to fetch user profile' }, { status: 500 });
   }
 }

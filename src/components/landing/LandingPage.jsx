@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { HeroBackground } from './HeroBackground';
 import { LogoSlider } from './LogoSlider';
+import { useEffect, useState } from 'react';
 
 const SectionWrapper = ({ children, id, className }) => (
   <motion.section
@@ -60,6 +61,35 @@ export function LandingPage() {
     visible: { opacity: 1, y: 0 },
   };
 
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleInstallClick = () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      installPrompt.userChoice.then((choiceResult) => {
+        if (choiceResult.outcome === 'accepted') {
+          console.log('User accepted the install prompt');
+        } else {
+          console.log('User dismissed the install prompt');
+        }
+        setInstallPrompt(null);
+      });
+    }
+  };
+
   return (
     <main className="bg-background">
       {/* Hero Section */}
@@ -81,10 +111,15 @@ export function LandingPage() {
               <motion.p variants={itemVariants} className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Our platform provides everything your team needs to stay aligned, hit deadlines, and achieve results.
               </motion.p>
-              <motion.div variants={itemVariants} className="flex justify-center">
+              <motion.div variants={itemVariants} className="flex justify-center gap-4">
                 <Button size="lg" asChild>
                   <Link href="/auth">Get Started for Free</Link>
                 </Button>
+                {installPrompt && (
+                    <Button size="lg" variant="outline" onClick={handleInstallClick}>
+                        Download App
+                    </Button>
+                )}
               </motion.div>
             </motion.div>
         </div>

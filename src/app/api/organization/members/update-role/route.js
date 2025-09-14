@@ -14,12 +14,32 @@ async function verifyToken(req) {
     return decodedToken.uid;
   } catch (error) {
     console.error('Error verifying token:', error);
-    return null;
+    const customError = new Error('Authentication failed');
+    if (error.code && error.code.startsWith('auth/')) {
+        switch (error.code) {
+            case 'auth/id-token-expired':
+                customError.message = 'Token expired. Please sign in again.';
+                break;
+            case 'auth/id-token-revoked':
+                customError.message = 'Token has been revoked. Please sign in again.';
+                break;
+            case 'auth/invalid-id-token':
+                customError.message = 'Invalid token.';
+                break;
+        }
+    }
+    throw customError;
   }
 }
 
 export async function POST(req) {
-  const requestingUid = await verifyToken(req);
+  let requestingUid;
+  try {
+    requestingUid = await verifyToken(req);
+  } catch(error) {
+    return NextResponse.json({ message: error.message || 'Unauthorized' }, { status: 401 });
+  }
+
   if (!requestingUid) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }

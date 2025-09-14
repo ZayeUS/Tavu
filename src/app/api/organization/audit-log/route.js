@@ -40,8 +40,17 @@ export async function GET(req) {
     }
   } catch (error) {
     console.error('API Error:', error);
-    if (error.code === 'auth/id-token-expired') {
-        return NextResponse.json({ message: 'Token expired' }, { status: 401 });
+    if (error.code && error.code.startsWith('auth/')) {
+        switch (error.code) {
+            case 'auth/id-token-expired':
+                return NextResponse.json({ message: 'Token expired. Please sign in again.' }, { status: 401 });
+            case 'auth/id-token-revoked':
+                return NextResponse.json({ message: 'Token has been revoked. Please sign in again.' }, { status: 401 });
+            case 'auth/invalid-id-token':
+                return NextResponse.json({ message: 'Invalid token.' }, { status: 401 });
+            default:
+                return NextResponse.json({ message: 'Authentication error.' }, { status: 401 });
+        }
     }
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }

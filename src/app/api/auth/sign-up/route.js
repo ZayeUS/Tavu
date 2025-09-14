@@ -73,8 +73,13 @@ export async function POST(req) {
     return NextResponse.json({ message: 'User and organization created successfully' }, { status: 201 });
   } catch (error) {
     console.error('Transaction Error:', error);
-    if (error.code === '23505' && error.constraint === 'organizations_name_unique') {
-        return NextResponse.json({ message: 'An organization with this name already exists.' }, { status: 409 });
+    if (error.code === '23505') {
+        if (error.constraint === 'organizations_name_unique') {
+            return NextResponse.json({ message: 'An organization with this name already exists.' }, { status: 409 });
+        }
+        if (error.constraint === 'users_email_key') {
+            return NextResponse.json({ message: 'A user with this email already exists.' }, { status: 409 });
+        }
     }
     return NextResponse.json({ message: 'Failed to create user and organization' }, { status: 500 });
   }

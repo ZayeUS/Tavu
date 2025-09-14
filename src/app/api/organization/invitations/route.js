@@ -20,6 +20,18 @@ async function verifyAdmin(req) {
     return { uid, organizationId: result.rows[0].organization_id };
   } catch (error) {
     console.error('Error verifying token:', error);
+    if (error.code && error.code.startsWith('auth/')) {
+        switch (error.code) {
+            case 'auth/id-token-expired':
+                return { error: 'Token expired. Please sign in again.', status: 401 };
+            case 'auth/id-token-revoked':
+                return { error: 'Token has been revoked. Please sign in again.', status: 401 };
+            case 'auth/invalid-id-token':
+                return { error: 'Invalid token.', status: 401 };
+            default:
+                return { error: 'Authentication error.', status: 401 };
+        }
+    }
     return { error: 'Unauthorized', status: 401 };
   }
 }

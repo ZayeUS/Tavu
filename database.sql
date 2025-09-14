@@ -73,3 +73,7 @@ CREATE TABLE audit_logs (
 
 -- Add an index on organization_id for fast querying.
 CREATE INDEX idx_audit_logs_organization_id ON audit_logs(organization_id);
+
+ALTER TABLE users ALTER COLUMN email DROP NOT NULL;
+ALTER TABLE users ALTER COLUMN organization_id DROP NOT NULL;
+
