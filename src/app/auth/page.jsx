@@ -6,7 +6,15 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, CheckCircle, Loader2, Mail, Building, User, KeyRound, ChevronLeft } from "lucide-react";
 import { auth } from "@/lib/firebase"; 
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
+import { 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword, 
+    sendPasswordResetEmail, 
+    GoogleAuthProvider, 
+    signInWithPopup,
+    fetchSignInMethodsForEmail,
+    linkWithCredential
+} from "firebase/auth";
 import useUserStore from '@/lib/stores/useUserStore';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,9 +22,26 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { useTheme } from "next-themes";
+
+const GoogleIcon = ({ theme, ...props }) => {
+    if (theme === 'dark') {
+        return (
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props} fill="white">
+                <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.9 2.04-4.82 2.04-5.84 0-9.42-4.82-9.42-10.33s3.58-10.33 9.42-10.33c3.35 0 5.17 1.33 6.38 2.45l2.04-2.04C19.49 1.45 16.48 0 12.48 0 5.84 0 0 5.58 0 12.33s5.84 12.33 12.48 12.33c6.92 0 11.21-4.75 11.21-11.49 0-.73-.06-1.49-.19-2.24h-11z" />
+            </svg>
+        );
+    }
+    return (
+        <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+          <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.9 2.04-4.82 2.04-5.84 0-9.42-4.82-9.42-10.33s3.58-10.33 9.42-10.33c3.35 0 5.17 1.33 6.38 2.45l2.04-2.04C19.49 1.45 16.48 0 12.48 0 5.84 0 0 5.58 0 12.33s5.84 12.33 12.48 12.33c6.92 0 11.21-4.75 11.21-11.49 0-.73-.06-1.49-.19-2.24h-11z" />
+        </svg>
+    );
+};
 
 export default function AuthPage() {
   const [view, setView] = useState('login');
+  const { theme } = useTheme();
   
   // Sign-up states
   const [email, setEmail] = useState('');
@@ -114,6 +139,60 @@ export default function AuthPage() {
     }
   };
   
+  const handleGoogleSignIn = async () => {
+    setLoginError('');
+    setIsLoggingIn(true);
+    const provider = new GoogleAuthProvider();
+
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      const response = await fetch('/api/auth/social-sign-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: user.uid,
+          email: user.email,
+          fullName: user.displayName,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Something went wrong during the backend setup.');
+      }
+
+      await fetchUser(user.uid);
+
+    } catch (error) {
+      if (error.code === 'auth/account-exists-with-different-credential') {
+        const pendingCred = error.credential;
+        const email = error.customData.email;
+        
+        setLoginError(`An account already exists with ${email}. Please sign in to link your Google account.`);
+        
+        const password = prompt('Please enter the password for your existing account:');
+        if (password) {
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                await linkWithCredential(user, pendingCred);
+                setLoginError(''); // Clear previous error
+                await fetchUser(user.uid);
+            } catch (linkError) {
+                console.error("Account linking error:", linkError);
+                setLoginError('Failed to link accounts. The password may be incorrect.');
+            }
+        }
+      } else {
+        console.error("Google Sign in error:", error);
+        setLoginError('Failed to sign in with Google. Please try again.');
+      }
+      setIsLoggingIn(false);
+    }
+  };
+
   const handlePasswordReset = async (e) => {
     e.preventDefault();
     setResetError('');
@@ -297,6 +376,16 @@ export default function AuthPage() {
                       </CardContent>
                       <CardFooter className="flex flex-col px-6 sm:px-8 pb-6 sm:pb-8">
                           <motion.div className="w-full mb-4" whileTap={{ scale: 0.98 }}>
+                              <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium mb-3"
+                                  onClick={handleGoogleSignIn}
+                                  disabled={isLoggingIn}
+                              >
+                                  <GoogleIcon theme={theme} className="h-5 w-5 mr-2" />
+                                  Sign in with Google
+                              </Button>
                               <Button type="submit" className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium" disabled={isLoggingIn}>
                                   {isLoggingIn ? (
                                     <>

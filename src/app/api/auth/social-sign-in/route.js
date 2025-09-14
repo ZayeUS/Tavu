@@ -1,0 +1,53 @@
+import { NextResponse } from 'next/server';
+import { pool } from '@/lib/db';
+
+async function withTransaction(dbClient, callback) {
+  try {
+    await dbClient.query('BEGIN');
+    const result = await callback(dbClient);
+    await dbClient.query('COMMIT');
+    return result;
+  } catch (error) {
+    await dbClient.query('ROLLBACK');
+    throw error;
+  } finally {
+    dbClient.release();
+  }
+}
+
+export async function POST(req) {
+  const { uid, email, fullName } = await req.json();
+
+  if (!uid || !email) {
+    return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
+  }
+
+  const client = await pool.connect();
+
+  try {
+    const userResult = await client.query('SELECT id FROM users WHERE id = $1', [uid]);
+
+    if (userResult.rows.length > 0) {
+      client.release();
+      return NextResponse.json({ message: 'User already configured' }, { status: 200 });
+    }
+
+    await withTransaction(client, async (txClient) => {
+      const orgName = fullName ? `${fullName}'s Organization` : `${email.split('@')[0]}'s Organization`;
+      const orgQuery = 'INSERT INTO organizations (name) VALUES ($1) RETURNING id';
+      const orgResult = await txClient.query(orgQuery, [orgName]);
+      const organizationId = orgResult.rows[0].id;
+
+      const userQuery = 'INSERT INTO users (id, email, full_name, organization_id, role, onboarding_completed) VALUES ($1, $2, $3, $4, $5, $6)';
+      await txClient.query(userQuery, [uid, email, fullName, organizationId, 'admin', true]);
+    });
+
+    return NextResponse.json({ message: 'User and organization created successfully' }, { status: 201 });
+  } catch (error) {
+    console.error('Social Sign-In Error:', error);
+    if (error.code === '23505' && error.constraint === 'organizations_name_unique') {
+        return NextResponse.json({ message: 'An organization with this name already exists.' }, { status: 409 });
+    }
+    return NextResponse.json({ message: 'Failed to set up user account' }, { status: 500 });
+  }
+}
