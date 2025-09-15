@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import useUserStore from '@/lib/stores/useUserStore';
@@ -87,10 +88,11 @@ export function Sidebar() {
                   <AnimatePresence>
                     {!isSidebarCollapsed && (
                       <motion.span
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: 0.2, ease: 'easeInOut' }}
                       >
                         {item.label}
                       </motion.span>
@@ -116,14 +118,15 @@ export function Sidebar() {
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <div className="flex items-center cursor-pointer w-full">
-                        <Avatar className="h-9 w-9">
-                            <AvatarImage src={user?.profile_url} />
-                            <AvatarFallback>{user?.full_name?.charAt(0) || 'U'}</AvatarFallback>
-                        </Avatar>
+                        <SecureAvatar
+                            avatarKey={user?.profile_url}
+                            fallbackText={user?.full_name?.charAt(0) || 'U'}
+                            className="h-9 w-9"
+                        />
                         {!isSidebarCollapsed && (
                             <div className="ml-3">
                                 <p className="text-sm font-medium text-card-foreground">{user?.full_name}</p>
-                                <p className="text-xs font-medium text-muted-foreground group-hover:text-card-foreground">View profile</p>
+                                <p className="text-xs font-medium text-muted-foreground group-hover:text-card-foreground">View settings</p>
                             </div>
                         )}
                     </div>
