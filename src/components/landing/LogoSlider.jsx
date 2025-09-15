@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useAnimation } from 'framer-motion';
+import Image from 'next/image';
 import { useEffect } from 'react';
 
 const logos = [
@@ -57,14 +58,26 @@ export function LogoSlider() {
         <div className="flex flex-shrink-0">
           {logos.map((logo, index) => (
             <div key={index} className="flex-shrink-0" style={{ width: '160px' }}>
-              <img src={logo.src} alt={logo.name} className="h-12 mx-auto" />
+              <Image
+                src={logo.src}
+                alt={logo.name}
+                width={120}
+                height={48}
+                className="h-12 w-auto mx-auto"
+              />
             </div>
           ))}
         </div>
         <div className="flex flex-shrink-0">
           {logos.map((logo, index) => (
             <div key={index} className="flex-shrink-0" style={{ width: '160px' }}>
-              <img src={logo.src} alt={logo.name} className="h-12 mx-auto" />
+              <Image
+                src={logo.src}
+                alt={logo.name}
+                width={120}
+                height={48}
+                className="h-12 w-auto mx-auto"
+              />
             </div>
           ))}
         </div>

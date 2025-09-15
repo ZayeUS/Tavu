@@ -7,11 +7,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Check } from "lucide-react";
 
 export default function BillingPage() {
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold md:text-4xl">Billing & Plans</h1>
+      <header>
+          <h1 className="text-3xl font-bold tracking-tight">Billing & Plans</h1>
+          <p className="text-muted-foreground mt-1">Manage your subscription and billing details.</p>
+      </header>
       <div className="grid gap-8 lg:grid-cols-3">
         <Card>
           <CardHeader>
@@ -21,15 +25,15 @@ export default function BillingPage() {
           <CardContent>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center">
-                <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                <Check className="w-4 h-4 mr-2 text-green-500" />
                 Access to core features
               </li>
               <li className="flex items-center">
-                <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                <Check className="w-4 h-4 mr-2 text-green-500" />
                 Up to 5 team members
               </li>
               <li className="flex items-center">
-                <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                <Check className="w-4 h-4 mr-2 text-green-500" />
                 Basic analytics
               </li>
             </ul>
@@ -48,19 +52,19 @@ export default function BillingPage() {
           <CardContent>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center">
-                <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                <Check className="w-4 h-4 mr-2 text-green-500" />
                 All features in Free
               </li>
               <li className="flex items-center">
-                <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                <Check className="w-4 h-4 mr-2 text-green-500" />
                 Up to 20 team members
               </li>
               <li className="flex items-center">
-                <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                <Check className="w-4 h-4 mr-2 text-green-500" />
                 Advanced collaboration tools
               </li>
               <li className="flex items-center">
-                <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                <Check className="w-4 h-4 mr-2 text-green-500" />
                 Priority email support
               </li>
             </ul>
@@ -79,23 +83,23 @@ export default function BillingPage() {
           <CardContent>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center">
-                  <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                  <Check className="w-4 h-4 mr-2 text-green-500" />
                   All features in Pro
               </li>
               <li className="flex items-center">
-                  <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                  <Check className="w-4 h-4 mr-2 text-green-500" />
                   Dedicated account manager
               </li>
               <li className="flex items-center">
-                  <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                  <Check className="w-4 h-4 mr-2 text-green-500" />
                   Single Sign-On (SSO)
               </li>
               <li className="flex items-center">
-                  <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                  <Check className="w-4 h-4 mr-2 text-green-500" />
                   Custom integrations
               </li>
               <li className="flex items-center">
-                  <svg className="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                  <Check className="w-4 h-4 mr-2 text-green-500" />
                   24/7 premium support
               </li>
             </ul>

@@ -132,12 +132,13 @@ export default function OnboardingPage() {
         }),
       });
 
+      const updatedUserProfile = await response.json();
+
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to complete onboarding.');
+        throw new Error(updatedUserProfile.message || 'Failed to complete onboarding.');
       }
       
-      await fetchUser(auth.currentUser.uid); // Re-fetch user data
+      useUserStore.setState({ user: updatedUserProfile });
       clearAvatarCache(); // Ensure the new avatar is fetched next time it's needed
       router.push('/dashboard'); // Redirect on success
     } catch (error) {

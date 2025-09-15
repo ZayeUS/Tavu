@@ -10,11 +10,16 @@ import { toast } from 'sonner';
 import { auth } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import AuditLogPage from '@/app/(app)/organization/audit-log/page';
+import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
+const AuditLogPage = dynamic(() => import('@/app/(app)/organization/audit-log/page'), {
+  loading: () => <Skeleton className="h-48 w-full" />,
+});
+
 export default function OrganizationSettingsPage() {
-  const { user, fetchUser } = useUserStore();
+  const user = useUserStore(state => state.user);
+  const fetchUser = useUserStore(state => state.fetchUser);
   const [organizationName, setOrganizationName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanged, setHasChanged] = useState(false);

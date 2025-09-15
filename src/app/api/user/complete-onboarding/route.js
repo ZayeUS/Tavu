@@ -66,7 +66,17 @@ export async function POST(req) {
 
     await client.query('COMMIT');
     
-    return NextResponse.json({ message: 'Onboarding completed successfully' });
+    // Fetch the updated user profile to return to the client
+    const profileQuery = `
+      SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, u.profile_url, o.plan, o.name AS organization_name
+      FROM users u
+      LEFT JOIN organizations o ON u.organization_id = o.id
+      WHERE u.id = $1
+    `;
+    const profileResult = await client.query(profileQuery, [uid]);
+    const userProfile = profileResult.rows[0];
+
+    return NextResponse.json(userProfile);
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('API Error:', error);

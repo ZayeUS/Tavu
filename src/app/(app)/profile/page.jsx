@@ -17,7 +17,9 @@ import { clearAvatarCache } from '@/components/ui/SecureAvatar';
 import useUserStore from '@/lib/stores/useUserStore';
 
 export default function ProfilePage() {
-  const { user, isLoading, fetchUser } = useUserStore();
+  const user = useUserStore(state => state.user);
+  const isLoading = useUserStore(state => state.isLoading);
+  const fetchUser = useUserStore(state => state.fetchUser);
   const { theme, setTheme } = useTheme();
 
   // Profile state
@@ -195,116 +197,122 @@ export default function ProfilePage() {
             <p className="text-muted-foreground mt-1">Manage your account details and preferences.</p>
         </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Your Name</CardTitle>
-          <CardDescription>Update your name and personal details.</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleNameSave}>
-            <CardContent>
-                <div className="space-y-2">
-                    <Label htmlFor="fullName">Full Name</Label>
-                    <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
-                </div>
-            </CardContent>
-            <CardFooter className="border-t px-6 py-4 flex justify-end">
-                <Button type="submit" disabled={!isNameChanged || isSavingName}>
-                    {isSavingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save Changes
-                </Button>
-            </CardFooter>
-        </form>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Your Name</CardTitle>
+              <CardDescription>Update your name and personal details.</CardDescription>
+            </CardHeader>
+            <form onSubmit={handleNameSave}>
+                <CardContent>
+                    <div className="space-y-2">
+                        <Label htmlFor="fullName">Full Name</Label>
+                        <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                    </div>
+                </CardContent>
+                <CardFooter className="border-t px-6 py-4 flex justify-end">
+                    <Button type="submit" disabled={!isNameChanged || isSavingName}>
+                        {isSavingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save Changes
+                    </Button>
+                </CardFooter>
+            </form>
+          </Card>
 
-      <Card>
-          <CardHeader>
-              <CardTitle>Profile Picture</CardTitle>
-              <CardDescription>Upload a new profile picture.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center gap-6">
-            <SecureAvatar avatarKey={previewUrl || user?.profile_url} fallbackText={user?.full_name} className="h-20 w-20" />
-            <div className="flex-1 space-y-2">
-                <Input 
-                    id="picture" 
-                    type="file" 
-                    accept="image/*" 
-                    onChange={handleFileChange} 
-                    className="file:text-primary file:font-semibold"
-                />
-                <p className="text-sm text-muted-foreground">
-                    {selectedFile ? selectedFile.name : "Select a file to upload."}
-                </p>
-            </div>
-          </CardContent>
-          <CardFooter className="border-t px-6 py-4 flex justify-end">
-              <Button onClick={handleUpload} disabled={!selectedFile || isUploading}>
-                  {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isUploading ? 'Uploading...' : 'Upload Picture'}
-              </Button>
-          </CardFooter>
-      </Card>
+          <Card>
+              <CardHeader>
+                  <CardTitle>Profile Picture</CardTitle>
+                  <CardDescription>Upload a new profile picture.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex items-center gap-6">
+                <SecureAvatar avatarKey={previewUrl || user?.profile_url} fallbackText={user?.full_name} className="h-20 w-20" />
+                <div className="flex-1 space-y-2">
+                    <Input 
+                        id="picture" 
+                        type="file" 
+                        accept="image/*" 
+                        onChange={handleFileChange} 
+                        className="file:text-primary file:font-semibold"
+                    />
+                    <p className="text-sm text-muted-foreground">
+                        {selectedFile ? selectedFile.name : "Select a file to upload."}
+                    </p>
+                </div>
+              </CardContent>
+              <CardFooter className="border-t px-6 py-4 flex justify-end">
+                  <Button onClick={handleUpload} disabled={!selectedFile || isUploading}>
+                      {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      {isUploading ? 'Uploading...' : 'Upload Picture'}
+                  </Button>
+              </CardFooter>
+          </Card>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Password</CardTitle>
-          <CardDescription>Change your password here. A strong password is recommended.</CardDescription>
-        </CardHeader>
-        <form onSubmit={handlePasswordChange}>
-            <CardContent className="space-y-4">
-                 <div className="space-y-2">
-                    <Label htmlFor="currentPassword">Current Password</Label>
-                    <Input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="newPassword">New Password</Label>
-                    <Input id="newPassword" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="confirmNewPassword">Confirm New Password</Label>
-                    <Input id="confirmNewPassword" type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} />
-                </div>
-            </CardContent>
-            <CardFooter className="border-t px-6 py-4 flex justify-end">
-                <Button type="submit" disabled={isSavingPassword}>
-                    {isSavingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Change Password
-                </Button>
-            </CardFooter>
-        </form>
-      </Card>
-      
-      <Card>
-          <CardHeader>
-              <CardTitle>Appearance</CardTitle>
-              <CardDescription>Customize the look and feel of the application.</CardDescription>
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-              <div
-                  className={cn(
-                      "rounded-lg border p-4 cursor-pointer transition-all",
-                      theme === 'light' && "border-primary ring-2 ring-primary"
-                  )}
-                  onClick={() => setTheme('light')}
-              >
-                  <div className="flex items-center justify-center flex-col gap-2">
-                      <Sun className="h-8 w-8"/>
-                      <span className="font-medium">Light</span>
+        <div className="space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Password</CardTitle>
+              <CardDescription>Change your password here. A strong password is recommended.</CardDescription>
+            </CardHeader>
+            <form onSubmit={handlePasswordChange}>
+                <CardContent className="space-y-4">
+                     <div className="space-y-2">
+                        <Label htmlFor="currentPassword">Current Password</Label>
+                        <Input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="newPassword">New Password</Label>
+                        <Input id="newPassword" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="confirmNewPassword">Confirm New Password</Label>
+                        <Input id="confirmNewPassword" type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} />
+                    </div>
+                </CardContent>
+                <CardFooter className="border-t px-6 py-4 flex justify-end">
+                    <Button type="submit" disabled={isSavingPassword}>
+                        {isSavingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Change Password
+                    </Button>
+                </CardFooter>
+            </form>
+          </Card>
+          
+          <Card>
+              <CardHeader>
+                  <CardTitle>Appearance</CardTitle>
+                  <CardDescription>Customize the look and feel of the application.</CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-4">
+                  <div
+                      className={cn(
+                          "rounded-lg border p-4 cursor-pointer transition-all",
+                          theme === 'light' && "border-primary ring-2 ring-primary"
+                      )}
+                      onClick={() => setTheme('light')}
+                  >
+                      <div className="flex items-center justify-center flex-col gap-2">
+                          <Sun className="h-8 w-8"/>
+                          <span className="font-medium">Light</span>
+                      </div>
                   </div>
-              </div>
-              <div
-                  className={cn(
-                      "rounded-lg border p-4 cursor-pointer transition-all",
-                      theme === 'dark' && "border-primary ring-2 ring-primary"
-                  )}
-                  onClick={() => setTheme('dark')}
-              >
-                  <div className="flex items-center justify-center flex-col gap-2">
-                      <Moon className="h-8 w-8"/>
-                      <span className="font-medium">Dark</span>
+                  <div
+                      className={cn(
+                          "rounded-lg border p-4 cursor-pointer transition-all",
+                          theme === 'dark' && "border-primary ring-2 ring-primary"
+                      )}
+                      onClick={() => setTheme('dark')}
+                  >
+                      <div className="flex items-center justify-center flex-col gap-2">
+                          <Moon className="h-8 w-8"/>
+                          <span className="font-medium">Dark</span>
+                      </div>
                   </div>
-              </div>
-          </CardContent>
-      </Card>
+              </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

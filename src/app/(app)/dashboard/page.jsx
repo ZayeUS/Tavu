@@ -100,7 +100,7 @@ function TeamMembersCard() {
 }
 
 export default function DashboardPage() {
-  const { user } = useUserStore();
+  const user = useUserStore(state => state.user);
   const [showTour, setShowTour] = useState(false);
 
   useEffect(() => {

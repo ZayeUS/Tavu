@@ -1,0 +1,156 @@
+"use client";
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import useUserStore from '@/lib/stores/useUserStore';
+import { auth } from '@/lib/firebase';
+import { signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+
+const navItems = [
+  { href: '/dashboard', icon: Home, label: 'Dashboard' },
+  { href: '/organization', icon: Users, label: 'Organization' },
+  { href: '/billing', icon: Briefcase, label: 'Billing' },
+  { href: '/profile', icon: User, label: 'Profile' },
+];
+
+export function Sidebar() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
+
+  useEffect(() => {
+    const savedState = localStorage.getItem('sidebarCollapsed');
+    if (savedState !== null) {
+      setIsSidebarCollapsed(JSON.parse(savedState));
+    }
+  }, [setIsSidebarCollapsed]);
+  
+  const handleToggleSidebar = () => {
+    const newState = !isSidebarCollapsed;
+    setIsSidebarCollapsed(newState);
+    localStorage.setItem('sidebarCollapsed', JSON.stringify(newState));
+  };
+  
+  const handleLogout = async () => {
+    await signOut(auth);
+    useUserStore.getState().clearUser();
+    router.push('/auth');
+  };
+
+  const SidebarTooltip = ({ children, label }) => {
+    if (!isSidebarCollapsed) {
+      return children;
+    }
+    return (
+      <TooltipProvider>
+        <Tooltip delayDuration={0}>
+          <TooltipTrigger asChild>{children}</TooltipTrigger>
+          <TooltipContent side="right">
+            <p>{label}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  };
+  
+  return (
+    <motion.div
+      initial={false}
+      animate={{ width: isSidebarCollapsed ? '5rem' : '16rem' }}
+      transition={{ duration: 0.3, ease: 'easeInOut' }}
+      className="relative hidden md:flex flex-col h-screen bg-card text-card-foreground border-r shadow-md"
+    >
+        <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
+            <div className="flex items-center flex-shrink-0 px-4">
+                {/* Your logo here */}
+                {!isSidebarCollapsed && <h1 className="text-xl font-bold ml-2">Acme Inc.</h1>}
+            </div>
+            <nav className="mt-5 flex-1 px-2 space-y-1">
+            {navItems.map((item) => (
+              <SidebarTooltip key={item.label} label={item.label}>
+                <Link
+                  href={item.href}
+                  className={`flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${
+                    pathname.startsWith(item.href)
+                      ? 'bg-primary text-primary-foreground'
+                      : 'hover:bg-muted'
+                  }`}
+                >
+                  <item.icon className={`h-6 w-6 ${!isSidebarCollapsed ? 'mr-3' : ''}`} />
+                  <AnimatePresence>
+                    {!isSidebarCollapsed && (
+                      <motion.span
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        {item.label}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </Link>
+              </SidebarTooltip>
+            ))}
+          </nav>
+        </div>
+
+        <button
+            onClick={handleToggleSidebar}
+            className="absolute top-1/2 -right-3.5 transform -translate-y-1/2 bg-card border-2 border-primary rounded-full p-1.5 text-primary hover:bg-muted transition-all duration-200 ease-in-out shadow-md hover:shadow-lg z-10"
+            aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+            {isSidebarCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+        </button>
+
+      <div className="flex-shrink-0 flex border-t p-4">
+        <div className="flex-shrink-0 w-full group">
+          <div className="flex items-center">
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <div className="flex items-center cursor-pointer w-full">
+                        <Avatar className="h-9 w-9">
+                            <AvatarImage src={user?.profile_url} />
+                            <AvatarFallback>{user?.full_name?.charAt(0) || 'U'}</AvatarFallback>
+                        </Avatar>
+                        {!isSidebarCollapsed && (
+                            <div className="ml-3">
+                                <p className="text-sm font-medium text-card-foreground">{user?.full_name}</p>
+                                <p className="text-xs font-medium text-muted-foreground group-hover:text-card-foreground">View profile</p>
+                            </div>
+                        )}
+                    </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="right" align="start">
+                    <DropdownMenuItem asChild>
+                      <Link href="/profile">
+                          <User className="mr-2 h-4 w-4" />
+                          <span>Profile</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                        <Link href="/organization/settings">
+                          <Settings className="mr-2 h-4 w-4" />
+                          <span>Organization Settings</span>
+                        </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Log out</span>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}

@@ -39,6 +39,16 @@ export async function POST(req) {
       await txClient.query(userQuery, [uid, email, organizationId, 'admin']);
     });
     
+    // After successful creation, fetch the full user profile to return
+    const profileQuery = `
+      SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, u.profile_url, o.plan, o.name AS organization_name
+      FROM users u
+      LEFT JOIN organizations o ON u.organization_id = o.id
+      WHERE u.id = $1
+    `;
+    const profileResult = await client.query(profileQuery, [uid]);
+    const userProfile = profileResult.rows[0];
+
     // Send emails (outside the transaction)
     try {
       // 1. Send welcome email to the user
@@ -70,7 +80,7 @@ export async function POST(req) {
         // Non-critical error, so we just log it.
     }
 
-    return NextResponse.json({ message: 'User and organization created successfully' }, { status: 201 });
+    return NextResponse.json(userProfile, { status: 201 });
   } catch (error) {
     console.error('Transaction Error:', error);
     if (error.code === '23505') {

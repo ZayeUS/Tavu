@@ -107,11 +107,14 @@ export default function AuthPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ uid: user.uid, email: user.email, organizationName }),
       });
+      
+      const userProfile = await response.json();
+
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Something went wrong during the backend setup.');
+        throw new Error(userProfile.message || 'Something went wrong during the backend setup.');
       }
-      await fetchUser(user.uid);
+      
+      useUserStore.setState({ user: userProfile, isLoading: false, authReady: true });
       setSuccess('Account created successfully!');
     } catch (error) {
         if (error.code === 'auth/email-already-in-use') setError('This email is already in use.');

@@ -37,7 +37,7 @@ function AuditLogSkeleton() {
 }
 
 export default function AuditLogPage() {
-  const { user } = useUserStore();
+  const user = useUserStore((state) => state.user);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
