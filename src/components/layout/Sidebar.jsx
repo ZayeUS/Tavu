@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings } from 'lucide-react';
+import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings, Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
@@ -70,8 +71,27 @@ export function Sidebar() {
     >
         <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
             <div className="flex items-center flex-shrink-0 px-4">
-                {/* Your logo here */}
-                {!isSidebarCollapsed && <h1 className="text-xl font-bold ml-2">Acme Inc.</h1>}
+                <Button 
+                    variant="ghost" 
+                    size="icon"
+                    onClick={handleToggleSidebar} 
+                    className="mr-2"
+                    aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                >
+                    <Menu className="h-6 w-6" />
+                </Button>
+                <AnimatePresence>
+                    {!isSidebarCollapsed && (
+                        <motion.h1 
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            className="text-xl font-bold"
+                        >
+                            Acme Inc.
+                        </motion.h1>
+                    )}
+                </AnimatePresence>
             </div>
             <nav className="mt-5 flex-1 px-2 space-y-1">
             {navItems.map((item) => (
@@ -103,14 +123,6 @@ export function Sidebar() {
             ))}
           </nav>
         </div>
-
-        <button
-            onClick={handleToggleSidebar}
-            className="absolute top-1/2 -right-3.5 transform -translate-y-1/2 bg-card border-2 border-primary rounded-full p-1.5 text-primary hover:bg-muted transition-all duration-200 ease-in-out shadow-md hover:shadow-lg z-10"
-            aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-            {isSidebarCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
-        </button>
 
       <div className="flex-shrink-0 flex border-t p-4">
         <div className="flex-shrink-0 w-full group">

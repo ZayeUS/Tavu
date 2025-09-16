@@ -48,9 +48,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useMembers } from '@/lib/hooks/useMembers';
+import { Loading } from '@/components/ui/Loading';
 
 const InviteMemberDialog = dynamic(() => import('@/components/dialogs/InviteMemberDialog'), {
-    loading: () => <p>Loading...</p>,
+    loading: () => <Loading />,
 });
 
 function OrganizationPageSkeleton() {
@@ -138,7 +139,7 @@ export default function OrganizationPage() {
 
   const handleInvite = async (e) => {
     e.preventDefault();
-    const promise = async () => {
+    try {
         const user = auth.currentUser;
         if (!user) throw new Error('You must be logged in to send invites.');
         const token = await user.getIdToken();
@@ -158,15 +159,12 @@ export default function OrganizationPage() {
         setInviteEmail('');
         mutate(); // Revalidate the members list
         fetchInvitations(); // Refresh invitations
-        return data;
-    };
-
-    toast.promise(promise(), {
-        loading: 'Sending invite...',
-        success: (data) => data.message,
-        error: (err) => err.message,
-        finally: () => setIsInviteDialogOpen(false)
-    });
+        toast.success("Invitation sent successfully!");
+    } catch (error) {
+        toast.error(error.message || "Failed to send invitation. Please try again.");
+    } finally {
+        setIsInviteDialogOpen(false);
+    }
   };
 
   const handleUpdateRole = async (userId, newRole) => {
@@ -298,7 +296,7 @@ export default function OrganizationPage() {
     });
   };
 
-  if (isLoading) return <OrganizationPageSkeleton />;
+  if (isLoading) return <Loading text="Loading members..." />;
   if (isError) return <div className="text-red-500">Error: {isError.message}</div>;
 
   return (

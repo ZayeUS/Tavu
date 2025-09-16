@@ -2,7 +2,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import AuthStateProvider from "@/components/providers/AuthStateProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import { Toaster } from "@/components/ui/sonner"
+import { Toaster } from "@/components/ui/sonner";
+import NextTopLoader from 'nextjs-toploader';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -19,6 +20,7 @@ export default function RootLayout({ children }) {
             <meta name="theme-color" content="#000000" />
         </head>
       <body className={inter.className}>
+        <NextTopLoader color="#8B5CF6" />
         <ThemeProvider
             attribute="class"
             defaultTheme="system"
@@ -28,7 +30,7 @@ export default function RootLayout({ children }) {
             <AuthStateProvider>
                 {children}
             </AuthStateProvider>
-            <Toaster />
+            <Toaster richColors />
         </ThemeProvider>
       </body>
     </html>
