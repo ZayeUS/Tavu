@@ -6,24 +6,22 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Zap, ShieldCheck, Users } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import LiquidEther from '../LiquidEther';
 import { LogoSlider } from './LogoSlider';
 import { HowItWorks } from './HowItWorks';
 import { Faq } from './Faq';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense, lazy } from 'react';
 import { GlassCard } from '../ui/GlassCard';
 
+// Lazy load the heavy LiquidEther component
+const LiquidEther = lazy(() => import('../LiquidEther'));
+
 const SectionWrapper = ({ children, id, className }) => (
-  <motion.section
+  <section
     id={id}
     className={`relative py-20 z-10 ${className}`}
-    initial={{ opacity: 0, y: 50 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.3 }}
-    transition={{ duration: 0.6, ease: 'easeOut' }}
   >
     <div className="container mx-auto px-4 sm:px-6 lg:px-8">{children}</div>
-  </motion.section>
+  </section>
 );
 
 export function LandingPage() {
@@ -54,15 +52,6 @@ export function LandingPage() {
     },
   ];
 
-  const containerVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.2 } },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-  };
 
   const [installPrompt, setInstallPrompt] = useState(null);
 
@@ -97,28 +86,23 @@ export function LandingPage() {
     <main className="relative min-h-screen bg-background overflow-hidden">
       {/* LiquidEther Background - Full Page */}
       <div className="fixed inset-0 w-full h-full z-0">
-        <LiquidEther colors={['#1e293b', '#2563eb', '#3b82f6']} />
+        <Suspense fallback={<div className="w-full h-full bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800" />}>
+          <LiquidEther colors={['#1e293b', '#2563eb', '#3b82f6']} />
+        </Suspense>
       </div>
 
       {/* Hero Section */}
       <div className="relative min-h-screen flex items-center justify-center text-center z-10">
         <GlassCard className="relative z-10 p-6 md:p-8 max-w-4xl mx-auto">
-            <motion.div
-              className="space-y-6"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              <motion.div variants={itemVariants}>
-                <Badge variant="outline">The Future of Team Collaboration</Badge>
-              </motion.div>
-              <motion.h1 variants={itemVariants} className="text-5xl md:text-7xl font-bold tracking-tighter text-foreground">
+            <div className="space-y-6">
+              <Badge variant="outline">The Future of Team Collaboration</Badge>
+              <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-foreground">
                 Build Your Best Work, Together.
-              </motion.h1>
-              <motion.p variants={itemVariants} className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              </h1>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Our platform provides everything your team needs to stay aligned, hit deadlines, and achieve results.
-              </motion.p>
-              <motion.div variants={itemVariants} className="flex justify-center gap-4">
+              </p>
+              <div className="flex justify-center gap-4">
                 <Button size="lg" asChild>
                   <Link href="/auth">Get Started for Free</Link>
                 </Button>
@@ -127,8 +111,8 @@ export function LandingPage() {
                         Download App
                     </Button>
                 )}
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
         </GlassCard>
       </div>
 
@@ -153,15 +137,13 @@ export function LandingPage() {
             </div>
             <div className="grid md:grid-cols-3 gap-8">
             {features.map((feature, i) => (
-                <motion.div key={feature.title} custom={i} variants={itemVariants}>
-                <GlassCard className="text-center h-full p-6">
+                <GlassCard key={feature.title} className="text-center h-full p-6">
                     <div className="mx-auto w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
                         <feature.icon className="w-8 h-8" />
                     </div>
                     <h3 className="text-xl font-bold text-foreground">{feature.title}</h3>
                     <p className="text-muted-foreground mt-2">{feature.description}</p>
                 </GlassCard>
-                </motion.div>
             ))}
             </div>
         </GlassCard>
@@ -181,8 +163,7 @@ export function LandingPage() {
             </div>
             <div className="grid md:grid-cols-3 gap-8">
             {testimonials.map((testimonial, i) => (
-                <motion.div key={testimonial.name} custom={i} variants={itemVariants}>
-                <GlassCard className="h-full p-6">
+                <GlassCard key={testimonial.name} className="h-full p-6">
                     <div className="flex items-center space-x-4 mb-4">
                         <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center font-bold">
                         {testimonial.avatar}
@@ -194,7 +175,6 @@ export function LandingPage() {
                     </div>
                     <p className="text-muted-foreground italic">"{testimonial.content}"</p>
                 </GlassCard>
-                </motion.div>
             ))}
             </div>
         </GlassCard>

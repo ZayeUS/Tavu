@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import useUserStore from '@/lib/stores/useUserStore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,34 +21,11 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { RecentActivityCard } from './RecentActivityCard';
+import { useMembers } from '@/lib/hooks/useMembers';
 
 
 function TeamMembersCard() {
-    const [members, setMembers] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        const fetchMembers = async () => {
-            setLoading(true);
-            try {
-                const user = auth.currentUser;
-                if (!user) return;
-                const token = await user.getIdToken();
-                const response = await fetch('/api/organization/members', {
-                    headers: { 'Authorization': `Bearer ${token}` },
-                });
-                if (response.ok) {
-                    const data = await response.json();
-                    setMembers(data);
-                }
-            } catch (error) {
-                console.error("Failed to fetch members for dashboard card", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchMembers();
-    }, []);
+    const { members, isLoading } = useMembers();
 
     return (
         <Card>
@@ -57,7 +33,7 @@ function TeamMembersCard() {
                 <CardTitle>Team Members</CardTitle>
             </CardHeader>
             <CardContent>
-                {loading ? (
+                {isLoading ? (
                     <div className="space-y-4">
                         {[...Array(3)].map((_, i) => (
                             <div key={i} className="flex items-center space-x-4">
@@ -126,33 +102,12 @@ export default function DashboardPage() {
     );
   }
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { type: 'spring', stiffness: 100, damping: 12 },
-    },
-  };
 
   return (
     <div>
       <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
-      <motion.div 
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <motion.div variants={itemVariants}>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div>
             <Card id="welcome-card">
                 <CardHeader>
                     <CardTitle>Welcome</CardTitle>
@@ -161,21 +116,21 @@ export default function DashboardPage() {
                     <p>Hello, {user?.full_name}! Welcome to your dashboard.</p>
                 </CardContent>
             </Card>
-        </motion.div>
-        
-        <motion.div variants={itemVariants} id="team-members-card">
-            <TeamMembersCard />
-        </motion.div>
+        </div>
 
-        <motion.div variants={itemVariants}>
+        <div id="team-members-card">
+            <TeamMembersCard />
+        </div>
+
+        <div>
              <Card id="recent-activity-card">
                 <CardHeader><CardTitle>Recent Activity</CardTitle></CardHeader>
                 <CardContent>
                     <RecentActivityCard />
                 </CardContent>
             </Card>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
       {showTour && (
         <Dialog open={showTour} onOpenChange={setShowTour}>
