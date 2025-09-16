@@ -43,77 +43,53 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.99 0.01 85); /* Warmer, off-white background */
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0); /* Keep cards white for a layered effect */
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.6 0.2 285);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0.01 85); /* Adjusted to match new background tone */
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0.01 85); /* Adjusted to match new background tone */
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0.01 85); /* Adjusted to match new background tone */
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.02 85); /* Slightly warmer border */
-  --input: oklch(0.922 0.02 85); /* Slightly warmer input */
-  --ring: oklch(0.6 0.2 285);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0.01 85); /* Adjusted to match new background tone */
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0.01 85); /* Adjusted to match new background tone */
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0.02 85); /* Slightly warmer border */
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+  --background: 220 20% 98%;
+  --foreground: 220 25% 10%;
+  --card: 220 20% 100%;
+  --card-foreground: 220 25% 10%;
+  --popover: 220 20% 100%;
+  --popover-foreground: 220 25% 10%;
+  --primary: 220 70% 50%;
+  --primary-foreground: 220 70% 98%;
+  --secondary: 220 50% 90%;
+  --secondary-foreground: 220 25% 20%;
+  --muted: 220 15% 95%;
+  --muted-foreground: 220 10% 50%;
+  --accent: 220 15% 90%;
+  --accent-foreground: 220 25% 15%;
+  --destructive: 0 70% 60%;
+  --destructive-foreground: 0 40% 98%;
+  --border: 220 40% 85%;
+  --input: 220 40% 85%;
+  --ring: 220 70% 50%;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.7 0.2 285);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.2 285);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: 220 15% 10%;
+  --foreground: 220 15% 90%;
+  --card: 220 15% 15%;
+  --card-foreground: 220 15% 90%;
+  --popover: 220 15% 15%;
+  --popover-foreground: 220 15% 90%;
+  --primary: 220 70% 60%;
+  --primary-foreground: 220 25% 10%;
+  --secondary: 220 10% 25%;
+  --secondary-foreground: 220 15% 85%;
+  --muted: 220 10% 20%;
+  --muted-foreground: 220 10% 60%;
+  --accent: 220 10% 25%;
+  --accent-foreground: 220 15% 90%;
+  --destructive: 0 60% 50%;
+  --destructive-foreground: 0 20% 95%;
+  --border: 220 10% 25%;
+  --input: 220 10% 25%;
+  --ring: 220 70% 60%;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;

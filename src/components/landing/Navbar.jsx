@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { GlassCard } from "../ui/GlassCard";
 
 // Animated hamburger icon component
 const MenuToggle = ({ toggle, isOpen }) => {
@@ -41,15 +42,9 @@ const MenuToggle = ({ toggle, isOpen }) => {
 };
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll);
-    
     // Prevent scrolling when the mobile menu is open
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -58,7 +53,6 @@ export function Navbar() {
     }
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
       document.body.style.overflow = 'auto'; // Cleanup on component unmount
     };
   }, [isOpen]);
@@ -118,10 +112,9 @@ export function Navbar() {
 
   return (
     <>
-      <motion.header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          scrolled || isOpen ? "bg-background/80 backdrop-blur-lg border-b" : "bg-transparent"
-        }`}
+      <GlassCard
+        as={motion.header}
+        className="fixed top-4 left-4 right-4 z-40 rounded-xl"
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
@@ -129,7 +122,7 @@ export function Navbar() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex-shrink-0">
-              <Link href="/" className="text-2xl font-bold">
+              <Link href="/" className="text-2xl font-bold text-foreground">
                 Template
               </Link>
             </div>
@@ -140,7 +133,7 @@ export function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => scrollToSection(e, link.href)}
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {link.name}
                 </a>
@@ -163,13 +156,13 @@ export function Navbar() {
             </div>
           </div>
         </div>
-      </motion.header>
+      </GlassCard>
 
       {/* Mobile Navigation Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="fixed top-0 left-0 w-full h-screen bg-background z-30"
+            className="fixed top-0 left-0 w-full h-screen bg-background/90 backdrop-blur-lg z-30"
             variants={menuVariants}
             initial="hidden"
             animate="visible"

@@ -24,15 +24,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useTheme } from "next-themes";
 import LiquidEther from '@/components/LiquidEther';
+import { GlassCard } from "@/components/ui/GlassCard";
 
 const GoogleIcon = ({ theme, ...props }) => {
-    if (theme === 'dark') {
-        return (
-            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props} fill="white">
-                <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.9 2.04-4.82 2.04-5.84 0-9.42-4.82-9.42-10.33s3.58-10.33 9.42-10.33c3.35 0 5.17 1.33 6.38 2.45l2.04-2.04C19.49 1.45 16.48 0 12.48 0 5.84 0 0 5.58 0 12.33s5.84 12.33 12.48 12.33c6.92 0 11.21-4.75 11.21-11.49 0-.73-.06-1.49-.19-2.24h-11z" />
-            </svg>
-        );
-    }
     return (
         <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
           <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.9 2.04-4.82 2.04-5.84 0-9.42-4.82-9.42-10.33s3.58-10.33 9.42-10.33c3.35 0 5.17 1.33 6.38 2.45l2.04-2.04C19.49 1.45 16.48 0 12.48 0 5.84 0 0 5.58 0 12.33s5.84 12.33 12.48 12.33c6.92 0 11.21-4.75 11.21-11.49 0-.73-.06-1.49-.19-2.24h-11z" />
@@ -225,35 +219,19 @@ export default function AuthPage() {
 
   if (isLoading || user) {
     return (
-        <div className="flex items-center justify-center min-h-screen animated-gradient">
+        <div className="flex items-center justify-center min-h-screen bg-background">
             <Loader2 className="h-8 w-8 animate-spin text-foreground" />
         </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center animated-gradient px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* LiquidEther Background */}
-      <div className="absolute inset-0 w-full h-full opacity-40">
-        <LiquidEther
-          colors={['#5227FF', '#FF9FFC', '#B19EEF']}
-          mouseForce={20}
-          cursorSize={100}
-          isViscous={false}
-          viscous={30}
-          iterationsViscous={32}
-          iterationsPoisson={32}
-          resolution={0.4}
-          isBounce={false}
-          autoDemo={true}
-          autoSpeed={0.4}
-          autoIntensity={2.0}
-          takeoverDuration={0.25}
-          autoResumeDelay={2500}
-          autoRampDuration={0.5}
-        />
+      <div className="absolute inset-0 w-full h-full">
+        <LiquidEther />
       </div>
-       <Link href="/" className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50">
+       <Link href="/" className="absolute top-4 left-4 sm:top-6 sm-left-6 z-50">
           <Button variant="ghost">
             <ChevronLeft className="h-4 w-4 mr-2" />
             Home
@@ -296,255 +274,249 @@ export default function AuthPage() {
         )}
       </AnimatePresence>
 
-      <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl">
+      <GlassCard className="w-full max-w-md p-8">
         <AnimatePresence mode="wait">
           {view === 'login' ? (
             <motion.div key="login" variants={cardVariants} initial="initial" animate="animate" exit="exit">
-              <Card className="bg-card/80 backdrop-blur-md border-primary/20 shadow-2xl">
-                  <CardHeader className="text-center px-6 py-8 sm:px-8 sm:py-10">
-                      <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Welcome Back</h2>
-                      <p className="text-sm sm:text-base text-muted-foreground">Enter your credentials to access your dashboard.</p>
-                  </CardHeader>
-                  <form onSubmit={handleLogin}>
-                      <CardContent className="px-6 sm:px-8 pb-6">
-                          <div className="space-y-5">
-                             {loginError && (
-                               <Alert variant="destructive" className="text-sm">
-                                 <AlertTitle className="text-sm font-medium">Error</AlertTitle>
-                                 <AlertDescription className="text-sm">{loginError}</AlertDescription>
-                               </Alert>
-                             )}
-                              <div className="relative">
-                                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                  <Input
-                                    className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                    id="email"
-                                    type="email"
-                                    placeholder="you@yourcompany.com"
-                                    value={loginEmail}
-                                    onChange={(e) => setLoginEmail(e.target.value)}
-                                    required
-                                  />
-                              </div>
-                              <div className="relative">
-                                   <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                  <Input
-                                    className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                    id="password"
-                                    type={showPassword ? "text" : "password"}
-                                    placeholder="Password"
-                                    value={loginPassword}
-                                    onChange={(e) => setLoginPassword(e.target.value)}
-                                    required
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-muted/50 rounded-md transition-colors"
-                                  >
-                                      {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
-                                  </button>
-                              </div>
-                              <div className="flex justify-end">
-                                   <Dialog>
-                                      <DialogTrigger asChild>
-                                          <Button variant="link" size="sm" className="p-0 h-auto text-xs sm:text-sm text-muted-foreground hover:text-primary">
-                                            Forgot Password?
-                                          </Button>
-                                      </DialogTrigger>
-                                      <DialogContent className="sm:max-w-md mx-4">
-                                          <DialogHeader>
-                                              <DialogTitle className="text-lg sm:text-xl">Reset Password</DialogTitle>
-                                              <DialogDescription className="text-sm sm:text-base">
-                                                  Enter your email address and we'll send you a link to reset your password.
-                                              </DialogDescription>
-                                          </DialogHeader>
-                                          <form onSubmit={handlePasswordReset}>
-                                              <div className="grid gap-4 py-4">
-                                                  <div className="relative">
-                                                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                                      <Input
-                                                        id="reset-email"
-                                                        placeholder="you@yourcompany.com"
-                                                        className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                                        value={resetEmail}
-                                                        onChange={(e) => setResetEmail(e.target.value)}
-                                                        required
-                                                      />
-                                                  </div>
-                                                  {resetMessage && (
-                                                    <Alert variant="default" className="text-green-600 border-green-200 bg-green-50 text-sm">
-                                                      <AlertDescription className="text-sm">{resetMessage}</AlertDescription>
-                                                    </Alert>
-                                                  )}
-                                                  {resetError && (
-                                                    <Alert variant="destructive" className="text-sm">
-                                                      <AlertDescription className="text-sm">{resetError}</AlertDescription>
-                                                    </Alert>
-                                                  )}
-                                              </div>
-                                              <DialogFooter className="flex flex-col sm:flex-row gap-2">
-                                                  <DialogClose asChild>
-                                                      <Button type="button" variant="outline" className="w-full sm:w-auto">Cancel</Button>
-                                                  </DialogClose>
-                                                  <Button type="submit" disabled={isSendingReset} className="w-full sm:w-auto">
-                                                      {isSendingReset && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                                      Send Reset Link
-                                                  </Button>
-                                              </DialogFooter>
-                                          </form>
-                                      </DialogContent>
-                                  </Dialog>
-                              </div>
-                          </div>
-                      </CardContent>
-                      <CardFooter className="flex flex-col px-6 sm:px-8 pb-6 sm:pb-8">
-                          <motion.div className="w-full mb-4" whileTap={{ scale: 0.98 }}>
-                              <Button
-                                  type="button"
-                                  variant="outline"
-                                  className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium mb-3"
-                                  onClick={handleGoogleSignIn}
-                                  disabled={isLoggingIn}
-                              >
-                                  <GoogleIcon theme={theme} className="h-5 w-5 mr-2" />
-                                  Sign in with Google
-                              </Button>
-                              <Button type="submit" className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium" disabled={isLoggingIn}>
-                                  {isLoggingIn ? (
-                                    <>
-                                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                      Signing you in...
-                                    </>
-                                  ) : (
-                                    'Sign In'
-                                  )}
-                              </Button>
-                          </motion.div>
-                          <div className="text-center">
-                               <p className="text-xs sm:text-sm text-muted-foreground">
-                                  No account?{' '}
-                                  <Button
-                                    variant="link"
-                                    size="sm"
-                                    className="p-0 h-auto text-xs sm:text-sm text-primary hover:text-primary/80"
-                                    type="button"
-                                    onClick={() => setView('signup')}
-                                  >
-                                    Sign up now
-                                  </Button>
-                              </p>
-                          </div>
-                      </CardFooter>
-                  </form>
-              </Card>
+                <div className="text-center mb-8">
+                    <h2 className="text-3xl font-bold tracking-tight text-foreground mb-2">Welcome Back</h2>
+                    <p className="text-base text-muted-foreground">Enter your credentials to access your dashboard.</p>
+                </div>
+                <form onSubmit={handleLogin}>
+                    <div className="space-y-5">
+                        {loginError && (
+                        <Alert variant="destructive">
+                            <AlertTitle className="text-sm font-medium">Error</AlertTitle>
+                            <AlertDescription className="text-sm">{loginError}</AlertDescription>
+                        </Alert>
+                        )}
+                        <div className="relative">
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                className="pl-11 h-12 text-base"
+                                id="email"
+                                type="email"
+                                placeholder="you@yourcompany.com"
+                                value={loginEmail}
+                                onChange={(e) => setLoginEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="relative">
+                            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                className="pl-11 h-12 text-base"
+                                id="password"
+                                type={showPassword ? "text" : "password"}
+                                placeholder="Password"
+                                value={loginPassword}
+                                onChange={(e) => setLoginPassword(e.target.value)}
+                                required
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-muted rounded-md transition-colors"
+                            >
+                                {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                            </button>
+                        </div>
+                        <div className="flex justify-end">
+                            <Dialog>
+                                <DialogTrigger asChild>
+                                    <Button variant="link" size="sm" className="p-0 h-auto text-sm text-muted-foreground hover:text-primary">
+                                        Forgot Password?
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="sm:max-w-md mx-4 bg-background/80 backdrop-blur-lg border-white/20 text-white">
+                                    <DialogHeader>
+                                        <DialogTitle className="text-xl text-white">Reset Password</DialogTitle>
+                                        <DialogDescription className="text-base text-gray-300">
+                                            Enter your email address and we'll send you a link to reset your password.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <form onSubmit={handlePasswordReset}>
+                                        <div className="grid gap-4 py-4">
+                                            <div className="relative">
+                                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                                <Input
+                                                id="reset-email"
+                                                placeholder="you@yourcompany.com"
+                                                className="pl-11 h-12 text-base bg-white/10 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 focus:ring-purple-500/50"
+                                                value={resetEmail}
+                                                onChange={(e) => setResetEmail(e.target.value)}
+                                                required
+                                                />
+                                            </div>
+                                            {resetMessage && (
+                                                <Alert variant="default" className="text-green-300 border-green-500/30 bg-green-500/10 text-sm">
+                                                <AlertDescription className="text-sm">{resetMessage}</AlertDescription>
+                                                </Alert>
+                                            )}
+                                            {resetError && (
+                                                <Alert variant="destructive" className="text-sm bg-red-500/10 border-red-500/30 text-red-300">
+                                                <AlertDescription className="text-sm">{resetError}</AlertDescription>
+                                                </Alert>
+                                            )}
+                                        </div>
+                                        <DialogFooter className="flex flex-col sm:flex-row gap-2">
+                                            <DialogClose asChild>
+                                                <Button type="button" variant="outline" className="w-full sm:w-auto text-white border-white/20 hover:bg-white/10 hover:text-white">Cancel</Button>
+                                            </DialogClose>
+                                            <Button type="submit" disabled={isSendingReset} className="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white">
+                                                {isSendingReset && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                                Send Reset Link
+                                            </Button>
+                                        </DialogFooter>
+                                    </form>
+                                </DialogContent>
+                            </Dialog>
+                        </div>
+                    </div>
+                    <div className="mt-6 flex flex-col gap-3">
+                        <motion.div className="w-full" whileTap={{ scale: 0.98 }}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="w-full h-12 text-base font-medium text-white border-white/20 hover:bg-white/10 hover:text-white"
+                                onClick={handleGoogleSignIn}
+                                disabled={isLoggingIn}
+                            >
+                                <GoogleIcon theme={theme} className="h-5 w-5 mr-2" />
+                                Sign in with Google
+                            </Button>
+                        </motion.div>
+                        <motion.div className="w-full" whileTap={{ scale: 0.98 }}>
+                            <Button type="submit" className="w-full h-12 text-base font-medium bg-purple-600 hover:bg-purple-700 text-white" disabled={isLoggingIn}>
+                                {isLoggingIn ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Signing you in...
+                                </>
+                                ) : (
+                                'Sign In'
+                                )}
+                            </Button>
+                        </motion.div>
+                    </div>
+                    <div className="text-center mt-6">
+                        <p className="text-sm text-muted-foreground">
+                            No account?{' '}
+                            <Button
+                                variant="link"
+                                size="sm"
+                                className="p-0 h-auto text-sm text-purple-400 hover:text-purple-300"
+                                type="button"
+                                onClick={() => setView('signup')}
+                            >
+                                Sign up now
+                            </Button>
+                        </p>
+                    </div>
+                </form>
             </motion.div>
           ) : (
             <motion.div key="signup" variants={cardVariants} initial="initial" animate="animate" exit="exit">
-              <Card className="bg-card/80 backdrop-blur-md border-primary/20 shadow-2xl">
-                  <CardHeader className="text-center px-6 py-8 sm:px-8 sm:py-10">
-                      <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Create a New Account</h2>
-                      <p className="text-sm sm:text-base text-muted-foreground">Join your team on Nimbus.</p>
-                  </CardHeader>
-                  <form onSubmit={handleSignUp}>
-                      <CardContent className="px-6 sm:px-8 pb-6">
-                          <div className="space-y-5">
-                             {error && (
-                               <Alert variant="destructive" className="text-sm">
-                                 <AlertTitle className="text-sm font-medium">Error</AlertTitle>
-                                 <AlertDescription className="text-sm">{error}</AlertDescription>
-                               </Alert>
-                             )}
-                              <div className="relative">
-                                  <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                  <Input
-                                    className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                    id="organizationName"
-                                    placeholder="Organization Name"
-                                    value={organizationName}
-                                    onChange={(e) => setOrganizationName(e.target.value)}
-                                    required
-                                  />
-                              </div>
-                              <div className="relative">
-                                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                  <Input
-                                    className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                    id="signup-email"
-                                    placeholder="Email"
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
-                                  />
-                              </div>
-                              <div className="relative">
-                                  <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                  <Input
-                                    className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                    id="signup-password"
-                                    placeholder="Password"
-                                    type={showPassword ? "text" : "password"}
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                  />
-                                   <button
-                                     type="button"
-                                     onClick={() => setShowPassword(!showPassword)}
-                                     className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-muted/50 rounded-md transition-colors"
-                                   >
-                                      {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
-                                  </button>
-                              </div>
-                              <div className="relative">
-                                  <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                  <Input
-                                    className="pl-11 h-11 sm:h-12 text-sm sm:text-base border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                    id="confirm-password"
-                                    placeholder="Confirm Password"
-                                    type={showConfirmPassword ? "text" : "password"}
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    required
-                                  />
-                                  <button
-                                     type="button"
-                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                     className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-muted/50 rounded-md transition-colors"
-                                   >
-                                      {showConfirmPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
-                                  </button>
-                              </div>
-                          </div>
-                      </CardContent>
-                      <CardFooter className="flex flex-col px-6 sm:px-8 pb-6 sm:pb-8">
-                          <motion.div className="w-full mb-4" whileTap={{ scale: 0.98 }}>
-                              <Button type="submit" className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium">
-                                Create Account
-                              </Button>
-                          </motion.div>
-                          <div className="text-center">
-                              <p className="text-xs sm:text-sm text-muted-foreground">
-                                  Already have an account?{' '}
-                                  <Button
-                                    variant="link"
-                                    size="sm"
-                                    className="p-0 h-auto text-xs sm:text-sm text-primary hover:text-primary/80"
+                <div className="text-center mb-8">
+                    <h2 className="text-3xl font-bold tracking-tight text-foreground mb-2">Create a New Account</h2>
+                    <p className="text-base text-muted-foreground">Join your team on Nimbus.</p>
+                </div>
+                <form onSubmit={handleSignUp}>
+                    <div className="space-y-5">
+                        {error && (
+                            <Alert variant="destructive">
+                                <AlertTitle className="text-sm font-medium">Error</AlertTitle>
+                                <AlertDescription className="text-sm">{error}</AlertDescription>
+                            </Alert>
+                        )}
+                        <div className="relative">
+                            <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                className="pl-11 h-12 text-base"
+                                id="organizationName"
+                                placeholder="Organization Name"
+                                value={organizationName}
+                                onChange={(e) => setOrganizationName(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="relative">
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                className="pl-11 h-12 text-base"
+                                id="signup-email"
+                                placeholder="Email"
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="relative">
+                            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                className="pl-11 h-12 text-base"
+                                id="signup-password"
+                                placeholder="Password"
+                                type={showPassword ? "text" : "password"}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                                <button
                                     type="button"
-                                    onClick={() => setView('login')}
-                                  >
-                                    Sign In
-                                  </Button>
-                              </p>
-                          </div>
-                      </CardFooter>
-                  </form>
-              </Card>
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-muted rounded-md transition-colors"
+                                >
+                                    {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                                </button>
+                        </div>
+                        <div className="relative">
+                            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                className="pl-11 h-12 text-base"
+                                id="confirm-password"
+                                placeholder="Confirm Password"
+                                type={showConfirmPassword ? "text" : "password"}
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                required
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-muted rounded-md transition-colors"
+                                >
+                                    {showConfirmPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                                </button>
+                        </div>
+                    </div>
+                    <div className="mt-6">
+                        <motion.div className="w-full" whileTap={{ scale: 0.98 }}>
+                            <Button type="submit" className="w-full h-12 text-base font-medium bg-purple-600 hover:bg-purple-700 text-white">
+                                Create Account
+                            </Button>
+                        </motion.div>
+                    </div>
+                    <div className="text-center mt-6">
+                        <p className="text-sm text-muted-foreground">
+                            Already have an account?{' '}
+                            <Button
+                                variant="link"
+                                size="sm"
+                                className="p-0 h-auto text-sm text-purple-400 hover:text-purple-300"
+                                type="button"
+                                onClick={() => setView('login')}
+                            >
+                                Sign In
+                            </Button>
+                        </p>
+                    </div>
+                </form>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </GlassCard>
     </div>
   );
 }

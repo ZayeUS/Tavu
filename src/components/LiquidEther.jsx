@@ -12,7 +12,7 @@ export default function LiquidEther({
   BFECC = true,
   resolution = 0.5,
   isBounce = false,
-  colors = ['#5227FF', '#FF9FFC', '#B19EEF'],
+  colors = ['#1E3A8A', '#3B82F6', '#BFDBFE'],
   style = {},
   className = '',
   autoDemo = true,

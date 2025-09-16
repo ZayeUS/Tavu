@@ -11,11 +11,12 @@ import { LogoSlider } from './LogoSlider';
 import { HowItWorks } from './HowItWorks';
 import { Faq } from './Faq';
 import { useEffect, useState } from 'react';
+import { GlassCard } from '../ui/GlassCard';
 
 const SectionWrapper = ({ children, id, className }) => (
   <motion.section
     id={id}
-    className={`relative py-20 bg-background/80 backdrop-blur-sm z-10 ${className}`}
+    className={`relative py-20 z-10 ${className}`}
     initial={{ opacity: 0, y: 50 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, amount: 0.3 }}
@@ -96,28 +97,12 @@ export function LandingPage() {
     <main className="relative min-h-screen bg-background overflow-hidden">
       {/* LiquidEther Background - Full Page */}
       <div className="fixed inset-0 w-full h-full z-0">
-        <LiquidEther
-          colors={['#5227FF', '#FF9FFC', '#B19EEF']}
-          mouseForce={20}
-          cursorSize={100}
-          isViscous={false}
-          viscous={30}
-          iterationsViscous={32}
-          iterationsPoisson={32}
-          resolution={0.5}
-          isBounce={false}
-          autoDemo={true}
-          autoSpeed={0.5}
-          autoIntensity={2.2}
-          takeoverDuration={0.25}
-          autoResumeDelay={3000}
-          autoRampDuration={0.6}
-        />
+        <LiquidEther />
       </div>
 
       {/* Hero Section */}
       <div className="relative min-h-screen flex items-center justify-center text-center z-10">
-        <div className="relative z-10 p-4 max-w-4xl mx-auto">
+        <GlassCard className="relative z-10 p-8 max-w-4xl mx-auto">
             <motion.div
               className="space-y-6"
               variants={containerVariants}
@@ -125,9 +110,9 @@ export function LandingPage() {
               animate="visible"
             >
               <motion.div variants={itemVariants}>
-                <Badge>The Future of Team Collaboration</Badge>
+                <Badge variant="outline">The Future of Team Collaboration</Badge>
               </motion.div>
-              <motion.h1 variants={itemVariants} className="text-5xl md:text-7xl font-bold tracking-tighter">
+              <motion.h1 variants={itemVariants} className="text-5xl md:text-7xl font-bold tracking-tighter text-foreground">
                 Build Your Best Work, Together.
               </motion.h1>
               <motion.p variants={itemVariants} className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -144,11 +129,11 @@ export function LandingPage() {
                 )}
               </motion.div>
             </motion.div>
-        </div>
+        </GlassCard>
       </div>
 
       {/* "Trusted By" Section */}
-      <div className="relative py-12 bg-background/80 backdrop-blur-sm z-10">
+      <div className="relative py-12 z-10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-center text-sm font-semibold text-muted-foreground tracking-wider uppercase">
             Trusted by the world's best companies
@@ -159,64 +144,60 @@ export function LandingPage() {
 
       {/* Features Section */}
       <SectionWrapper id="features">
-        <div className="text-center space-y-4 mb-12">
-          <h2 className="text-4xl font-bold">Powerful Features, Effortlessly Delivered</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Everything you need to scale your business, all in one place.
-          </p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-8">
-          {features.map((feature, i) => (
-            <motion.div key={feature.title} custom={i} variants={itemVariants}>
-              <Card className="text-center h-full">
-                <CardHeader>
-                  <div className="mx-auto w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
-                    <feature.icon className="w-8 h-8" />
-                  </div>
-                  <CardTitle>{feature.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{feature.description}</p>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
+        <GlassCard className="p-8">
+            <div className="text-center space-y-4 mb-12">
+            <h2 className="text-4xl font-bold text-foreground">Powerful Features, Effortlessly Delivered</h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Everything you need to scale your business, all in one place.
+            </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-8">
+            {features.map((feature, i) => (
+                <motion.div key={feature.title} custom={i} variants={itemVariants}>
+                <GlassCard className="text-center h-full p-6">
+                    <div className="mx-auto w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+                        <feature.icon className="w-8 h-8" />
+                    </div>
+                    <h3 className="text-xl font-bold text-foreground">{feature.title}</h3>
+                    <p className="text-muted-foreground mt-2">{feature.description}</p>
+                </GlassCard>
+                </motion.div>
+            ))}
+            </div>
+        </GlassCard>
       </SectionWrapper>
 
       {/* How It Works Section */}
       <HowItWorks />
 
       {/* Testimonials Section */}
-      <SectionWrapper id="testimonials" className="bg-muted/50">
-        <div className="text-center space-y-4 mb-12">
-          <h2 className="text-4xl font-bold">What Our Customers Are Saying</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Real stories from teams who have transformed their workflow with our platform.
-          </p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-8">
-          {testimonials.map((testimonial, i) => (
-            <motion.div key={testimonial.name} custom={i} variants={itemVariants}>
-              <Card className="h-full">
-                <CardHeader>
-                  <div className="flex items-center space-x-4">
-                    <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center font-bold">
-                      {testimonial.avatar}
+      <SectionWrapper id="testimonials">
+        <GlassCard className="p-8">
+            <div className="text-center space-y-4 mb-12">
+            <h2 className="text-4xl font-bold text-foreground">What Our Customers Are Saying</h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Real stories from teams who have transformed their workflow with our platform.
+            </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, i) => (
+                <motion.div key={testimonial.name} custom={i} variants={itemVariants}>
+                <GlassCard className="h-full p-6">
+                    <div className="flex items-center space-x-4 mb-4">
+                        <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center font-bold">
+                        {testimonial.avatar}
+                        </div>
+                        <div>
+                        <h3 className="font-bold text-foreground">{testimonial.name}</h3>
+                        <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                        </div>
                     </div>
-                    <div>
-                      <CardTitle className="text-base">{testimonial.name}</CardTitle>
-                      <CardDescription>{testimonial.role}</CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground italic">"{testimonial.content}"</p>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
+                    <p className="text-muted-foreground italic">"{testimonial.content}"</p>
+                </GlassCard>
+                </motion.div>
+            ))}
+            </div>
+        </GlassCard>
       </SectionWrapper>
 
       {/* FAQ Section */}
@@ -224,78 +205,62 @@ export function LandingPage() {
 
       {/* Pricing Section */}
       <SectionWrapper id="pricing">
-        <div className="text-center space-y-4 mb-12">
-            <h2 className="text-4xl font-bold">Simple, Transparent Pricing</h2>
-            <p className="text-lg text-muted-foreground">Choose the plan that's right for you.</p>
-        </div>
-        <div className="grid gap-8 lg:grid-cols-3">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Free</CardTitle>
-                    <CardDescription>$0 / month</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
+        <GlassCard className="p-8">
+            <div className="text-center space-y-4 mb-12">
+                <h2 className="text-4xl font-bold text-foreground">Simple, Transparent Pricing</h2>
+                <p className="text-lg text-muted-foreground">Choose the plan that's right for you.</p>
+            </div>
+            <div className="grid gap-8 lg:grid-cols-3">
+                <GlassCard className="p-6">
+                    <h3 className="text-2xl font-bold text-foreground">Free</h3>
+                    <p className="text-muted-foreground mt-2">$0 / month</p>
+                    <ul className="space-y-2 text-sm text-muted-foreground mt-6">
                         <li className="flex items-center">Access to core features</li>
                         <li className="flex items-center">Up to 5 team members</li>
                         <li className="flex items-center">Basic analytics</li>
                     </ul>
-                </CardContent>
-                <CardFooter>
-                    <Button variant="outline" className="w-full" asChild>
+                    <Button variant="outline" className="w-full mt-6" asChild>
                         <Link href="/auth">Get Started</Link>
                     </Button>
-                </CardFooter>
-            </Card>
-            <Card className="border-primary shadow-lg">
-                <CardHeader>
-                    <CardTitle>Pro</CardTitle>
-                    <CardDescription>$20 / month</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
+                </GlassCard>
+                <GlassCard className="p-6 border-primary">
+                    <h3 className="text-2xl font-bold text-foreground">Pro</h3>
+                    <p className="text-muted-foreground mt-2">$20 / month</p>
+                    <ul className="space-y-2 text-sm text-muted-foreground mt-6">
                         <li className="flex items-center">All features in Free</li>
                         <li className="flex items-center">Up to 20 team members</li>
                         <li className="flex items-center">Advanced collaboration tools</li>
                         <li className="flex items-center">Priority email support</li>
                     </ul>
-                </CardContent>
-                <CardFooter>
-                    <Button className="w-full" asChild>
+                    <Button className="w-full mt-6" asChild>
                         <Link href="/auth">Choose Pro</Link>
                     </Button>
-                </CardFooter>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Enterprise</CardTitle>
-                    <CardDescription>Custom</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
+                </GlassCard>
+                <GlassCard className="p-6">
+                    <h3 className="text-2xl font-bold text-foreground">Enterprise</h3>
+                    <p className="text-muted-foreground mt-2">Custom</p>
+                    <ul className="space-y-2 text-sm text-muted-foreground mt-6">
                         <li className="flex items-center">All features in Pro</li>
                         <li className="flex items-center">Dedicated account manager</li>
                         <li className="flex items-center">Single Sign-On (SSO)</li>
                         <li className="flex items-center">Custom integrations</li>
                     </ul>
-                </CardContent>
-                <CardFooter>
-                    <Button variant="outline" className="w-full" asChild>
+                    <Button variant="outline" className="w-full mt-6" asChild>
                         <Link href="/auth">Contact Us</Link>
                     </Button>
-                </CardFooter>
-            </Card>
-        </div>
+                </GlassCard>
+            </div>
+        </GlassCard>
       </SectionWrapper>
 
       {/* Final CTA Section */}
-      <SectionWrapper className="bg-muted/50">
-        <div className="text-center">
-          <h2 className="text-4xl font-bold mb-4">Ready to Elevate Your Team?</h2>
+      <SectionWrapper>
+        <GlassCard className="p-8 text-center">
+          <h2 className="text-4xl font-bold text-foreground mb-4">Ready to Elevate Your Team?</h2>
           <Button size="lg" asChild>
             <Link href="/auth">Sign Up Now</Link>
           </Button>
-        </div>
+        </GlassCard>
       </SectionWrapper>
     </main>
   );
