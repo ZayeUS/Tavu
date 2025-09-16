@@ -8,7 +8,6 @@ import useUserStore from '@/lib/stores/useUserStore';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { Toaster } from '@/components/ui/sonner';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 export default function AppLayout({ children }) {
   const router = useRouter();
@@ -55,7 +54,7 @@ export default function AppLayout({ children }) {
 
 
   return (
-    <div className="flex h-screen bg-muted/40 text-foreground">
+    <div className="flex h-screen bg-card text-foreground">
         <AnimatePresence>
             {isLoggingOut && (
                 <motion.div
@@ -71,11 +70,6 @@ export default function AppLayout({ children }) {
         </AnimatePresence>
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden">
-            <header className="hidden md:flex items-center justify-between p-4 bg-card border-b h-16">
-                {/* Desktop header content can go here, like breadcrumbs or global actions */}
-                <div></div> {/* Empty div to push theme toggle to the right */}
-                <ThemeToggle />
-            </header>
             <MobileHeader />
             <main className="flex-1 overflow-y-auto p-6 md:p-8">
               <motion.div

@@ -11,7 +11,6 @@ import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { ThemeToggle } from '../ui/ThemeToggle';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
@@ -66,8 +65,7 @@ export function MobileHeader() {
   
   return (
     <header className="md:hidden flex items-center justify-end p-4 bg-card text-card-foreground border-b shadow-sm h-16">
-      <div className="flex items-center space-x-2">
-        <ThemeToggle />
+      <div className="flex items-center">
         <Button variant="ghost" size="icon" onClick={() => setIsOpen(true)}>
           <Menu />
           <span className="sr-only">Toggle navigation menu</span>
