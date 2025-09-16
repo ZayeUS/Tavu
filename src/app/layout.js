@@ -20,7 +20,7 @@ export default function RootLayout({ children }) {
             <meta name="theme-color" content="#000000" />
         </head>
       <body className={inter.className}>
-        <NextTopLoader color="hsl(var(--primary))" />
+        <NextTopLoader color="#3b82f6" />
         <ThemeProvider
             attribute="class"
             defaultTheme="system"

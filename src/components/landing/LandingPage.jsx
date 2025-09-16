@@ -102,7 +102,7 @@ export function LandingPage() {
 
       {/* Hero Section */}
       <div className="relative min-h-screen flex items-center justify-center text-center z-10">
-        <GlassCard className="relative z-10 p-8 max-w-4xl mx-auto">
+        <GlassCard className="relative z-10 p-6 md:p-8 max-w-4xl mx-auto">
             <motion.div
               className="space-y-6"
               variants={containerVariants}
@@ -144,7 +144,7 @@ export function LandingPage() {
 
       {/* Features Section */}
       <SectionWrapper id="features">
-        <GlassCard className="p-8">
+        <GlassCard className="p-6 md:p-8">
             <div className="text-center space-y-4 mb-12">
             <h2 className="text-4xl font-bold text-foreground">Powerful Features, Effortlessly Delivered</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -172,7 +172,7 @@ export function LandingPage() {
 
       {/* Testimonials Section */}
       <SectionWrapper id="testimonials">
-        <GlassCard className="p-8">
+        <GlassCard className="p-6 md:p-8">
             <div className="text-center space-y-4 mb-12">
             <h2 className="text-4xl font-bold text-foreground">What Our Customers Are Saying</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -200,12 +200,9 @@ export function LandingPage() {
         </GlassCard>
       </SectionWrapper>
 
-      {/* FAQ Section */}
-      <Faq />
-
       {/* Pricing Section */}
       <SectionWrapper id="pricing">
-        <GlassCard className="p-8">
+        <GlassCard className="p-6 md:p-8">
             <div className="text-center space-y-4 mb-12">
                 <h2 className="text-4xl font-bold text-foreground">Simple, Transparent Pricing</h2>
                 <p className="text-lg text-muted-foreground">Choose the plan that's right for you.</p>
@@ -253,9 +250,12 @@ export function LandingPage() {
         </GlassCard>
       </SectionWrapper>
 
+      {/* FAQ Section */}
+      <Faq />
+
       {/* Final CTA Section */}
       <SectionWrapper>
-        <GlassCard className="p-8 text-center">
+        <GlassCard className="p-6 md:p-8 text-center">
           <h2 className="text-4xl font-bold text-foreground mb-4">Ready to Elevate Your Team?</h2>
           <Button size="lg" asChild>
             <Link href="/auth">Sign Up Now</Link>
