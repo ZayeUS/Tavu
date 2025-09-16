@@ -97,7 +97,7 @@ export function LandingPage() {
     <main className="relative min-h-screen bg-background overflow-hidden">
       {/* LiquidEther Background - Full Page */}
       <div className="fixed inset-0 w-full h-full z-0">
-        <LiquidEther />
+        <LiquidEther colors={['#1e293b', '#2563eb', '#3b82f6']} />
       </div>
 
       {/* Hero Section */}
@@ -123,7 +123,7 @@ export function LandingPage() {
                   <Link href="/auth">Get Started for Free</Link>
                 </Button>
                 {installPrompt && (
-                    <Button size="lg" variant="outline" onClick={handleInstallClick}>
+                    <Button size="lg" onClick={handleInstallClick}>
                         Download App
                     </Button>
                 )}
@@ -219,7 +219,7 @@ export function LandingPage() {
                         <li className="flex items-center">Up to 5 team members</li>
                         <li className="flex items-center">Basic analytics</li>
                     </ul>
-                    <Button variant="outline" className="w-full mt-6" asChild>
+                    <Button className="w-full mt-6" asChild>
                         <Link href="/auth">Get Started</Link>
                     </Button>
                 </GlassCard>
@@ -245,7 +245,7 @@ export function LandingPage() {
                         <li className="flex items-center">Single Sign-On (SSO)</li>
                         <li className="flex items-center">Custom integrations</li>
                     </ul>
-                    <Button variant="outline" className="w-full mt-6" asChild>
+                    <Button className="w-full mt-6" asChild>
                         <Link href="/auth">Contact Us</Link>
                     </Button>
                 </GlassCard>

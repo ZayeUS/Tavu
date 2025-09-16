@@ -11,6 +11,7 @@ import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { ThemeToggle } from '../ui/ThemeToggle';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
@@ -64,13 +65,14 @@ export function MobileHeader() {
   };
   
   return (
-    <header className="md:hidden flex items-center justify-between p-4 bg-card text-card-foreground border-b shadow-sm h-16">
-      <h1 className="text-xl font-bold">Acme Inc.</h1>
-      
-      <Button variant="ghost" size="icon" onClick={() => setIsOpen(true)}>
-        <Menu />
-        <span className="sr-only">Toggle navigation menu</span>
-      </Button>
+    <header className="md:hidden flex items-center justify-end p-4 bg-card text-card-foreground border-b shadow-sm h-16">
+      <div className="flex items-center space-x-2">
+        <ThemeToggle />
+        <Button variant="ghost" size="icon" onClick={() => setIsOpen(true)}>
+          <Menu />
+          <span className="sr-only">Toggle navigation menu</span>
+        </Button>
+      </div>
 
       <AnimatePresence>
         {isOpen && (
@@ -90,9 +92,7 @@ export function MobileHeader() {
               exit="exit"
               className="fixed top-0 left-0 h-full w-72 bg-card z-50 flex flex-col p-0"
             >
-                <div className="p-4 border-b">
-                    <h2 className="text-2xl font-bold text-left">Acme Inc.</h2>
-                </div>
+                <div className="p-4 border-b" />
                 <nav className="flex-grow p-4 space-y-2">
                 {navItems.map((item) => (
                     <Link
@@ -119,7 +119,7 @@ export function MobileHeader() {
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="flex items-center w-full p-2 text-sm font-medium rounded-md hover:bg-muted text-red-500"
+                      className="flex items-center w-full p-2 text-sm font-medium rounded-md hover:bg-muted text-destructive"
                     >
                       <LogOut className="h-5 w-5 mr-3" />
                       <span>Logout</span>

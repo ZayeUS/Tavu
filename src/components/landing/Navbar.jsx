@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { GlassCard } from "../ui/GlassCard";
 
 // Animated hamburger icon component
@@ -146,12 +145,10 @@ export function Navbar() {
               <Button asChild>
                 <Link href="/auth">Sign Up</Link>
               </Button>
-              <ThemeToggle />
             </div>
             
             {/* Mobile Menu Toggle */}
             <div className="md:hidden flex items-center space-x-2">
-              <ThemeToggle />
               <MenuToggle toggle={() => setIsOpen(!isOpen)} isOpen={isOpen} />
             </div>
           </div>

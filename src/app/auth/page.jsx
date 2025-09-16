@@ -21,7 +21,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useTheme } from "next-themes";
 import LiquidEther from '@/components/LiquidEther';
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -229,7 +228,7 @@ export default function AuthPage() {
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* LiquidEther Background */}
       <div className="absolute inset-0 w-full h-full">
-        <LiquidEther />
+        <LiquidEther colors={['#1e293b', '#2563eb', '#3b82f6']} />
       </div>
        <Link href="/" className="absolute top-4 left-4 sm:top-6 sm-left-6 z-50">
           <Button variant="ghost">
@@ -239,11 +238,8 @@ export default function AuthPage() {
        </Link>
        
        {/* Theme Toggle */}
-       <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50">
-         <ThemeToggle />
-       </div>
-
-       <AnimatePresence>
+       
+      <AnimatePresence>
         {success && (
             <motion.div
                 className="absolute inset-0 bg-background/95 backdrop-blur-sm z-10 flex flex-col items-center justify-center px-4"
@@ -254,7 +250,7 @@ export default function AuthPage() {
                   animate={{ scale: 1, transition: { delay: 0.1, type: 'spring', stiffness: 260, damping: 20 } }}
                   className="mb-6"
                 >
-                    <CheckCircle className="h-16 w-16 sm:h-20 sm:w-20 text-green-500" />
+                    <CheckCircle className="h-16 w-16 sm:h-20 sm:w-20 text-primary" />
                 </motion.div>
                 <motion.p
                   className="text-xl sm:text-2xl font-semibold text-center mb-2"
@@ -328,42 +324,42 @@ export default function AuthPage() {
                                         Forgot Password?
                                     </Button>
                                 </DialogTrigger>
-                                <DialogContent className="sm:max-w-md mx-4 bg-background/80 backdrop-blur-lg border-white/20 text-white">
+                                <DialogContent className="sm:max-w-md mx-4 bg-background/80 backdrop-blur-lg border text-foreground">
                                     <DialogHeader>
-                                        <DialogTitle className="text-xl text-white">Reset Password</DialogTitle>
-                                        <DialogDescription className="text-base text-gray-300">
+                                        <DialogTitle className="text-xl text-foreground">Reset Password</DialogTitle>
+                                        <DialogDescription className="text-base text-muted-foreground">
                                             Enter your email address and we'll send you a link to reset your password.
                                         </DialogDescription>
                                     </DialogHeader>
                                     <form onSubmit={handlePasswordReset}>
                                         <div className="grid gap-4 py-4">
                                             <div className="relative">
-                                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                                                 <Input
                                                 id="reset-email"
                                                 placeholder="you@yourcompany.com"
-                                                className="pl-11 h-12 text-base bg-white/10 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 focus:ring-purple-500/50"
+                                                className="pl-11 h-12 text-base"
                                                 value={resetEmail}
                                                 onChange={(e) => setResetEmail(e.target.value)}
                                                 required
                                                 />
                                             </div>
                                             {resetMessage && (
-                                                <Alert variant="default" className="text-green-300 border-green-500/30 bg-green-500/10 text-sm">
+                                                <Alert variant="default" className="text-sm">
                                                 <AlertDescription className="text-sm">{resetMessage}</AlertDescription>
                                                 </Alert>
                                             )}
                                             {resetError && (
-                                                <Alert variant="destructive" className="text-sm bg-red-500/10 border-red-500/30 text-red-300">
+                                                <Alert variant="destructive" className="text-sm">
                                                 <AlertDescription className="text-sm">{resetError}</AlertDescription>
                                                 </Alert>
                                             )}
                                         </div>
                                         <DialogFooter className="flex flex-col sm:flex-row gap-2">
                                             <DialogClose asChild>
-                                                <Button type="button" variant="outline" className="w-full sm:w-auto text-white border-white/20 hover:bg-white/10 hover:text-white">Cancel</Button>
+                                                <Button type="button" variant="outline" className="w-full sm:w-auto">Cancel</Button>
                                             </DialogClose>
-                                            <Button type="submit" disabled={isSendingReset} className="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white">
+                                            <Button type="submit" disabled={isSendingReset} className="w-full sm:w-auto">
                                                 {isSendingReset && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                                 Send Reset Link
                                             </Button>
@@ -378,7 +374,7 @@ export default function AuthPage() {
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="w-full h-12 text-base font-medium text-white border-white/20 hover:bg-white/10 hover:text-white"
+                                className="w-full h-12 text-base font-medium"
                                 onClick={handleGoogleSignIn}
                                 disabled={isLoggingIn}
                             >
@@ -387,7 +383,7 @@ export default function AuthPage() {
                             </Button>
                         </motion.div>
                         <motion.div className="w-full" whileTap={{ scale: 0.98 }}>
-                            <Button type="submit" className="w-full h-12 text-base font-medium bg-purple-600 hover:bg-purple-700 text-white" disabled={isLoggingIn}>
+                            <Button type="submit" className="w-full h-12 text-base font-medium" disabled={isLoggingIn}>
                                 {isLoggingIn ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -405,7 +401,7 @@ export default function AuthPage() {
                             <Button
                                 variant="link"
                                 size="sm"
-                                className="p-0 h-auto text-sm text-purple-400 hover:text-purple-300"
+                                className="p-0 h-auto text-sm"
                                 type="button"
                                 onClick={() => setView('signup')}
                             >
@@ -493,7 +489,7 @@ export default function AuthPage() {
                     </div>
                     <div className="mt-6">
                         <motion.div className="w-full" whileTap={{ scale: 0.98 }}>
-                            <Button type="submit" className="w-full h-12 text-base font-medium bg-purple-600 hover:bg-purple-700 text-white">
+                            <Button type="submit" className="w-full h-12 text-base font-medium">
                                 Create Account
                             </Button>
                         </motion.div>
@@ -504,7 +500,7 @@ export default function AuthPage() {
                             <Button
                                 variant="link"
                                 size="sm"
-                                className="p-0 h-auto text-sm text-purple-400 hover:text-purple-300"
+                                className="p-0 h-auto text-sm"
                                 type="button"
                                 onClick={() => setView('login')}
                             >
