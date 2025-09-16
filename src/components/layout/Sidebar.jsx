@@ -80,18 +80,7 @@ export function Sidebar() {
                 >
                     <Menu className="h-6 w-6" />
                 </Button>
-                <AnimatePresence>
-                    {!isSidebarCollapsed && (
-                        <motion.h1 
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                            className="text-xl font-bold"
-                        >
-                            Acme Inc.
-                        </motion.h1>
-                    )}
-                </AnimatePresence>
+
             </div>
             <nav className="mt-5 flex-1 px-2 space-y-1">
             {navItems.map((item) => (
@@ -104,7 +93,7 @@ export function Sidebar() {
                       : 'hover:bg-muted'
                   }`}
                 >
-                  <item.icon className={`h-6 w-6 ${!isSidebarCollapsed ? 'mr-3' : ''}`} />
+                  <item.icon className={`h-6 w-6 ${!isSidebarCollapsed ? 'mr-3' : ''}`} strokeWidth={1.5} />
                   <AnimatePresence>
                     {!isSidebarCollapsed && (
                       <motion.span
