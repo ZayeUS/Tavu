@@ -21,22 +21,23 @@ async function withTransaction(dbClient, callback) {
 }
 
 export async function POST(req) {
-  const { uid, email, organizationName } = await req.json();
+  const { uid, email, fullName } = await req.json();
 
-  if (!uid || !email || !organizationName) {
+  if (!uid || !email || !fullName) {
     return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
   }
 
   const client = await pool.connect();
 
   try {
+    const organizationName = fullName ? `${fullName}'s Organization` : `${email.split('@')[0]}'s Organization`;
     await withTransaction(client, async (txClient) => {
       const orgQuery = 'INSERT INTO organizations (name) VALUES ($1) RETURNING id';
       const orgResult = await txClient.query(orgQuery, [organizationName]);
       const organizationId = orgResult.rows[0].id;
 
-      const userQuery = 'INSERT INTO users (id, email, organization_id, role) VALUES ($1, $2, $3, $4)';
-      await txClient.query(userQuery, [uid, email, organizationId, 'admin']);
+      const userQuery = 'INSERT INTO users (id, email, full_name, organization_id, role) VALUES ($1, $2, $3, $4, $5)';
+      await txClient.query(userQuery, [uid, email, fullName, organizationId, 'admin']);
     });
     
     // After successful creation, fetch the full user profile to return
@@ -52,7 +53,7 @@ export async function POST(req) {
     // Send emails (outside the transaction)
     try {
       // 1. Send welcome email to the user
-      const userEmailHtml = await render(<WelcomeEmail fullName={email.split('@')[0]} />);
+      const userEmailHtml = await render(<WelcomeEmail fullName={fullName || email.split('@')[0]} />);
       await transporter.sendMail({
         from: `"Template" <${process.env.SMTP2GO_EMAIL}>`,
         to: email,

@@ -39,8 +39,7 @@ export default function AuthPage() {
   // Sign-up states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [organizationName, setOrganizationName] = useState('');
+  const [fullName, setFullName] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   
@@ -50,7 +49,6 @@ export default function AuthPage() {
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Forgot Password states
   const [resetEmail, setResetEmail] = useState('');
@@ -87,8 +85,8 @@ export default function AuthPage() {
     e.preventDefault();
     setError('');
     setSuccess('');
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+    if (!password) {
+      setError("Password is required.");
       return;
     }
     try {
@@ -97,7 +95,7 @@ export default function AuthPage() {
       const response = await fetch('/api/auth/sign-up', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: user.uid, email: user.email, organizationName }),
+        body: JSON.stringify({ uid: user.uid, email: user.email, fullName }),
       });
       
       const userProfile = await response.json();
@@ -399,10 +397,10 @@ export default function AuthPage() {
                       )}
                       <Input
                           className="h-12 text-base rounded-lg"
-                          id="organizationName"
-                          placeholder="Organization Name"
-                          value={organizationName}
-                          onChange={(e) => setOrganizationName(e.target.value)}
+                          id="fullName"
+                          placeholder="Full Name"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
                           required
                       />
                       <Input
@@ -432,26 +430,26 @@ export default function AuthPage() {
                             {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
                       </div>
-                      <div className="relative">
-                        <Input
-                            className="h-12 text-base rounded-lg"
-                            id="confirm-password"
-                            placeholder="Confirm Password"
-                            type={showConfirmPassword ? "text" : "password"}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            required
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground"
-                        >
-                            {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                        </button>
-                      </div>
                       <Button type="submit" className="w-full h-12 text-base font-medium rounded-lg">
                           Create Account
+                      </Button>
+                      <div className="relative my-4">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                          <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+                        </div>
+                      </div>
+                      <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full h-12 text-base font-medium rounded-lg"
+                          onClick={handleGoogleSignIn}
+                          disabled={isLoggingIn}
+                      >
+                          <GoogleIcon className="h-5 w-5 mr-3" />
+                          Sign up with Google
                       </Button>
                   </form>
                 </CardContent>
