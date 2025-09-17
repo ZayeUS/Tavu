@@ -39,7 +39,6 @@ export default function AuthPage() {
   // Sign-up states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   
@@ -95,7 +94,7 @@ export default function AuthPage() {
       const response = await fetch('/api/auth/sign-up', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: user.uid, email: user.email, fullName }),
+        body: JSON.stringify({ uid: user.uid, email: user.email }),
       });
       
       const userProfile = await response.json();
@@ -395,14 +394,6 @@ export default function AuthPage() {
                               <AlertDescription className="text-sm">{error}</AlertDescription>
                           </Alert>
                       )}
-                      <Input
-                          className="h-12 text-base rounded-lg"
-                          id="fullName"
-                          placeholder="Full Name"
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          required
-                      />
                       <Input
                           className="h-12 text-base rounded-lg"
                           id="signup-email"
