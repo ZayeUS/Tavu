@@ -54,13 +54,13 @@ export function HowItWorks() {
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center space-y-4 mb-16">
-          <motion.h2 
+          <motion.h2
             className="text-4xl font-bold"
             variants={itemVariants}
           >
             How It Works
           </motion.h2>
-          <motion.p 
+          <motion.p
             className="text-lg text-muted-foreground max-w-2xl mx-auto"
             variants={itemVariants}
           >
@@ -89,7 +89,7 @@ export function HowItWorks() {
           ))}
         </div>
 
-        <motion.div 
+        <motion.div
           className="text-center mt-12"
           variants={itemVariants}
         >

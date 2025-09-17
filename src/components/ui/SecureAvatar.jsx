@@ -10,12 +10,12 @@ let avatarCache = new Map();
 // Function to clear the cache, can be called from other components
 export const clearAvatarCache = () => {
   avatarCache.clear();
+  console.log('Avatar cache cleared');
 };
 
 export function SecureAvatar({ avatarKey, fallbackText, ...props }) {
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState(null);
 
   useEffect(() => {
     if (avatarKey && avatarKey.startsWith('blob:')) {
@@ -29,6 +29,7 @@ export function SecureAvatar({ avatarKey, fallbackText, ...props }) {
         return;
       }
 
+      // Check cache first
       if (avatarCache.has(avatarKey)) {
         setAvatarUrl(avatarCache.get(avatarKey));
         return;
@@ -40,7 +41,7 @@ export function SecureAvatar({ avatarKey, fallbackText, ...props }) {
         if (!token) {
             throw new Error("User not authenticated.");
         }
-        
+
         const response = await fetch(`/api/profile/view-url?key=${avatarKey}`, {
             headers: {
                 'Authorization': `Bearer ${token}`
@@ -52,8 +53,14 @@ export function SecureAvatar({ avatarKey, fallbackText, ...props }) {
         }
 
         const data = await response.json();
-        avatarCache.set(avatarKey, data.url);
-        setAvatarUrl(data.url);
+
+        // Double-check cache after API call (in case it was set by another instance)
+        if (avatarCache.has(avatarKey)) {
+          setAvatarUrl(avatarCache.get(avatarKey));
+        } else {
+          avatarCache.set(avatarKey, data.url);
+          setAvatarUrl(data.url);
+        }
       } catch (error) {
         console.error("Error fetching avatar URL:", error);
         setAvatarUrl(null); // Clear on error

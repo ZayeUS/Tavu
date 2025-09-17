@@ -43,6 +43,15 @@ export default function ProfilePage() {
     }
   }, [user]);
 
+  // Cleanup preview URL on unmount or when upload completes
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
@@ -62,7 +71,7 @@ export default function ProfilePage() {
       let uploadedKey;
       try {
         const token = await auth.currentUser.getIdToken();
-        
+
         // 1. Get presigned URL
         const presignedUrlResponse = await fetch('/api/profile/upload-url', {
           method: 'POST',
@@ -81,8 +90,8 @@ export default function ProfilePage() {
           headers: { 'Content-Type': selectedFile.type }
         });
         if (!uploadResponse.ok) throw new Error('Failed to upload file to S3.');
-        
-        // 3. Update user's profile_url
+
+        // 3. Update user's profile_url in database
         const updatePhotoResponse = await fetch('/api/profile/update-photo', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
@@ -90,16 +99,19 @@ export default function ProfilePage() {
         });
         if (!updatePhotoResponse.ok) throw new Error('Failed to update profile photo.');
 
-        await fetchUser(auth.currentUser.uid); // Re-fetch user data
+        // Update local state instead of refetching (prevents page refresh)
+        useUserStore.setState({ user: { ...user, profile_url: uploadedKey } });
+
+        // Clear cache and reset state
         clearAvatarCache();
         setSelectedFile(null);
+        setPreviewUrl(null);
       } catch (error) {
         console.error("Upload failed:", error);
-        // We throw the error so the toast promise can catch it and display the error message
         throw error;
       }
     };
-    
+
     toast.promise(promise(), {
         loading: 'Uploading image...',
         success: 'Image uploaded and profile updated!',
@@ -131,7 +143,7 @@ export default function ProfilePage() {
             const data = await response.json();
             throw new Error(data.message || 'Failed to update name.');
         }
-        await fetchUser(auth.currentUser.uid);
+        // Don't refetch user data - optimistic update is sufficient
       } catch (error) {
         // Rollback optimistic update on error
         useUserStore.setState({ user: { ...user, full_name: originalName } });
@@ -226,7 +238,12 @@ export default function ProfilePage() {
                   <CardDescription>Upload a new profile picture.</CardDescription>
               </CardHeader>
               <CardContent className="flex items-center gap-6">
-                <SecureAvatar avatarKey={previewUrl || user?.profile_url} fallbackText={user?.full_name} className="h-20 w-20" />
+                <SecureAvatar
+                  key={previewUrl || user?.profile_url || 'default'}
+                  avatarKey={previewUrl || user?.profile_url}
+                  fallbackText={user?.full_name}
+                  className="h-20 w-20"
+                />
                 <div className="flex-1 space-y-2">
                     <Input 
                         id="picture" 

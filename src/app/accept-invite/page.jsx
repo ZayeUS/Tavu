@@ -110,22 +110,79 @@ function AcceptInviteContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" value={email} disabled />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name</Label>
-              <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="John Doe" required />
+              <Label htmlFor="fullName">
+                Full Name <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="fullName"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="John Doe"
+                className={`border-2 focus:ring-primary/20 ${
+                  fullName.trim() === '' && formError
+                    ? 'border-destructive focus:border-destructive'
+                    : 'border-border focus:border-primary'
+                }`}
+                aria-describedby="fullName-error"
+                aria-invalid={fullName.trim() === '' && formError}
+              />
+              {fullName.trim() === '' && formError && (
+                <p id="fullName-error" className="text-sm text-destructive font-medium" role="alert">
+                  Please enter your full name
+                </p>
+              )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <Label htmlFor="password">
+                Password <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`border-2 focus:ring-primary/20 ${
+                  password.trim() === '' && formError
+                    ? 'border-destructive focus:border-destructive'
+                    : 'border-border focus:border-primary'
+                }`}
+                aria-describedby="password-error"
+                aria-invalid={password.trim() === '' && formError}
+              />
+              {password.trim() === '' && formError && (
+                <p id="password-error" className="text-sm text-destructive font-medium" role="alert">
+                  Please enter a password
+                </p>
+              )}
             </div>
              <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input id="confirmPassword" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+              <Label htmlFor="confirmPassword">
+                Confirm Password <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className={`border-2 focus:ring-primary/20 ${
+                  confirmPassword.trim() === '' && formError
+                    ? 'border-destructive focus:border-destructive'
+                    : 'border-border focus:border-primary'
+                }`}
+                aria-describedby="confirmPassword-error"
+                aria-invalid={confirmPassword.trim() === '' && formError}
+              />
+              {confirmPassword.trim() === '' && formError && (
+                <p id="confirmPassword-error" className="text-sm text-destructive font-medium" role="alert">
+                  Please confirm your password
+                </p>
+              )}
             </div>
             {formError && <p className="text-red-500 text-sm">{formError}</p>}
             <Button type="submit" className="w-full">Create Account and Join</Button>

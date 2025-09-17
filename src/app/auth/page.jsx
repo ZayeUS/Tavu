@@ -22,7 +22,6 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { useTheme } from "next-themes";
-import LiquidEther from '@/components/LiquidEther';
 import { GlassCard } from "@/components/ui/GlassCard";
 
 const GoogleIcon = ({ theme, ...props }) => {
@@ -225,11 +224,7 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* LiquidEther Background */}
-      <div className="absolute inset-0 w-full h-full">
-        <LiquidEther colors={['#1e293b', '#2563eb', '#3b82f6']} />
-      </div>
+    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8 relative">
        <Link href="/" className="absolute top-4 left-4 sm:top-6 sm-left-6 z-50">
           <Button variant="ghost">
             <ChevronLeft className="h-4 w-4 mr-2" />
@@ -278,7 +273,7 @@ export default function AuthPage() {
                     <h2 className="text-3xl font-bold tracking-tight text-foreground mb-2">Welcome Back</h2>
                     <p className="text-base text-muted-foreground">Enter your credentials to access your dashboard.</p>
                 </div>
-                <form onSubmit={handleLogin}>
+                <form onSubmit={handleLogin} noValidate>
                     <div className="space-y-5">
                         {loginError && (
                         <Alert variant="destructive">
@@ -331,7 +326,7 @@ export default function AuthPage() {
                                             Enter your email address and we'll send you a link to reset your password.
                                         </DialogDescription>
                                     </DialogHeader>
-                                    <form onSubmit={handlePasswordReset}>
+                                    <form onSubmit={handlePasswordReset} noValidate>
                                         <div className="grid gap-4 py-4">
                                             <div className="relative">
                                                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
