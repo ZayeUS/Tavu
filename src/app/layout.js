@@ -26,6 +26,11 @@ export default function RootLayout({ children }) {
         <link rel="dns-prefetch" href="//firestore.googleapis.com" />
         <link rel="dns-prefetch" href="//www.googleapis.com" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="theme-color" content="#000000" />
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="apple-touch-icon" href="/icon-192x192.png"></link>
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <NextTopLoader color="#3b82f6" />

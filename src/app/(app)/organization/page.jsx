@@ -301,7 +301,7 @@ export default function OrganizationPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
         <h1 className="text-3xl font-bold">Organization</h1>
         <div className="flex items-center space-x-2">
             {currentUser?.role === 'admin' && (
@@ -412,14 +412,14 @@ export default function OrganizationPage() {
           <CardContent>
             <div className="space-y-4">
               {invitations.map((invitation) => (
-                <div key={invitation.id} className="flex items-center justify-between">
+                <div key={invitation.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div>
                     <p className="font-medium">{invitation.email}</p>
                     <p className="text-sm text-muted-foreground">
                       Expires on: {new Date(invitation.expires_at).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       variant="outline"
                       size="sm"
