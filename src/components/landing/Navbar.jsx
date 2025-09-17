@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { GlassCard } from "../ui/GlassCard";
 
 // Animated hamburger icon component
@@ -43,19 +43,6 @@ const MenuToggle = ({ toggle, isOpen }) => {
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    // Prevent scrolling when the mobile menu is open
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'auto';
-    }
-
-    return () => {
-      document.body.style.overflow = 'auto'; // Cleanup on component unmount
-    };
-  }, [isOpen]);
-
   const navLinks = [
     { name: "Features", href: "#features" },
     { name: "How It Works", href: "#how-it-works" },
@@ -72,48 +59,11 @@ export function Navbar() {
     setIsOpen(false);
   };
 
-  const menuVariants = {
-    hidden: {
-      x: "100%",
-      transition: {
-        type: "tween",
-        ease: "easeIn",
-        duration: 0.4,
-      },
-    },
-    visible: {
-      x: 0,
-      transition: {
-        type: "tween",
-        ease: "easeOut",
-        duration: 0.4,
-      },
-    },
-  };
-
-  const linkContainerVariants = {
-    hidden: {
-      opacity: 0,
-    },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const linkVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
-  };
-
   return (
     <>
       <GlassCard
         as={motion.header}
-        className="fixed top-4 left-4 right-4 z-40 rounded-xl"
+        className="fixed top-4 left-1/2 w-[80vw] max-w-5xl -translate-x-1/2 z-40 rounded-xl"
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
@@ -121,12 +71,12 @@ export function Navbar() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex-shrink-0">
-              <Link href="/" className="text-2xl font-bold text-foreground">
-                Template
+              <Link href="/" className="text-2xl font-bold">
+                Best Template
               </Link>
             </div>
             {/* Desktop Navigation */}
-            <div className="hidden md:flex md:items-center md:space-x-8">
+            <nav className="hidden md:flex md:items-center md:space-x-8">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
@@ -137,18 +87,18 @@ export function Navbar() {
                   {link.name}
                 </a>
               ))}
-            </div>
+            </nav>
             <div className="hidden md:flex items-center space-x-2">
               <Button variant="ghost" asChild>
                 <Link href="/auth">Sign In</Link>
               </Button>
-              <Button asChild>
+              <Button asChild className="rounded-full">
                 <Link href="/auth">Sign Up</Link>
               </Button>
             </div>
             
             {/* Mobile Menu Toggle */}
-            <div className="md:hidden flex items-center space-x-2">
+            <div className="md:hidden">
               <MenuToggle toggle={() => setIsOpen(!isOpen)} isOpen={isOpen} />
             </div>
           </div>
@@ -156,47 +106,35 @@ export function Navbar() {
       </GlassCard>
 
       {/* Mobile Navigation Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className="fixed top-0 left-0 w-full h-screen bg-background/90 backdrop-blur-lg z-30"
-            variants={menuVariants}
-            initial="hidden"
-            animate="visible"
-            exit="hidden"
-          >
-            <motion.div
-              className="flex flex-col items-center justify-center h-full space-y-8"
-              variants={linkContainerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              {navLinks.map((link) => (
-                <motion.a
-                  key={link.name}
-                  href={link.href}
-                  onClick={(e) => scrollToSection(e, link.href)}
-                  className="text-4xl font-semibold text-foreground hover:text-primary transition-colors"
-                  variants={linkVariants}
-                >
-                  {link.name}
-                </motion.a>
-              ))}
-              <motion.div
-                className="border-t border-border/50 pt-8 flex flex-col items-center space-y-4 w-4/5"
-                variants={linkVariants}
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-30 bg-background/95 backdrop-blur-lg md:hidden"
+        >
+          <div className="flex flex-col items-center justify-center h-full space-y-8">
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={(e) => scrollToSection(e, link.href)}
+                className="text-3xl font-semibold text-foreground hover:text-primary transition-colors"
               >
-                <Button variant="ghost" className="w-full text-xl" asChild>
-                  <Link href="/auth">Sign In</Link>
-                </Button>
-                <Button className="w-full text-xl" asChild>
-                  <Link href="/auth">Sign Up</Link>
-                </Button>
-              </motion.div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                {link.name}
+              </a>
+            ))}
+            <div className="border-t border-border/50 pt-8 flex flex-col items-center space-y-4 w-4/5">
+              <Button variant="ghost" className="w-full text-xl" asChild>
+                <Link href="/auth">Sign In</Link>
+              </Button>
+              <Button className="w-full text-xl rounded-full" asChild>
+                <Link href="/auth">Sign Up</Link>
+              </Button>
+            </div>
+          </div>
+        </motion.div>
+      )}
     </>
   );
 }

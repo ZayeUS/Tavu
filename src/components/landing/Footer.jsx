@@ -2,30 +2,52 @@ import Link from 'next/link';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-  const navLinks = [
-    { name: 'Features', href: '#features' },
-    { name: 'Pricing', href: '#pricing' },
-    { name: 'Privacy Policy', href: '/privacy-policy' },
-    { name: 'Terms of Service', href: '/terms-of-service' },
-  ];
+  
+  const sections = {
+    'Product': [
+      { name: 'Features', href: '#features' },
+      { name: 'Pricing', href: '#pricing' },
+      { name: 'How It Works', href: '#how-it-works' },
+    ],
+    'Company': [
+      { name: 'About Us', href: '/about' },
+      { name: 'Careers', href: '/careers' },
+      { name: 'Contact', href: 'mailto:support@besttemplate.com' },
+    ],
+    'Legal': [
+      { name: 'Privacy Policy', href: '/privacy-policy' },
+      { name: 'Terms of Service', href: '/terms-of-service' },
+    ],
+  };
 
   return (
-    <footer className="relative border-t bg-background/80 backdrop-blur-sm z-10">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col items-center justify-center space-y-6">
-          <div className="text-2xl font-bold">
-            Template
+    <footer className="border-t bg-background">
+      <div className="container mx-auto px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="col-span-2 md:col-span-1 mb-8 md:mb-0">
+            <h2 className="text-2xl font-bold">Best Template</h2>
+            <p className="text-muted-foreground mt-2">The new standard in collaboration.</p>
           </div>
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            {navLinks.map((link) => (
-              <Link key={link.name} href={link.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                {link.name}
-              </Link>
-            ))}
-          </div>
+          {Object.entries(sections).map(([title, links]) => (
+            <div key={title}>
+              <h3 className="font-semibold text-foreground tracking-wider uppercase">{title}</h3>
+              <ul className="mt-4 space-y-2">
+                {links.map((link) => (
+                  <li key={link.name}>
+                    <Link href={link.href} className="text-muted-foreground hover:text-foreground transition-colors">
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mt-16 pt-8 border-t flex flex-col sm:flex-row justify-between items-center">
           <p className="text-sm text-muted-foreground">
-            &copy; {currentYear} Template Inc. All rights reserved.
+            &copy; {currentYear} Best Template Inc. All rights reserved.
           </p>
+          {/* Social links can be added here */}
         </div>
       </div>
     </footer>

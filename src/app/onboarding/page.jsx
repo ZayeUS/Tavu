@@ -1,33 +1,32 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { toast } from 'sonner';
-import { Loader2, Camera } from 'lucide-react';
+import { Loader2, Camera, LogOut } from 'lucide-react';
 import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
 import { signOut } from "firebase/auth";
 import { clearAvatarCache } from '@/components/ui/SecureAvatar';
+import { motion } from 'framer-motion';
 
 export default function OnboardingPage() {
-  const { user, isLoading, fetchUser } = useUserStore();
+  const { user, isLoading } = useUserStore();
   const router = useRouter();
   const [fullName, setFullName] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleSignOut = async () => {
     try {
       await signOut(auth);
-      // You might want to clear user data from your store as well
-      useUserStore.setState({ user: null });
+      useUserStore.setState({ user: null, authReady: false });
       router.push('/auth');
     } catch (error) {
       toast.error("Failed to sign out.");
@@ -47,37 +46,28 @@ export default function OnboardingPage() {
     }
   }, [user, isLoading, router]);
 
-  // Cleanup preview URL when component unmounts
   useEffect(() => {
     return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
 
   const handleFileChange = (e) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-      // Validate file size (max 5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("File size must be less than 5MB");
-        return;
-      }
-
-      // Validate file type
-      if (!file.type.startsWith('image/')) {
-        toast.error("Please select a valid image file");
-        return;
-      }
-
-      setSelectedFile(file);
-
-      // Create a preview URL
-      const objectUrl = URL.createObjectURL(file);
-      setPreviewUrl(objectUrl);
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File size must be less than 5MB");
+      return;
     }
+    if (!file.type.startsWith('image/')) {
+      toast.error("Please select a valid image file");
+      return;
+    }
+
+    setSelectedFile(file);
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewUrl(objectUrl);
   };
 
   const handleUpload = async () => {
@@ -92,10 +82,7 @@ export default function OnboardingPage() {
         body: JSON.stringify({ fileType: selectedFile.type }),
       });
 
-      if (!presignedUrlResponse.ok) {
-        throw new Error('Failed to get upload URL');
-      }
-
+      if (!presignedUrlResponse.ok) throw new Error('Failed to get upload URL');
       const { url, key } = await presignedUrlResponse.json();
 
       const uploadResponse = await fetch(url, {
@@ -104,10 +91,7 @@ export default function OnboardingPage() {
         headers: { 'Content-Type': selectedFile.type },
       });
 
-      if (!uploadResponse.ok) {
-        throw new Error('Failed to upload image');
-      }
-
+      if (!uploadResponse.ok) throw new Error('Failed to upload image');
       return key;
     } catch (error) {
       console.error('Upload error:', error);
@@ -119,22 +103,14 @@ export default function OnboardingPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Custom validation - don't rely on browser defaults
     if (!fullName.trim()) {
-        toast.error("Please enter your full name to continue.");
-        return;
+      toast.error("Please enter your full name.");
+      return;
     }
     
     setIsSubmitting(true);
     try {
-      let uploadedPhotoKey = null;
-      if (selectedFile) {
-        // Note: handleUpload is already an async function that uploads to S3
-        // and returns the key. It should not contain other business logic.
-        uploadedPhotoKey = await handleUpload();
-      }
-
+      const uploadedPhotoKey = await handleUpload();
       const token = await auth.currentUser.getIdToken();
       
       const response = await fetch('/api/user/complete-onboarding', {
@@ -150,114 +126,88 @@ export default function OnboardingPage() {
       });
 
       const updatedUserProfile = await response.json();
-
-      if (!response.ok) {
-        throw new Error(updatedUserProfile.message || 'Failed to complete onboarding.');
-      }
+      if (!response.ok) throw new Error(updatedUserProfile.message || 'Failed to complete onboarding.');
       
       useUserStore.setState({ user: updatedUserProfile });
-      clearAvatarCache(); // Ensure the new avatar is fetched next time it's needed
-      router.push('/dashboard'); // Redirect on success
+      clearAvatarCache();
+      router.push('/dashboard');
     } catch (error) {
-        console.error("Onboarding failed:", error);
-        toast.error(error.message || "Failed to complete onboarding. Please try again.");
-        setIsSubmitting(false); // Only set to false on error
+      toast.error(error.message || "Onboarding failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   if (isLoading || !user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="flex flex-col items-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">Loading your profile...</p>
-        </div>
+        <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
 
+  const loading = isSubmitting || isUploading;
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="absolute top-4 right-4 z-10">
-        <Button
-          variant="outline"
-          onClick={handleSignOut}
-          className="border-muted-foreground/20 text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          Sign Out
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
+      <motion.div
+        className="w-full max-w-md"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+      >
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold tracking-tight">Welcome to Best Template</h1>
+          <p className="text-muted-foreground mt-2 text-lg">Let's set up your profile.</p>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-8">
+          <div className="flex flex-col items-center space-y-4">
+            <div className="relative">
+              <SecureAvatar
+                avatarKey={previewUrl || user?.profile_url}
+                fallbackText={fullName}
+                className="w-32 h-32 text-4xl rounded-full border"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute bottom-1 right-1 flex items-center justify-center w-9 h-9 bg-primary text-primary-foreground rounded-full cursor-pointer hover:bg-primary/90 transition-colors"
+              >
+                <Camera className="w-5 h-5" />
+              </button>
+              <input ref={fileInputRef} id="picture" type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
+            </div>
+            <span className="text-sm text-muted-foreground">Upload a profile picture (optional)</span>
+          </div>
+          
+          <div className="space-y-2">
+            <label htmlFor="fullName" className="font-medium">
+              Full Name <span className="text-destructive">*</span>
+            </label>
+            <Input
+              id="fullName"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="h-12 text-base rounded-lg"
+              placeholder="e.g., Jane Doe"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            className="w-full h-12 text-base font-medium rounded-lg"
+            disabled={loading}
+          >
+            {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : 'Continue'}
+          </Button>
+        </form>
+      </motion.div>
+      <div className="absolute top-6 right-6">
+        <Button variant="ghost" onClick={handleSignOut}>
+          <LogOut className="mr-2 h-4 w-4" /> Sign Out
         </Button>
       </div>
-      {isSubmitting && (
-        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center">
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <p className="mt-4 text-lg">Saving your details...</p>
-        </div>
-      )}
-      <Card className="w-full max-w-lg bg-card border border-border shadow-lg">
-        <CardHeader className="text-center p-8">
-          <CardTitle className="text-3xl font-bold text-foreground">Welcome!</CardTitle>
-          <CardDescription className="text-lg text-muted-foreground pt-2">
-            Let's get you set up.
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit} noValidate>
-          <CardContent className="space-y-6 p-8">
-            <div className="space-y-4 text-center">
-              <Label htmlFor="picture" className="text-lg font-medium text-foreground">Profile Picture</Label>
-              <div className="relative w-32 h-32 mx-auto">
-                <SecureAvatar
-                  avatarKey={previewUrl || user?.profile_url}
-                  fallbackText={fullName}
-                  className="w-32 h-32 text-4xl border-4 border-primary/20"
-                />
-                <label
-                  htmlFor="picture"
-                  className="absolute bottom-0 right-0 flex items-center justify-center w-10 h-10 bg-primary text-primary-foreground rounded-full cursor-pointer hover:bg-primary/90 transition-colors shadow-lg"
-                >
-                  <Camera className="w-5 h-5" />
-                  <input id="picture" type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
-                </label>
-              </div>
-              {selectedFile && (
-                <p className="text-sm text-primary font-medium">{selectedFile.name}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="fullName" className="text-lg font-medium text-foreground">
-                Full Name <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="fullName"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className={`h-12 text-lg border-2 focus:ring-primary/20 ${
-                  fullName.trim() === '' && isSubmitting
-                    ? 'border-destructive focus:border-destructive'
-                    : 'border-border focus:border-primary'
-                }`}
-                placeholder="Enter your full name"
-                aria-describedby="fullName-error"
-                aria-invalid={fullName.trim() === '' && isSubmitting}
-              />
-              {fullName.trim() === '' && isSubmitting && (
-                <p id="fullName-error" className="text-sm text-destructive font-medium" role="alert">
-                  Please enter your full name to continue
-                </p>
-              )}
-            </div>
-          </CardContent>
-          <CardFooter className="p-8">
-            <Button
-              type="submit"
-              className="w-full h-12 text-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
-              disabled={isSubmitting || isUploading}
-            >
-              {(isSubmitting || isUploading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isSubmitting ? 'Setting up your profile...' : 'Complete Setup'}
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
     </div>
   );
 }
