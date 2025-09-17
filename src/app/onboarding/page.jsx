@@ -17,6 +17,7 @@ export default function OnboardingPage() {
   const { user, isLoading } = useUserStore();
   const router = useRouter();
   const [fullName, setFullName] = useState('');
+  const [organizationName, setOrganizationName] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -43,6 +44,7 @@ export default function OnboardingPage() {
         router.replace('/dashboard');
       }
       setFullName(user.full_name || '');
+      setOrganizationName(user.organization_name || '');
     }
   }, [user, isLoading, router]);
 
@@ -113,6 +115,19 @@ export default function OnboardingPage() {
       const uploadedPhotoKey = await handleUpload();
       const token = await auth.currentUser.getIdToken();
       
+      // Update organization name if it has been changed
+      if (organizationName !== user.organization_name) {
+        const orgUpdateResponse = await fetch('/api/organization/update-settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ newName: organizationName }),
+        });
+        if (!orgUpdateResponse.ok) {
+            const errorData = await orgUpdateResponse.json();
+            throw new Error(errorData.message || 'Failed to update organization name.');
+        }
+      }
+
       const response = await fetch('/api/user/complete-onboarding', {
         method: 'POST',
         headers: {
@@ -191,6 +206,19 @@ export default function OnboardingPage() {
               onChange={(e) => setFullName(e.target.value)}
               className="h-12 text-base rounded-lg"
               placeholder="e.g., Jane Doe"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="organizationName" className="font-medium">
+              Organization Name <span className="text-destructive">*</span>
+            </label>
+            <Input
+              id="organizationName"
+              value={organizationName}
+              onChange={(e) => setOrganizationName(e.target.value)}
+              className="h-12 text-base rounded-lg"
+              placeholder="e.g., Acme Inc."
             />
           </div>
 
