@@ -54,7 +54,7 @@ const InviteMemberDialog = dynamic(() => import('@/components/dialogs/InviteMemb
     loading: () => <Loading />,
 });
 
-function OrganizationPageSkeleton() {
+function WorkspacePageSkeleton() {
     return (
       <div>
         <div className="flex items-center justify-between mb-6">
@@ -87,7 +87,7 @@ function OrganizationPageSkeleton() {
     );
   }
 
-export default function OrganizationPage() {
+export default function WorkspacePage() {
   const { members, isLoading, isError, mutate } = useMembers();
   const [invitations, setInvitations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -104,7 +104,7 @@ export default function OrganizationPage() {
       if (!user) return;
       const token = await user.getIdToken();
 
-      const response = await fetch('/api/organization/invitations', {
+      const response = await fetch('/api/workspace/invitations', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -144,7 +144,7 @@ export default function OrganizationPage() {
         if (!user) throw new Error('You must be logged in to send invites.');
         const token = await user.getIdToken();
         
-        const response = await fetch('/api/organization/invite', {
+        const response = await fetch('/api/workspace/invite', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -181,7 +181,7 @@ export default function OrganizationPage() {
         if (!user) throw new Error('Authentication required.');
         const token = await user.getIdToken();
 
-        const response = await fetch('/api/organization/members/update-role', {
+        const response = await fetch('/api/workspace/members/update-role', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ userId, newRole }),
@@ -216,7 +216,7 @@ export default function OrganizationPage() {
       if (!user) throw new Error('Authentication required.');
       const token = await user.getIdToken();
 
-      const response = await fetch('/api/organization/members/remove', {
+      const response = await fetch('/api/workspace/members/remove', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ userId: memberToRemove.id }),
@@ -246,7 +246,7 @@ export default function OrganizationPage() {
         if (!user) throw new Error('Authentication required.');
         const token = await user.getIdToken();
 
-      const response = await fetch('/api/organization/invitations', {
+      const response = await fetch('/api/workspace/invitations', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -274,7 +274,7 @@ export default function OrganizationPage() {
         if (!user) throw new Error('Authentication required.');
         const token = await user.getIdToken();
 
-      const response = await fetch('/api/organization/invitations', {
+      const response = await fetch('/api/workspace/invitations', {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -302,11 +302,11 @@ export default function OrganizationPage() {
   return (
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
-        <h1 className="text-3xl font-bold">Organization</h1>
+        <h1 className="text-3xl font-bold">Workspace</h1>
         <div className="flex items-center space-x-2">
             {currentUser?.role === 'admin' && (
                 <Button variant="outline" asChild>
-                    <Link href="/organization/settings">
+                    <Link href="/workspace/settings">
                         <Settings className="mr-2 h-4 w-4" />
                         Settings
                     </Link>
@@ -406,7 +406,7 @@ export default function OrganizationPage() {
           <CardHeader>
             <CardTitle>Pending Invitations</CardTitle>
             <CardDescription>
-              These users have been invited to your organization but have not yet accepted.
+              These users have been invited to your workspace but have not yet accepted.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -447,7 +447,7 @@ export default function OrganizationPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently remove {memberToRemove?.full_name} from the organization.
+              This action cannot be undone. This will permanently remove {memberToRemove?.full_name} from the workspace.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

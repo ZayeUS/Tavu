@@ -50,7 +50,7 @@ export async function POST(req) {
         actorId: userId,
         actorEmail: user.email,
         organizationId: user.organization_id,
-        action: 'organization.name.updated',
+        action: 'workspace.name.updated',
         details: { oldName: oldName, newName: newName }
       });
       

@@ -49,7 +49,7 @@ export default function AuditLogPage() {
       }
       try {
         const token = await auth.currentUser.getIdToken();
-        const response = await fetch('/api/organization/audit-log', {
+        const response = await fetch('/api/workspace/audit-log', {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) {
@@ -91,7 +91,7 @@ export default function AuditLogPage() {
     <div>
         <h1 className="text-3xl font-bold mb-2">Audit Log</h1>
         <p className="text-muted-foreground mb-6">
-            A log of all significant actions taken within your organization.
+            A log of all significant actions taken within your workspace.
         </p>
         {logs.length === 0 ? (
             <EmptyState

@@ -14,7 +14,7 @@ import { useRouter } from 'next/navigation';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '/organization', icon: Users, label: 'Organization' },
+  { href: '/workspace', icon: Users, label: 'Workspace' },
   { href: '/billing', icon: Briefcase, label: 'Billing' },
   { href: '/profile', icon: User, label: 'Profile' },
 ];
@@ -111,9 +111,9 @@ export function MobileHeader() {
 
               <div className="p-4 border-t">
                 <div className="flex flex-col space-y-2">
-                    <Link href="/organization/settings" onClick={() => setIsOpen(false)} className="flex items-center p-2 text-sm font-medium rounded-md hover:bg-muted">
+                    <Link href="/workspace/settings" onClick={() => setIsOpen(false)} className="flex items-center p-2 text-sm font-medium rounded-md hover:bg-muted">
                       <Settings className="h-5 w-5 mr-3" />
-                      <span>Organization Settings</span>
+                      <span>Workspace Settings</span>
                     </Link>
                     <button
                       onClick={handleLogout}

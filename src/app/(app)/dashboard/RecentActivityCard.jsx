@@ -53,7 +53,7 @@ const formatTimeAgo = (dateString) => {
 
 
 export function RecentActivityCard() {
-  const { data: activities, error } = useSWR('/api/organization/recent-activity', fetcher);
+  const { data: activities, error } = useSWR('/api/workspace/recent-activity', fetcher);
 
   const isLoading = !activities && !error;
 
@@ -99,7 +99,7 @@ export function RecentActivityCard() {
           <EmptyState
             icon={Activity}
             title="No recent activity"
-            description="There hasn't been any activity in your organization yet."
+            description="There hasn't been any activity in your workspace yet."
           />
         )}
         

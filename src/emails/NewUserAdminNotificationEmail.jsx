@@ -24,7 +24,7 @@ export const NewUserAdminNotificationEmail = ({ email, organizationName, uid }) 
         <Hr style={hr} />
         <Section style={detailsSection}>
             <Text style={detailItem}><strong>Email:</strong> {email}</Text>
-            <Text style={detailItem}><strong>Organization:</strong> {organizationName}</Text>
+            <Text style={detailItem}><strong>Workspace:</strong> {organizationName}</Text>
             <Text style={detailItem}><strong>User ID:</strong> {uid}</Text>
         </Section>
         <Hr style={hr} />

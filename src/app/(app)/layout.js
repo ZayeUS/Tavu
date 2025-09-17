@@ -16,14 +16,15 @@ export default function AppLayout({ children }) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   
   useEffect(() => {
-    if (!authReady) return;
+    // We want to wait until the auth state is fully resolved before running any redirect logic.
+    if (!authReady || isLoading) return;
 
     if (!user) {
       router.push('/auth');
     } else if (!user.onboarding_completed && pathname !== '/onboarding') {
       router.push('/onboarding');
     }
-  }, [user, authReady, pathname, router]);
+  }, [user, authReady, isLoading, pathname, router]);
 
   useEffect(() => {
       useUserStore.subscribe(
@@ -43,8 +44,9 @@ export default function AppLayout({ children }) {
     );
   }
   
-  // This prevents showing the app layout briefly before redirecting
-  if (user && !user.onboarding_completed && pathname !== '/onboarding') {
+  // This prevents showing the app layout briefly before redirecting.
+  // It also ensures we don't show the layout with potentially stale user data.
+  if (!user || (!user.onboarding_completed && pathname !== '/onboarding')) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />

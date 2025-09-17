@@ -18,7 +18,7 @@ export default function InviteMemberDialog({ isOpen, onClose, onSubmit, email, s
           <DialogHeader>
             <DialogTitle>Invite a New Member</DialogTitle>
             <DialogDescription>
-              Enter the email of the person you want to invite to your organization.
+              Enter the email of the person you want to invite to your workspace.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">

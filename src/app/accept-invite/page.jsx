@@ -106,7 +106,7 @@ function AcceptInviteContent() {
         <CardHeader>
           <CardTitle>Join {organizationName}</CardTitle>
           <CardDescription>
-            You've been invited to join {organizationName}. Create an account to accept.
+            You've been invited to join the {organizationName} workspace. Create an account to accept.
           </CardDescription>
         </CardHeader>
         <CardContent>

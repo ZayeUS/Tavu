@@ -18,7 +18,7 @@ export const InvitationEmail = ({ organizationName, inviteLink }) => (
       <Container style={container}>
         <Heading style={h1}>You're invited to join {organizationName}</Heading>
         <Text style={text}>
-          You have been invited to join the <strong>{organizationName}</strong> organization on Template.
+          You have been invited to join the <strong>{organizationName}</strong> workspace on Template.
         </Text>
         <Text style={text}>
           Click the button below to accept your invitation.

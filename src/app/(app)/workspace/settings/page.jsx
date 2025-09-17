@@ -13,28 +13,28 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const AuditLogPage = dynamic(() => import('@/app/(app)/organization/audit-log/page'), {
+const AuditLogPage = dynamic(() => import('@/app/(app)/workspace/audit-log/page'), {
   loading: () => <Skeleton className="h-48 w-full" />,
 });
 
-export default function OrganizationSettingsPage() {
+export default function WorkspaceSettingsPage() {
   const user = useUserStore(state => state.user);
   const fetchUser = useUserStore(state => state.fetchUser);
-  const [organizationName, setOrganizationName] = useState('');
+  const [workspaceName, setWorkspaceName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanged, setHasChanged] = useState(false);
   const [isLoadingName, setIsLoadingName] = useState(true);
 
   useEffect(() => {
     if (user?.organization_name) {
-      setOrganizationName(user.organization_name);
+      setWorkspaceName(user.organization_name);
       setIsLoadingName(false);
     }
   }, [user]);
 
   const handleNameChange = (e) => {
     const newName = e.target.value;
-    setOrganizationName(newName);
+    setWorkspaceName(newName);
     setHasChanged(newName !== user.organization_name);
   };
 
@@ -43,13 +43,13 @@ export default function OrganizationSettingsPage() {
     setIsSaving(true);
     try {
       const token = await auth.currentUser.getIdToken();
-      const response = await fetch('/api/organization/update-settings', {
+      const response = await fetch('/api/workspace/update-settings', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ newName: organizationName }),
+        body: JSON.stringify({ newName: workspaceName }),
       });
 
       const data = await response.json();
@@ -57,7 +57,7 @@ export default function OrganizationSettingsPage() {
         throw new Error(data.message || 'Something went wrong');
       }
 
-      toast.success('Organization name updated successfully!');
+      toast.success('Workspace name updated successfully!');
       await fetchUser(user.id); // Re-fetch user to get the latest data
       setHasChanged(false);
     } catch (error) {
@@ -86,7 +86,7 @@ export default function OrganizationSettingsPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-6">Organization Settings</h1>
+      <h1 className="text-3xl font-bold mb-6">Workspace Settings</h1>
       <Tabs defaultValue="general">
         <TabsList>
           <TabsTrigger value="general">General</TabsTrigger>
@@ -96,18 +96,18 @@ export default function OrganizationSettingsPage() {
           <Card>
             <form onSubmit={handleSubmit}>
               <CardHeader>
-                <CardTitle>Organization Details</CardTitle>
-                <CardDescription className="pt-2 pb-2">Update your organization's name.</CardDescription>
+                <CardTitle>Workspace Details</CardTitle>
+                <CardDescription className="pt-2 pb-2">Update your workspace's name.</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-2">
-                  <Label htmlFor="organizationName">Organization Name</Label>
+                  <Label htmlFor="workspaceName">Workspace Name</Label>
                   {isLoadingName ? (
                     <Skeleton className="h-10 w-full" />
                   ) : (
                     <Input
-                      id="organizationName"
-                      value={organizationName}
+                      id="workspaceName"
+                      value={workspaceName}
                       onChange={handleNameChange}
                     />
                   )}

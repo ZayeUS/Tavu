@@ -117,7 +117,7 @@ export default function OnboardingPage() {
       
       // Update organization name if it has been changed
       if (organizationName !== user.organization_name) {
-        const orgUpdateResponse = await fetch('/api/organization/update-settings', {
+        const orgUpdateResponse = await fetch('/api/workspace/update-settings', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ newName: organizationName }),
@@ -211,7 +211,7 @@ export default function OnboardingPage() {
 
           <div className="space-y-2">
             <label htmlFor="organizationName" className="font-medium">
-              Organization Name <span className="text-destructive">*</span>
+              Name your workspace <span className="text-destructive">*</span>
             </label>
             <Input
               id="organizationName"

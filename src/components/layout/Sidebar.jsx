@@ -17,7 +17,7 @@ import { useRouter } from 'next/navigation';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '/organization', icon: Users, label: 'Organization' },
+  { href: '/workspace', icon: Users, label: 'Workspace' },
   { href: '/billing', icon: Briefcase, label: 'Billing' },
   { href: '/profile', icon: User, label: 'Profile' },
 ];
@@ -140,9 +140,9 @@ export function Sidebar() {
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                        <Link href="/organization/settings">
+                        <Link href="/workspace/settings">
                           <Settings className="mr-2 h-4 w-4" />
-                          <span>Organization Settings</span>
+                          <span>Workspace Settings</span>
                         </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
