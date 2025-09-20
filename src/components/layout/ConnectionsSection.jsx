@@ -8,6 +8,7 @@ import {
   Loader2,
   AtSign
 } from 'lucide-react';
+import { useAnimationVariants } from '@/lib/animation-utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
@@ -17,6 +18,7 @@ import { auth } from '@/lib/firebase';
 export function ConnectionsSection({ onStartConversation }) {
   const [connections, setConnections] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { getVariants, getTransition, getHover, getTap, shouldAnimate } = useAnimationVariants();
 
   // Fetch connections on component mount
   useEffect(() => {
@@ -73,19 +75,18 @@ export function ConnectionsSection({ onStartConversation }) {
 
   const UserCard = ({ user }) => (
     <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      whileHover={{ 
+      {...getVariants('scaleIn')}
+      whileHover={getHover({ 
         y: -4, 
         scale: 1.02,
         transition: { type: "spring", stiffness: 300, damping: 25 }
-      }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ 
+      })}
+      whileTap={getTap({ scale: 0.98 })}
+      transition={getTransition({ 
         type: "spring", 
         stiffness: 300, 
         damping: 25 
-      }}
+      })}
       className="flex items-center gap-3 p-3 bg-background/30 backdrop-blur-sm border border-border/30 rounded-xl hover:bg-background/50 hover:border-border/50 transition-all duration-300 shadow-sm hover:shadow-lg"
     >
       <SecureAvatar
@@ -104,9 +105,9 @@ export function ConnectionsSection({ onStartConversation }) {
         <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
       </div>
       <motion.div
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        whileHover={getHover({ scale: 1.05 })}
+        whileTap={getTap({ scale: 0.95 })}
+        transition={getTransition({ type: "spring", stiffness: 400, damping: 25 })}
       >
         <Button
           size="sm"
@@ -124,12 +125,11 @@ export function ConnectionsSection({ onStartConversation }) {
   const LoadingState = () => (
     <motion.div 
       className="flex items-center justify-center py-8"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
+      {...getVariants('fadeInUp')}
+      transition={getTransition({ duration: 0.5 })}
     >
       <div className="flex items-center gap-2 text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Loader2 className={`h-4 w-4 ${shouldAnimate ? 'animate-spin' : ''}`} />
         Loading...
       </div>
     </motion.div>
@@ -138,9 +138,8 @@ export function ConnectionsSection({ onStartConversation }) {
   const EmptyState = () => (
     <motion.div 
       className="flex flex-col items-center justify-center py-8 text-center"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
+      {...getVariants('fadeInUp')}
+      transition={getTransition({ duration: 0.5 })}
     >
       <div className="w-12 h-12 bg-background/30 backdrop-blur-sm border border-border/30 rounded-full flex items-center justify-center mb-3 shadow-sm">
         <Users className="h-6 w-6 text-muted-foreground" />

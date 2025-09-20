@@ -82,9 +82,46 @@ const config = {
         "slide-in-from-right": "slide-in-from-right 0.3s ease-out",
         "slide-out-to-right": "slide-out-to-right 0.3s ease-in",
       },
+      // Disable animations on mobile for better performance
+      screens: {
+        'xs': '475px',
+        'sm': '640px',
+        'md': '768px',
+        'lg': '1024px',
+        'xl': '1280px',
+        '2xl': '1536px',
+      },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // Plugin to disable animations on mobile
+    function({ addUtilities }) {
+      const newUtilities = {
+        '@media (max-width: 767px)': {
+          '.animate-spin': {
+            animation: 'none !important',
+          },
+          '.animate-pulse': {
+            animation: 'none !important',
+          },
+          '.animate-bounce': {
+            animation: 'none !important',
+          },
+          '.animate-ping': {
+            animation: 'none !important',
+          },
+          '.animate-gradient-x': {
+            animation: 'none !important',
+          },
+          '.animate-logo-slide': {
+            animation: 'none !important',
+          },
+        }
+      }
+      addUtilities(newUtilities)
+    }
+  ],
 };
 
 export default config;

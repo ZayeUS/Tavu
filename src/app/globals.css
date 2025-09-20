@@ -2,9 +2,35 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Smooth theme transitions */
+/* Smooth theme transitions - disabled on mobile for performance */
 * {
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, fill 0.3s ease, stroke 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+/* Disable animations on mobile devices for better performance */
+@media (max-width: 767px) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+  
+  /* Disable specific animation classes on mobile */
+  .animate-spin,
+  .animate-pulse,
+  .animate-bounce,
+  .animate-ping,
+  .animate-gradient-x,
+  .animate-logo-slide {
+    animation: none !important;
+  }
+  
+  /* Disable transform animations on mobile */
+  [style*="transform"] {
+    transform: none !important;
+  }
 }
 
 /* Ensure full viewport width */
