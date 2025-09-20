@@ -6,7 +6,7 @@ Tavu AI is an AI-powered real-time translation platform that breaks down languag
 
 ## ✨ Features
 
-- **🌍 100+ Languages Supported** - From Spanish to Japanese, Arabic to Hindi, communicate in any language you need
+- **🌍 14 Languages Supported** - From Spanish to Japanese, Arabic to Hindi, communicate in any language you need
 - **⚡ Real-time Translation** - Lightning-fast AI translation that feels instant with no delays
 - **🧠 AI-Powered Accuracy** - Advanced artificial intelligence preserves meaning, context, and intent
 - **👥 Team & Family Workspaces** - Create workspaces for your team or family members
@@ -128,7 +128,7 @@ src/
 ### Real-time Translation
 - Instant translation as you type
 - Preserves context and meaning, not just words
-- Supports 100+ languages and dialects
+- Supports 14 languages and dialects
 
 ### Workspace Management
 - Create workspaces for teams or families

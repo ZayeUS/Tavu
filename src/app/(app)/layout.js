@@ -98,7 +98,7 @@ export default function AppLayout({ children }) {
           // Standard layout for other pages
           <>
             {/* Desktop Header */}
-            <header className="hidden md:flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <header className="hidden md:flex h-16 shrink-0 items-center gap-2 px-4">
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-semibold">
                   {pathname === '/workspace' && (user?.organization_type === 'business' ? 'Business' : 'Team')}

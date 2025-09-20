@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings, Menu } from 'lucide-react';
+import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings, Menu, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
@@ -17,11 +17,13 @@ import { useRouter } from 'next/navigation';
 
 const personalNavItems = [
   { href: '/dashboard', icon: Home, label: 'Conversations' },
+  { href: '/connections', icon: UserPlus, label: 'Connections' },
   { href: '/profile', icon: User, label: 'Profile' },
 ];
 
 const businessNavItems = [
   { href: '/dashboard', icon: Home, label: 'Conversations' },
+  { href: '/connections', icon: UserPlus, label: 'Connections' },
   { href: '/workspace', icon: Users, label: 'Business' },
   { href: '/billing', icon: Briefcase, label: 'Billing' },
   { href: '/profile', icon: User, label: 'Profile' },

@@ -3,13 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
 import { motion } from 'framer-motion';
-import { Sun, Moon, Loader2 } from 'lucide-react';
+import { Sun, Moon, Loader2, AtSign, Eye, EyeOff, Check, X } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { Button } from '@/components/ui/button';
 // Removed Card imports - using floating design instead
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
@@ -24,7 +25,14 @@ export default function ProfilePage() {
 
   // Profile state
   const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [isDiscoverable, setIsDiscoverable] = useState(false);
   const [isSavingName, setIsSavingName] = useState(false);
+  const [isSavingUsername, setIsSavingUsername] = useState(false);
+  const [isSavingDiscoverability, setIsSavingDiscoverability] = useState(false);
+  const [isEditingUsername, setIsEditingUsername] = useState(false);
+  const [usernameAvailability, setUsernameAvailability] = useState(null);
+  const [isCheckingUsername, setIsCheckingUsername] = useState(false);
 
   // Password state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -40,6 +48,8 @@ export default function ProfilePage() {
   useEffect(() => {
     if (user) {
       setFullName(user.full_name || '');
+      setUsername(user.username || '');
+      setIsDiscoverable(user.is_discoverable || false);
     }
   }, [user]);
 
@@ -157,6 +167,127 @@ export default function ProfilePage() {
         finally: () => setIsSavingName(false)
     });
   };
+
+  const checkUsernameAvailability = async (usernameToCheck) => {
+    if (!usernameToCheck || usernameToCheck === user.username) {
+      setUsernameAvailability(null);
+      return;
+    }
+
+    setIsCheckingUsername(true);
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const response = await fetch('/api/profile/check-username', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ username: usernameToCheck })
+      });
+
+      const data = await response.json();
+      setUsernameAvailability(data.available);
+    } catch (error) {
+      console.error('Error checking username:', error);
+      setUsernameAvailability(false);
+    } finally {
+      setIsCheckingUsername(false);
+    }
+  };
+
+  const handleUsernameSave = async (e) => {
+    e.preventDefault();
+    if (!username.trim() || username === user.username) {
+      setIsEditingUsername(false);
+      return;
+    }
+
+    setIsSavingUsername(true);
+
+    const originalUsername = user.username;
+    // Optimistic UI update
+    useUserStore.setState({ user: { ...user, username: username.trim() } });
+
+    const promise = async () => {
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const response = await fetch('/api/profile/update-username', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ username: username.trim() })
+        });
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.message || 'Failed to update username.');
+        }
+        const updatedUser = await response.json();
+        useUserStore.setState({ user: updatedUser.user });
+        setIsEditingUsername(false);
+        setUsernameAvailability(null);
+      } catch (error) {
+        // Rollback optimistic update on error
+        useUserStore.setState({ user: { ...user, username: originalUsername } });
+        setUsername(originalUsername);
+        throw error;
+      }
+    };
+
+    toast.promise(promise(), {
+        loading: 'Updating username...',
+        success: 'Username updated successfully!',
+        error: (err) => err.message,
+        finally: () => setIsSavingUsername(false)
+    });
+  };
+
+  const handleUsernameCancel = () => {
+    setUsername(user.username);
+    setIsEditingUsername(false);
+    setUsernameAvailability(null);
+  };
+
+  const handleDiscoverabilityToggle = async (checked) => {
+    setIsDiscoverable(checked);
+    setIsSavingDiscoverability(true);
+
+    const originalDiscoverability = user.is_discoverable;
+    // Optimistic UI update
+    useUserStore.setState({ user: { ...user, is_discoverable: checked } });
+
+    const promise = async () => {
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const response = await fetch('/api/profile/update-discoverability', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ isDiscoverable: checked })
+        });
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.message || 'Failed to update discoverability setting.');
+        }
+      } catch (error) {
+        // Rollback optimistic update on error
+        useUserStore.setState({ user: { ...user, is_discoverable: originalDiscoverability } });
+        setIsDiscoverable(originalDiscoverability);
+        throw error;
+      }
+    };
+
+    toast.promise(promise(), {
+        loading: 'Updating privacy setting...',
+        success: checked ? 'You are now discoverable by others!' : 'You are now private.',
+        error: (err) => err.message,
+        finally: () => setIsSavingDiscoverability(false)
+    });
+  };
   
   const handlePasswordChange = async (e) => {
       e.preventDefault();
@@ -200,6 +331,7 @@ export default function ProfilePage() {
   }
 
   const isNameChanged = user ? fullName !== user.full_name : false;
+  const isUsernameChanged = user ? username !== user.username : false;
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -339,6 +471,134 @@ export default function ProfilePage() {
                           </div>
                         </div>
                       </form>
+                    </div>
+                  </motion.div>
+
+                  <motion.div variants={itemVariants}>
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="text-lg font-semibold">Username</h3>
+                        <p className="text-sm text-muted-foreground">Your unique identifier on the platform.</p>
+                      </div>
+                      <form onSubmit={handleUsernameSave}>
+                        <div className="space-y-2">
+                          <Label htmlFor="username">@username</Label>
+                          <div className="flex items-center gap-2">
+                            <AtSign className="h-4 w-4 text-muted-foreground" />
+                            <Input 
+                              id="username" 
+                              value={username}
+                              onChange={(e) => {
+                                const newUsername = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+                                setUsername(newUsername);
+                                if (newUsername.length >= 3) {
+                                  checkUsernameAvailability(newUsername);
+                                } else {
+                                  setUsernameAvailability(null);
+                                }
+                              }}
+                              onFocus={() => setIsEditingUsername(true)}
+                              disabled={isSavingUsername}
+                              className={cn(
+                                "transition-colors",
+                                isEditingUsername && "border-primary/50"
+                              )}
+                            />
+                            {isEditingUsername && (
+                              <div className="flex gap-1">
+                                <Button
+                                  type="submit"
+                                  size="sm"
+                                  disabled={!isUsernameChanged || isSavingUsername || usernameAvailability === false || isCheckingUsername}
+                                  className="h-8 w-8 p-0"
+                                >
+                                  {isSavingUsername ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <Check className="h-4 w-4" />
+                                  )}
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={handleUsernameCancel}
+                                  disabled={isSavingUsername}
+                                  className="h-8 w-8 p-0"
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                          {isEditingUsername && (
+                            <div className="space-y-1">
+                              {isCheckingUsername && (
+                                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                  Checking availability...
+                                </p>
+                              )}
+                              {!isCheckingUsername && usernameAvailability === true && (
+                                <p className="text-xs text-green-600 flex items-center gap-1">
+                                  <Check className="h-3 w-3" />
+                                  Username is available
+                                </p>
+                              )}
+                              {!isCheckingUsername && usernameAvailability === false && (
+                                <p className="text-xs text-red-600 flex items-center gap-1">
+                                  <X className="h-3 w-3" />
+                                  Username is already taken
+                                </p>
+                              )}
+                              {username.length > 0 && username.length < 3 && (
+                                <p className="text-xs text-muted-foreground">
+                                  Username must be at least 3 characters
+                                </p>
+                              )}
+                            </div>
+                          )}
+                          {!isEditingUsername && (
+                            <p className="text-xs text-muted-foreground">
+                              Click to edit your username. Only letters, numbers, and underscores allowed.
+                            </p>
+                          )}
+                        </div>
+                      </form>
+                    </div>
+                  </motion.div>
+
+                  <motion.div variants={itemVariants}>
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="text-lg font-semibold">Privacy Settings</h3>
+                        <p className="text-sm text-muted-foreground">Control how others can find you on the platform.</p>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between p-4 border border-border/50 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            {isDiscoverable ? (
+                              <Eye className="h-5 w-5 text-primary" />
+                            ) : (
+                              <EyeOff className="h-5 w-5 text-muted-foreground" />
+                            )}
+                            <div>
+                              <p className="font-medium">Allow others to find me</p>
+                              <p className="text-sm text-muted-foreground">
+                                {isDiscoverable 
+                                  ? "Others can search for you by name or username" 
+                                  : "You will not appear in search results"
+                                }
+                              </p>
+                            </div>
+                          </div>
+                          <Switch
+                            checked={isDiscoverable}
+                            onCheckedChange={handleDiscoverabilityToggle}
+                            disabled={isSavingDiscoverability}
+                          />
+                        </div>
+                      </div>
                     </div>
                   </motion.div>
 

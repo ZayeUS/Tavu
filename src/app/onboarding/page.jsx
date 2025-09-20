@@ -21,6 +21,7 @@ export default function OnboardingPage() {
   const { user, isLoading } = useUserStore();
   const router = useRouter();
   const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
   const [organizationName, setOrganizationName] = useState('');
   const [preferredLanguage, setPreferredLanguage] = useState('en');
   const [selectedFile, setSelectedFile] = useState(null);
@@ -53,6 +54,7 @@ export default function OnboardingPage() {
         router.replace('/dashboard');
       }
       setFullName(user.full_name || '');
+      setUsername(user.username || '');
       setOrganizationName(user.organization_name || '');
       setPreferredLanguage(localeToCode(user.preferred_language) || 'en');
     }
@@ -120,6 +122,22 @@ export default function OnboardingPage() {
       return;
     }
     
+    if (!username.trim()) {
+      toast.error("Please enter a username.");
+      return;
+    }
+    
+    // Validate username format
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+      toast.error("Username can only contain letters, numbers, and underscores.");
+      return;
+    }
+    
+    if (username.length < 3 || username.length > 20) {
+      toast.error("Username must be between 3 and 20 characters.");
+      return;
+    }
+    
     // Validate business name for business accounts
     if (user?.organization_type === 'business' && !organizationName.trim()) {
       toast.error("Please enter your business name.");
@@ -152,6 +170,7 @@ export default function OnboardingPage() {
         },
         body: JSON.stringify({
           fullName,
+          username: username.trim(),
           profileUrl: uploadedPhotoKey,
           preferredLanguage: codeToLocale(preferredLanguage),
         }),
@@ -574,6 +593,42 @@ export default function OnboardingPage() {
                     placeholder="e.g., Jane Doe"
                   />
                 </motion.div>
+              </motion.div>
+
+              {/* Username Input */}
+              <motion.div 
+                className="space-y-3"
+                variants={inputVariants}
+                whileHover="hover"
+                whileFocus="focus"
+              >
+                <motion.label 
+                  htmlFor="username" 
+                  className="font-medium flex items-center gap-2"
+                  variants={itemVariants}
+                >
+                  <User className="w-4 h-4" />
+                  Username <span className="text-destructive">*</span>
+                </motion.label>
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileFocus={{ scale: 1.02 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                >
+                  <Input
+                    id="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                    className="h-12 text-base rounded-xl border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                    placeholder="e.g., janedoe123"
+                  />
+                </motion.div>
+                <motion.p 
+                  className="text-xs text-muted-foreground"
+                  variants={itemVariants}
+                >
+                  This will be your unique @username. Only letters, numbers, and underscores allowed.
+                </motion.p>
               </motion.div>
 
               {/* Preferred Language Selection */}

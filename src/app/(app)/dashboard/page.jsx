@@ -15,6 +15,23 @@ export default function ConversationsPage() {
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
 
+  const handleStartConversation = (conversation) => {
+    // Set the conversation to open in the chat area
+    setSelectedConversation({
+      id: conversation.id,
+      name: conversation.participants?.recipientUser?.name || 'Direct Chat',
+      message: 'Start a conversation...',
+      timestamp: 'Now',
+      avatar: 'DC',
+      isUnread: false,
+      isDirectChat: true,
+      conversationId: conversation.id,
+      url: conversation.url,
+      recipientProfileUrl: conversation.participants?.recipientUser?.profile_url,
+      recipientName: conversation.participants?.recipientUser?.name
+    });
+  };
+
   if (!user) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -81,6 +98,7 @@ export default function ConversationsPage() {
             selectedConversation={selectedConversation}
             onSelectConversation={setSelectedConversation}
             onCreateGuestChat={() => setShowCreateDialog(true)}
+            onStartConversation={handleStartConversation}
           />
         </motion.div>
         

@@ -73,7 +73,7 @@ export function MobileHeader() {
   };
   
   return (
-    <header className="md:hidden flex items-center justify-end p-4 bg-background/50 backdrop-blur-sm border-b border-border/50 shadow-sm h-16 relative z-[50]">
+    <header className="md:hidden flex items-center justify-end p-4 bg-background/50 backdrop-blur-sm shadow-sm h-16 relative z-[50]">
       <div className="flex items-center">
         <Button variant="ghost" size="icon" onClick={() => setIsOpen(true)}>
           <Menu />

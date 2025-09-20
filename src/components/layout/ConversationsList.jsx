@@ -2,17 +2,18 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, MoreHorizontal, CheckCircle, MessageCircle, Users, Globe } from 'lucide-react';
+import { Search, MoreHorizontal, CheckCircle, MessageCircle, Users, Globe, Plus, Building2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import useUserStore from '@/lib/stores/useUserStore';
 import { cn } from '@/lib/utils';
+import { ConnectionsSection } from './ConnectionsSection';
 
 // No mock conversations - only temporary guest chats
 
-export function ConversationsList({ selectedConversation, onSelectConversation, onCreateGuestChat }) {
+export function ConversationsList({ selectedConversation, onSelectConversation, onCreateGuestChat, onStartConversation }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [guestChats, setGuestChats] = useState([]);
   const [loadingGuestChats, setLoadingGuestChats] = useState(true);
@@ -85,14 +86,21 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
 
       {/* Conversations List */}
       <div className="flex-1 overflow-y-auto p-3 md:p-4">
-        <div className="space-y-4">
-          {/* Guest Chats Section */}
-          {filteredGuestChats.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Globe className="h-4 w-4 text-primary" />
-                <h3 className="text-sm font-medium text-muted-foreground">Guest Chats</h3>
-              </div>
+        <div className="space-y-6">
+          {/* Personal Section */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Users className="h-4 w-4 text-primary" />
+              <h3 className="text-sm font-medium text-foreground">Personal</h3>
+            </div>
+            
+            {/* Guest Chats within Personal */}
+            {filteredGuestChats.length > 0 && (
+              <div className="ml-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <Globe className="h-4 w-4 text-muted-foreground" />
+                  <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Guest Chats</h4>
+                </div>
               <div className="space-y-2">
                 {filteredGuestChats.map((chat) => (
                   <motion.div
@@ -141,9 +149,48 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
                     </span>
                   </motion.div>
                 ))}
+                </div>
               </div>
+            )}
+          </div>
+
+          {/* Connections Section */}
+          <div>
+            <ConnectionsSection onStartConversation={onStartConversation} />
+          </div>
+
+          {/* Workspaces Section (Coming Soon) */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Building2 className="h-4 w-4 text-muted-foreground" />
+              <h3 className="text-sm font-medium text-muted-foreground">Workspaces</h3>
             </div>
-          )}
+            
+            <div className="ml-6">
+              <motion.div
+                className="flex items-center gap-3 p-3 rounded-lg cursor-not-allowed opacity-60 transition-all duration-200"
+                whileHover={{ scale: 1.01 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              >
+                <div className="h-10 w-10 rounded-lg bg-muted/50 flex items-center justify-center">
+                  <Plus className="h-4 w-4 text-muted-foreground" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-muted-foreground">
+                      Create a Workspace
+                    </span>
+                    <Badge variant="secondary" className="text-xs bg-orange-100 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400">
+                      Coming Soon
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Organize team conversations and collaborate
+                  </p>
+                </div>
+              </motion.div>
+            </div>
+          </div>
 
           {/* Loading State */}
           {loadingGuestChats && (
@@ -172,7 +219,7 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
             </div>
           )}
 
-          {/* Empty State */}
+          {/* Empty State for Personal Section */}
           {!loadingGuestChats && filteredGuestChats.length === 0 && (
             <div className="flex flex-col items-center justify-center h-64 text-center p-6">
               <motion.div

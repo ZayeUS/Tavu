@@ -45,7 +45,7 @@ export function LandingPage() {
 
   const whyChooseFeatures = [
     { icon: Zap, title: 'Lightning Fast', description: 'Real-time translation that feels instant. No delays, no waiting - just seamless communication.' },
-    { icon: Languages, title: '100+ Languages', description: 'From Spanish to Japanese, Arabic to Hindi - communicate in any language you need.' },
+    { icon: Languages, title: '14 Languages', description: 'From Spanish to Japanese, Arabic to Hindi - communicate in any language you need.' },
     { icon: Brain, title: 'AI-Powered', description: 'Advanced artificial intelligence ensures accurate translations that preserve meaning and context.' },
     { icon: Users, title: 'Easy to Use', description: 'Simple interface that anyone can use. Start translating conversations in seconds, not minutes.' },
   ];
@@ -179,7 +179,7 @@ export function LandingPage() {
         >
           <h2 className="text-4xl font-bold tracking-tight">Speak Any Language</h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Our AI supports over 100 languages and dialects, making global communication effortless.
+            Our AI supports 14 languages and dialects, making global communication effortless.
           </p>
         </motion.div>
         <motion.div 
@@ -250,11 +250,11 @@ export function LandingPage() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
-          <h2 className="text-4xl font-bold tracking-tight">Free During MVP Phase</h2>
-          <p className="mt-4 text-lg text-muted-foreground">Start connecting with people around the world today. No credit card required during our MVP launch period.</p>
+          <h2 className="text-4xl font-bold tracking-tight">Find the Plan That's Right for You</h2>
+          <p className="mt-4 text-lg text-muted-foreground">Choose the perfect plan for your communication needs, from personal use to business growth.</p>
         </motion.div>
         <motion.div 
-          className="max-w-md mx-auto"
+          className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
@@ -270,8 +270,48 @@ export function LandingPage() {
             },
           }}
         >
+          {/* Personal Plan */}
           <motion.div 
-            className="bg-card border-2 border-primary rounded-2xl p-12 text-center relative shadow-2xl shadow-primary/10 group"
+            className="bg-card border-2 border-border rounded-2xl p-8 text-center relative group"
+            variants={{
+              hidden: { opacity: 0, y: 50, scale: 0.9 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: {
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25,
+                },
+              },
+            }}
+            whileHover={{ 
+              y: -10,
+              scale: 1.02,
+              transition: { type: "spring", stiffness: 400, damping: 17 }
+            }}
+          >
+            <h3 className="text-2xl font-bold mb-2">Personal</h3>
+            <p className="text-4xl font-bold mb-2">$0</p>
+            <p className="text-muted-foreground mb-8">Best for: Individuals and small, informal teams</p>
+            <ul className="space-y-4 text-muted-foreground mb-10 text-left">
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Unlimited Personal & Group Chats</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Anonymous Guest Chat Links</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />3 Workspaces</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Up to 5 Workspace Members</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />30-day Message History</li>
+            </ul>
+            <motion.div className="w-full">
+              <Button size="lg" className="w-full rounded-full py-6 text-xl group-hover:shadow-lg group-hover:shadow-primary/20 transition-shadow duration-200">
+                <Link href="/auth">Get Started for Free</Link>
+              </Button>
+            </motion.div>
+          </motion.div>
+
+          {/* Business Plan */}
+          <motion.div 
+            className="bg-card border-2 border-primary rounded-2xl p-8 text-center relative shadow-2xl shadow-primary/10 group"
             variants={{
               hidden: { opacity: 0, y: 50, scale: 0.9 },
               visible: {
@@ -296,21 +336,22 @@ export function LandingPage() {
               whileHover={{ scale: 1.05 }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
             >
-              MVP Launch
+              Pro
             </motion.div>
-            <h3 className="text-3xl font-bold mb-4">Tavu AI</h3>
-            <p className="text-6xl font-bold mb-2">Free</p>
-            <p className="text-lg text-muted-foreground mb-8">Free during MVP phase</p>
+            <h3 className="text-2xl font-bold mb-2">Business</h3>
+            <p className="text-4xl font-bold mb-2">Coming Soon</p>
+            <p className="text-muted-foreground mb-8">Best for: Growing businesses that need advanced features and security</p>
             <ul className="space-y-4 text-muted-foreground mb-10 text-left">
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Unlimited translations</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Real-time chat</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />100+ languages supported</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />AI-powered accuracy</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Community support</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Everything in Personal, plus:</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Unlimited Workspaces</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Unlimited Workspace Members</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Unlimited Message History</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Team Audit Log</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Priority Support</li>
             </ul>
             <motion.div className="w-full">
-              <Button size="lg" className="w-full rounded-full py-6 text-xl group-hover:shadow-lg group-hover:shadow-primary/20 transition-shadow duration-200">
-                <Link href="/auth">Get Started Free</Link>
+              <Button size="lg" className="w-full rounded-full py-6 text-xl group-hover:shadow-lg group-hover:shadow-primary/20 transition-shadow duration-200" disabled>
+                Coming Soon
               </Button>
             </motion.div>
           </motion.div>

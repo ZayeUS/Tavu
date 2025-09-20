@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Copy, Share2, MessageCircle, Users, Globe, X } from 'lucide-react';
+import { Copy, Share2, MessageCircle, Users, Globe, X, Link2, UserX, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +16,7 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
   const [chatName, setChatName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [createdRoom, setCreatedRoom] = useState(null);
+  const [copySuccess, setCopySuccess] = useState(false);
   const user = useUserStore(state => state.user);
 
   const generateRoomId = () => {
@@ -74,8 +75,8 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
     if (createdRoom) {
       try {
         await navigator.clipboard.writeText(createdRoom.url);
-        // You could add a toast notification here
-        console.log('Link copied to clipboard');
+        setCopySuccess(true);
+        setTimeout(() => setCopySuccess(false), 2000);
       } catch (err) {
         console.error('Failed to copy link:', err);
       }
@@ -99,6 +100,7 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
   const handleClose = () => {
     setChatName('');
     setCreatedRoom(null);
+    setCopySuccess(false);
     onClose();
   };
 
@@ -162,22 +164,38 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
                     />
                   </div>
 
-                  {/* Features Preview */}
-                  <div className="space-y-3">
-                    <Label className="text-sm font-medium">What guests will get:</Label>
-                    <div className="grid grid-cols-1 gap-2">
-                      <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
-                        <Globe className="w-4 h-4 text-primary" />
-                        <span className="text-sm">Automatic translation</span>
-                      </div>
-                      <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
-                        <Users className="w-4 h-4 text-primary" />
-                        <span className="text-sm">No account required</span>
-                      </div>
-                      <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
-                        <MessageCircle className="w-4 h-4 text-primary" />
-                        <span className="text-sm">Instant messaging</span>
-                      </div>
+                  {/* How it works tutorial */}
+                  <div className="space-y-4">
+                    <Label className="text-sm font-medium">How it works:</Label>
+                    <div className="text-sm text-muted-foreground space-y-4">
+                      <p>Create a temporary, secure chat room. No sign-up is required for your guests.</p>
+                      
+                      <ul className="space-y-3">
+                        <li className="flex items-center gap-3">
+                          <div className="bg-secondary p-2 rounded-full">
+                            <Link2 className="h-4 w-4" />
+                          </div>
+                          <span>
+                            <span className="font-semibold text-foreground">1. Get a private link.</span> After creating, you'll receive a unique, shareable link.
+                          </span>
+                        </li>
+                        <li className="flex items-center gap-3">
+                          <div className="bg-secondary p-2 rounded-full">
+                            <Share2 className="h-4 w-4" />
+                          </div>
+                          <span>
+                            <span className="font-semibold text-foreground">2. Share it with anyone.</span> Send the link to the person you want to chat with.
+                          </span>
+                        </li>
+                        <li className="flex items-center gap-3">
+                          <div className="bg-secondary p-2 rounded-full">
+                            <UserX className="h-4 w-4" />
+                          </div>
+                          <span>
+                            <span className="font-semibold text-foreground">3. They join instantly.</span> Your guest can join the chat without creating an account.
+                          </span>
+                        </li>
+                      </ul>
                     </div>
                   </div>
 
@@ -196,7 +214,7 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
                     ) : (
                       <>
                         <MessageCircle className="w-4 h-4" />
-                        Create Chat Room
+                        Create & Get Link
                       </>
                     )}
                   </Button>
@@ -253,10 +271,22 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
                           onClick={handleCopyLink}
                           variant="outline"
                           size="sm"
-                          className="gap-2"
+                          className={cn(
+                            "gap-2 transition-all duration-200",
+                            copySuccess && "bg-green-50 border-green-200 text-green-700 dark:bg-green-900/20 dark:border-green-800 dark:text-green-400"
+                          )}
                         >
-                          <Copy className="w-3 h-3" />
-                          Copy
+                          {copySuccess ? (
+                            <>
+                              <Check className="w-3 h-3" />
+                              Copied!
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              Copy
+                            </>
+                          )}
                         </Button>
                       </div>
                     </div>

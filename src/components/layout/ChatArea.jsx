@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, Globe, Copy, Share2, Users, ArrowLeft, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { Badge } from '@/components/ui/badge';
 import { sendGuestMessage, subscribeToGuestMessages } from '@/lib/firebase';
 import useUserStore from '@/lib/stores/useUserStore';
@@ -20,10 +21,12 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
   const [guestMessages, setGuestMessages] = useState([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const user = useUserStore(state => state.user);
+  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
 
   // No mock chat data - only guest chats
 
-  // Subscribe to guest chat messages when a guest chat is selected
+  // Subscribe to messages when a conversation is selected
   useEffect(() => {
     if (selectedConversation?.isGuestChat && selectedConversation.guestChatId) {
       setIsLoadingMessages(true);
@@ -44,10 +47,50 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
       });
 
       return () => unsubscribe();
+    } else if (selectedConversation?.isDirectChat && selectedConversation.conversationId) {
+      setIsLoadingMessages(true);
+      
+      const unsubscribe = subscribeToGuestMessages(selectedConversation.conversationId, (firebaseMessages) => {
+        const formattedMessages = firebaseMessages.map(msg => ({
+          id: msg.id,
+          type: msg.senderType,
+          content: msg.content,
+          timestamp: msg.createdAt?.toDate() || new Date(),
+          sender: msg.senderName,
+          senderId: msg.senderId,
+          originalLanguage: msg.originalLanguage,
+          translations: msg.translations || {}
+        }));
+        
+        setGuestMessages(formattedMessages);
+        setIsLoadingMessages(false);
+      });
+
+      return () => unsubscribe();
     } else {
       setGuestMessages([]);
     }
   }, [selectedConversation]);
+
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'end'
+      });
+    }
+  }, [guestMessages]);
+
+  // Smooth scroll to bottom function
+  const scrollToBottom = () => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'end'
+      });
+    }
+  };
 
   const handleSendMessage = async () => {
     if (message.trim()) {
@@ -62,10 +105,28 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
             originalLanguage: 'en'
           });
           setMessage('');
+          // Smooth scroll to bottom after sending
+          setTimeout(scrollToBottom, 100);
         } catch (error) {
         }
+      } else if (selectedConversation?.isDirectChat && selectedConversation.conversationId && user) {
+        // Handle direct conversation message
+        try {
+          await sendGuestMessage(selectedConversation.conversationId, {
+            senderType: 'user',
+            senderName: user.full_name || 'User',
+            senderId: user.id,
+            content: message.trim(),
+            originalLanguage: user.preferred_language || 'en'
+          });
+          setMessage('');
+          // Smooth scroll to bottom after sending
+          setTimeout(scrollToBottom, 100);
+        } catch (error) {
+          console.error('Error sending direct message:', error);
+        }
       } else {
-        // Handle regular conversation message
+        // Handle other conversation types
         setMessage('');
       }
     }
@@ -136,26 +197,34 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
             <span className="sr-only">Back to conversations</span>
           </Button>
           
-          <Avatar className="h-10 w-10">
-            <AvatarFallback className={cn(
-              "text-xs",
-              selectedConversation.isGuestChat 
-                ? "bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400"
-                : "bg-primary/10 text-primary"
-            )}>
-              {selectedConversation.isGuestChat ? (
-                <Globe className="h-4 w-4" />
-              ) : (
-                selectedConversation.avatar
-              )}
-            </AvatarFallback>
-          </Avatar>
+          {selectedConversation.isDirectChat && selectedConversation.recipientProfileUrl ? (
+            <SecureAvatar
+              avatarKey={selectedConversation.recipientProfileUrl}
+              fallbackText={selectedConversation.recipientName}
+              className="h-10 w-10"
+            />
+          ) : (
+            <Avatar className="h-10 w-10">
+              <AvatarFallback className={cn(
+                "text-xs",
+                selectedConversation.isGuestChat 
+                  ? "bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400"
+                  : "bg-primary/10 text-primary"
+              )}>
+                {selectedConversation.isGuestChat ? (
+                  <Globe className="h-4 w-4" />
+                ) : (
+                  selectedConversation.avatar
+                )}
+              </AvatarFallback>
+            </Avatar>
+          )}
           <div>
             <h3 className="font-medium">
               {selectedConversation.name || `#${selectedConversation.id}`}
             </h3>
             <p className="text-sm text-muted-foreground">
-              {selectedConversation.isGuestChat ? 'Guest Chat' : (selectedConversation.name ? 'Customer' : 'Unassigned')}
+              {selectedConversation.isGuestChat ? 'Guest Chat' : (selectedConversation.isDirectChat ? 'Direct Chat' : 'Unassigned')}
             </p>
           </div>
         </div>
@@ -182,19 +251,17 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
               </Button>
             </>
           )}
-          {!selectedConversation.isGuestChat && (
-            <Button variant="outline" size="sm" className="gap-2">
-              <CheckCircle className="h-4 w-4" />
-              <span className="hidden sm:inline">Mark as Solved</span>
-            </Button>
-          )}
         </div>
       </div>
 
       {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {selectedConversation?.isGuestChat ? (
-          // Guest Chat Messages
+      <div 
+        ref={messagesContainerRef}
+        className="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth"
+        style={{ scrollBehavior: 'smooth' }}
+      >
+        {(selectedConversation?.isGuestChat || selectedConversation?.isDirectChat) ? (
+          // Chat Messages (Guest or Direct)
           <div>
             {isLoadingMessages ? (
               <div className="flex items-center justify-center h-32">
@@ -206,25 +273,31 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
             ) : guestMessages.length > 0 ? (
               <AnimatePresence>
                 {guestMessages.map((msg, index) => {
-                  const isHost = msg.type === 'host';
+                  const isCurrentUser = selectedConversation.isDirectChat 
+                    ? msg.senderId === user?.id 
+                    : msg.type === 'host';
                   
                   // Get the appropriate message content for the current user's language
-                  // ChatArea is used by hosts, so they should always see messages in English
-                  const userLanguage = 'en'; // Host always uses English
+                  const userLanguage = user?.preferred_language || 'en';
                   const messageContent = getMessageForLanguage(msg, userLanguage);
                   
                   return (
                     <motion.div
                       key={msg.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
+                      initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ 
+                        type: "spring",
+                        stiffness: 300,
+                        damping: 25,
+                        delay: index * 0.05
+                      }}
                       className={cn(
                         "flex gap-3",
-                        isHost ? "justify-end" : "justify-start"
+                        isCurrentUser ? "justify-end" : "justify-start"
                       )}
                     >
-                      {!isHost && (
+                      {!isCurrentUser && (
                         <Avatar className="h-8 w-8">
                           <AvatarFallback className="text-xs">
                             {msg.sender.charAt(0).toUpperCase()}
@@ -233,12 +306,16 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                       )}
                       
                       <div className="max-w-[70%] space-y-1">
-                        <div className={cn(
-                          "rounded-lg px-4 py-2",
-                          isHost 
-                            ? "bg-primary text-primary-foreground" 
-                            : "bg-muted"
-                        )}>
+                        <motion.div 
+                          className={cn(
+                            "rounded-lg px-4 py-2",
+                            isCurrentUser 
+                              ? "bg-primary text-primary-foreground" 
+                              : "bg-muted"
+                          )}
+                          whileHover={{ scale: 1.02 }}
+                          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                        >
                           <p className="text-sm">{messageContent.content}</p>
                           
                           {/* Translation indicator */}
@@ -249,21 +326,21 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                               </span>
                             </div>
                           )}
-                        </div>
+                        </motion.div>
                         
                         <div className={cn(
                           "text-xs",
-                          isHost ? "text-right" : "text-left"
+                          isCurrentUser ? "text-right" : "text-left"
                         )}>
                           <span className={cn(
-                            isHost ? "text-primary-foreground/70" : "text-muted-foreground"
+                            isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground"
                           )}>
                             {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
                       </div>
                       
-                      {isHost && (
+                      {isCurrentUser && (
                         <Avatar className="h-8 w-8">
                           <AvatarFallback className="text-xs bg-primary text-primary-foreground">
                             You
@@ -273,40 +350,62 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                     </motion.div>
                   );
                 })}
+                {/* Scroll anchor */}
+                <div ref={messagesEndRef} />
               </AnimatePresence>
             ) : (
               <div className="flex items-center justify-center h-32">
                 <div className="text-center text-muted-foreground">
-                  <Globe className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p className="text-sm">No messages yet</p>
-                  <p className="text-xs mt-1">Share the link to start chatting with guests</p>
+                  {selectedConversation.isDirectChat ? (
+                    <>
+                      <MessageCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p className="text-sm">Start a conversation</p>
+                      <p className="text-xs mt-1">Send a message to begin chatting with {selectedConversation.name}</p>
+                    </>
+                  ) : (
+                    <>
+                      <Globe className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p className="text-sm">No messages yet</p>
+                      <p className="text-xs mt-1">Share the link to start chatting with guests</p>
+                    </>
+                  )}
                 </div>
               </div>
             )}
           </div>
         ) : (
-          // No regular chat messages - only guest chats
+          // No conversation selected
           <div className="flex items-center justify-center h-32">
             <div className="text-center text-muted-foreground">
               <Globe className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p className="text-sm">No guest chat selected</p>
-              <p className="text-xs mt-1">Select a guest chat from the sidebar</p>
+              <p className="text-sm">No conversation selected</p>
+              <p className="text-xs mt-1">Select a conversation from the sidebar</p>
             </div>
           </div>
         )}
       </div>
 
       {/* Message Input */}
-      <div className="p-4 border-t border-border/50">
+      <motion.div 
+        className="p-4 border-t border-border/50"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 25 }}
+      >
         <div className="space-y-3">
-          <Input
-            placeholder="Enter your message..."
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyPress={handleKeyPress}
-            className="w-full"
-            maxLength={100}
-          />
+          <motion.div
+            whileFocus={{ scale: 1.01 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          >
+            <Input
+              placeholder="Enter your message..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyPress={handleKeyPress}
+              className="w-full transition-all duration-200"
+              maxLength={100}
+            />
+          </motion.div>
           
           {/* Character count */}
           <div className="flex justify-end">
@@ -317,16 +416,23 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
           
           {/* Send Button */}
           <div className="flex justify-end">
-            <Button 
-              onClick={handleSendMessage}
-              disabled={!message.trim() || message.length > 100}
-              variant="outline"
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
-              Send
-            </Button>
+              <Button 
+                onClick={handleSendMessage}
+                disabled={!message.trim() || message.length > 100}
+                variant="outline"
+                className="transition-all duration-200"
+              >
+                Send
+              </Button>
+            </motion.div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

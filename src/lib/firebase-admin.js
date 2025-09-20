@@ -11,6 +11,25 @@ if (!admin.apps.length) {
 }
 
 const authAdmin = admin.auth();
+const dbAdmin = admin.firestore();
 
-export { authAdmin };
+// Server-side function to create chat document
+export const createChatDocumentAdmin = async (chatId, hostUid, chatName) => {
+  try {
+    const chatRef = dbAdmin.collection('chats').doc(chatId);
+    await chatRef.set({
+      hostUid: hostUid,
+      guestUids: [], // Will be populated when guests join
+      name: chatName,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      isActive: true
+    });
+    console.log('Chat document created successfully:', chatId);
+  } catch (error) {
+    console.error('Error creating chat document:', error);
+    throw error;
+  }
+};
+
+export { authAdmin, dbAdmin };
 export default admin;

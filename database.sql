@@ -81,3 +81,41 @@ CREATE TABLE audit_logs (
 CREATE INDEX idx_users_organization_id ON users(organization_id);
 CREATE INDEX idx_invitations_organization_id ON invitations(organization_id);
 CREATE INDEX idx_audit_logs_organization_id ON audit_logs(organization_id);
+
+-- First, add the new username column
+ALTER TABLE users
+ADD COLUMN username TEXT UNIQUE;
+
+-- Next, add the privacy setting column
+ALTER TABLE users
+ADD COLUMN is_discoverable BOOLEAN DEFAULT false;
+
+-- Create a table to manage user connections.
+CREATE TABLE connections (
+    user_id_a TEXT REFERENCES users(id) ON DELETE CASCADE,
+    user_id_b TEXT REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'blocked')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id_a, user_id_b)
+);
+
+-- Create indexes for connections table
+CREATE INDEX idx_connections_user_id_a ON connections(user_id_a);
+CREATE INDEX idx_connections_user_id_b ON connections(user_id_b);
+CREATE INDEX idx_connections_status ON connections(status);
+
+-- Table for direct conversations between connected users
+CREATE TABLE conversations (
+    id TEXT PRIMARY KEY, -- Format: direct_userId1_userId2 (sorted)
+    user_id_a TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id_b TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE,
+    UNIQUE(user_id_a, user_id_b)
+);
+
+-- Create indexes for conversations table
+CREATE INDEX idx_conversations_user_id_a ON conversations(user_id_a);
+CREATE INDEX idx_conversations_user_id_b ON conversations(user_id_b);
+CREATE INDEX idx_conversations_active ON conversations(is_active);
