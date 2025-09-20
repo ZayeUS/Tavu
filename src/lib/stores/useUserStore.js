@@ -8,7 +8,6 @@ export const useUserStore = create((set, get) => ({
   user: null,
   isLoading: true,
   authReady: false,
-  isSidebarCollapsed: false,
   fetchUser: (uid, retries = 3) => {
     if (!uid) {
       set({ user: null, isLoading: false });
@@ -26,7 +25,6 @@ export const useUserStore = create((set, get) => ({
         
         if (!response.ok) {
           if (response.status === 404 && retries > 0) {
-            console.warn(`User profile not found for uid: ${uid}. Retrying...`);
             await sleep(1000);
             // Crucially, we don't return here. We let the recursive call
             // happen outside the cache check.
@@ -42,7 +40,6 @@ export const useUserStore = create((set, get) => ({
         return userData;
       } catch (error) {
         set({ user: null, isLoading: false });
-        console.error('Error fetching user:', error);
         throw error; // Re-throw so SWR or other hooks can catch it
       } finally {
         // Only delete the promise if it's the final resolution, not a retry step
@@ -59,7 +56,6 @@ export const useUserStore = create((set, get) => ({
   setUser: (user) => set({ user }),
   setAuthReady: (authReady) => set({ authReady }),
   setIsLoading: (isLoading) => set({ isLoading }),
-  setIsSidebarCollapsed: (isSidebarCollapsed) => set({ isSidebarCollapsed }),
 }));
 
 export default useUserStore;

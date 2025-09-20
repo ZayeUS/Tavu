@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Rules for the 'chats' collection
+    match /chats/{chatId} {
+      // --- WHO CAN CREATE A CHAT? ---
+      // Allow any authenticated user to create chat documents
+      allow create: if request.auth != null;
+
+      // --- WHO CAN READ OR UPDATE A CHAT DOCUMENT? ---
+      // Allow read and update access to anyone (for guest chat functionality)
+      allow read, update: if true;
+
+      // A user cannot delete a chat room for now.
+      allow delete: if false;
+
+
+      // --- Rules for the 'messages' subcollection within a chat ---
+      match /messages/{messageId} {
+        // --- WHO CAN READ OR WRITE MESSAGES? ---
+        // Allow read and write access to anyone (for guest chat functionality)
+        allow read, write: if true;
+      }
+    }
+  }
+}

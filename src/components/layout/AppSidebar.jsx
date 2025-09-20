@@ -11,14 +11,16 @@ import {
   User, 
   LogOut, 
   Settings,
-  ChevronRight,
   Building2,
-  Menu
+  Menu,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import useUserStore from '@/lib/stores/useUserStore';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
@@ -38,12 +40,13 @@ import {
 } from '@/components/ui/sidebar';
 
 const workspaceItems = [
-  { href: '/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '/workspace', icon: Users, label: 'Workspace' },
+  { href: '/dashboard', icon: Home, label: 'Conversations' },
+  { href: '/workspace', icon: Users, label: 'Organization' },
   { href: '/billing', icon: Briefcase, label: 'Billing' },
 ];
 
 const personalItems = [
+  { href: '/dashboard', icon: Home, label: 'Conversations' },
   { href: '/profile', icon: User, label: 'Profile' },
 ];
 
@@ -52,7 +55,12 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { user } = useUserStore();
   const { state, toggleSidebar } = useSidebar();
-  const isCollapsed = state === 'collapsed';
+  
+  // Determine if user has business account
+  const isBusinessAccount = user?.organization_type === 'business';
+  
+  // Use the built-in sidebar state
+  const isSidebarCollapsed = state === 'collapsed';
   
   const handleLogout = async () => {
     await signOut(auth);
@@ -60,173 +68,238 @@ export function AppSidebar() {
     router.push('/auth');
   };
 
+  const SidebarTooltip = ({ children, label }) => {
+    if (!isSidebarCollapsed) {
+      return children;
+    }
+    return (
+      <TooltipProvider>
+        <Tooltip delayDuration={0}>
+          <TooltipTrigger asChild>{children}</TooltipTrigger>
+          <TooltipContent side="right">
+            <p>{label}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  };
+
 
   return (
-    <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeader>
-        <div className="flex items-center gap-3 px-3 py-3">
-          <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground flex-shrink-0">
-            <Building2 className="size-4" />
+    <Sidebar 
+      variant="inset" 
+      collapsible="icon" 
+      className="bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg"
+    >
+      <SidebarHeader className="border-b border-border/50">
+        <div className="flex items-center justify-between px-3 py-4">
+          <div className="flex items-center gap-3">
+            <motion.div 
+              className="flex aspect-square size-8 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 text-primary-foreground flex-shrink-0 border border-primary/20 shadow-lg"
+              whileHover={{ scale: 1.05, rotate: 5 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            >
+              <Building2 className="size-4" />
+            </motion.div>
+            <AnimatePresence>
+              {!isSidebarCollapsed && (
+                <motion.span
+                  className="font-semibold text-lg"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                >
+                  Tavu
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
-          <AnimatePresence mode="wait">
-            {!isCollapsed && (
-              <motion.div 
-                key="expanded"
-                className="grid flex-1 text-left text-sm leading-tight min-w-0"
-                initial={{ opacity: 0, width: 0 }}
-                animate={{ opacity: 1, width: 'auto' }}
-                exit={{ opacity: 0, width: 0 }}
-                transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-              >
-                <span className="truncate font-semibold">BestTemplate</span>
-                <span className="truncate text-xs text-muted-foreground">Workspace</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleSidebar}
+            className="h-8 w-8 hover:bg-accent/50 transition-colors"
+          >
+            <motion.div
+              animate={{ rotate: isSidebarCollapsed ? 180 : 0 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+            >
+              {isSidebarCollapsed ? (
+                <ChevronRight className="h-4 w-4" />
+              ) : (
+                <ChevronLeft className="h-4 w-4" />
+              )}
+            </motion.div>
+            <span className="sr-only">Toggle Sidebar</span>
+          </Button>
         </div>
       </SidebarHeader>
       
       <SidebarContent>
-        {/* Workspace Management Section */}
-        <SidebarGroup>
-          <AnimatePresence mode="wait">
-            {!isCollapsed && (
-              <motion.div
-                key="workspace-label"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
-              >
-                <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-1">
-              {workspaceItems.map((item) => (
-                <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={pathname.startsWith(item.href)}
-                    tooltip={item.label}
-                    className="w-full justify-start"
-                  >
-                    <Link href={item.href} className="flex items-center gap-3">
-                      <item.icon className="size-4 flex-shrink-0" />
-                      <AnimatePresence mode="wait">
-                        {!isCollapsed && (
-                          <motion.span
-                            key="expanded"
-                            className="truncate"
-                            initial={{ opacity: 0, width: 0 }}
-                            animate={{ opacity: 1, width: 'auto' }}
-                            exit={{ opacity: 0, width: 0 }}
-                            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+        {isBusinessAccount ? (
+          /* Business Account - Show Organization Management Section */
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu className="space-y-1">
+                {workspaceItems.map((item) => (
+                  <SidebarMenuItem key={item.label}>
+                    <SidebarTooltip label={item.label}>
+                      <SidebarMenuButton 
+                        asChild 
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                        className="w-full justify-start rounded-xl transition-all duration-200 hover:bg-accent/50 hover:shadow-sm"
+                      >
+                        <Link href={item.href} className="flex items-center gap-3 p-2">
+                          <motion.div
+                            whileHover={{ scale: 1.1, rotate: 5 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
                           >
-                            {item.label}
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                            <item.icon className="size-4 flex-shrink-0" />
+                          </motion.div>
+                          <AnimatePresence>
+                            {!isSidebarCollapsed && (
+                              <motion.span
+                                className="overflow-hidden font-medium"
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -20 }}
+                                transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                              >
+                                {item.label}
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarTooltip>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : (
+          /* Personal Account - Show Personal Section */
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu className="space-y-1">
+                {personalItems.map((item) => (
+                  <SidebarMenuItem key={item.label}>
+                    <SidebarTooltip label={item.label}>
+                      <SidebarMenuButton 
+                        asChild 
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                        className="w-full justify-start rounded-xl transition-all duration-200 hover:bg-accent/50 hover:shadow-sm"
+                      >
+                        <Link href={item.href} className="flex items-center gap-3 p-2">
+                          <motion.div
+                            whileHover={{ scale: 1.1, rotate: 5 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                          >
+                            <item.icon className="size-4 flex-shrink-0" />
+                          </motion.div>
+                          <AnimatePresence>
+                            {!isSidebarCollapsed && (
+                              <motion.span
+                                className="overflow-hidden font-medium"
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -20 }}
+                                transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                              >
+                                {item.label}
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarTooltip>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
-        {/* Personal Section */}
-        <SidebarGroup>
-          <AnimatePresence mode="wait">
-            {!isCollapsed && (
-              <motion.div
-                key="personal-label"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1], delay: 0.15 }}
-              >
-                <SidebarGroupLabel>Personal</SidebarGroupLabel>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-1">
-              {personalItems.map((item) => (
-                <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={pathname.startsWith(item.href)}
-                    tooltip={item.label}
-                    className="w-full justify-start"
-                  >
-                    <Link href={item.href} className="flex items-center gap-3">
-                      <item.icon className="size-4 flex-shrink-0" />
-                      <AnimatePresence mode="wait">
-                        {!isCollapsed && (
-                          <motion.span
-                            key="expanded"
-                            className="truncate"
-                            initial={{ opacity: 0, width: 0 }}
-                            animate={{ opacity: 1, width: 'auto' }}
-                            exit={{ opacity: 0, width: 0 }}
-                            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+        {/* Personal Section for Business Accounts */}
+        {isBusinessAccount && (
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu className="space-y-1">
+                {personalItems.filter(item => item.href === '/profile').map((item) => (
+                  <SidebarMenuItem key={item.label}>
+                    <SidebarTooltip label={item.label}>
+                      <SidebarMenuButton 
+                        asChild 
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                        className="w-full justify-start rounded-xl transition-all duration-200 hover:bg-accent/50 hover:shadow-sm"
+                      >
+                        <Link href={item.href} className="flex items-center gap-3 p-2">
+                          <motion.div
+                            whileHover={{ scale: 1.1, rotate: 5 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
                           >
-                            {item.label}
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                            <item.icon className="size-4 flex-shrink-0" />
+                          </motion.div>
+                          <AnimatePresence>
+                            {!isSidebarCollapsed && (
+                              <motion.span
+                                className="overflow-hidden font-medium"
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -20 }}
+                                transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                              >
+                                {item.label}
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarTooltip>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       
-      <SidebarFooter>
+      <SidebarFooter className="border-t border-border/50 p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="w-full data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  className="w-full rounded-xl transition-all duration-200 hover:bg-accent/50 hover:shadow-sm data-[state=open]:bg-accent/50 data-[state=open]:shadow-sm"
                 >
-                  <div className="flex items-center justify-center w-full">
-                    <SecureAvatar
-                      avatarKey={user?.profile_url}
-                      fallbackText={user?.full_name?.charAt(0) || 'U'}
-                      className="size-8 flex-shrink-0 [&_[data-slot=avatar-fallback]]:bg-primary [&_[data-slot=avatar-fallback]]:text-primary-foreground"
-                    />
-                    <AnimatePresence mode="wait">
-                      {!isCollapsed && (
+                  <div className="flex items-center w-full p-2">
+                    <motion.div
+                      whileHover={{ scale: 1.05 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                    >
+                      <SecureAvatar
+                        avatarKey={user?.profile_url}
+                        fallbackText={user?.full_name?.charAt(0) || 'U'}
+                        className="size-8 flex-shrink-0 [&_[data-slot=avatar-fallback]]:bg-gradient-to-br [&_[data-slot=avatar-fallback]]:from-primary/20 [&_[data-slot=avatar-fallback]]:to-primary/10 [&_[data-slot=avatar-fallback]]:text-primary-foreground [&_[data-slot=avatar-fallback]]:border [&_[data-slot=avatar-fallback]]:border-primary/20 [&_[data-slot=avatar-fallback]]:shadow-lg"
+                      />
+                    </motion.div>
+                    <AnimatePresence>
+                      {!isSidebarCollapsed && (
                         <motion.div 
-                          key="expanded"
-                          className="grid flex-1 text-left text-sm leading-tight min-w-0 ml-3"
-                          initial={{ opacity: 0, width: 0 }}
-                          animate={{ opacity: 1, width: 'auto' }}
-                          exit={{ opacity: 0, width: 0 }}
-                          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                          className="ml-3 flex-1 text-left"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -20 }}
+                          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                         >
-                          <span className="truncate font-semibold">{user?.full_name || 'User'}</span>
-                          <span className="truncate text-xs text-muted-foreground">{user?.email}</span>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                    <AnimatePresence mode="wait">
-                      {!isCollapsed && (
-                        <motion.div
-                          key="expanded"
-                          className="ml-auto"
-                          initial={{ opacity: 0, width: 0 }}
-                          animate={{ opacity: 1, width: 'auto' }}
-                          exit={{ opacity: 0, width: 0 }}
-                          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                        >
-                          <ChevronRight className="size-4" />
+                          <p className="text-sm font-medium text-sidebar-foreground truncate">{user?.full_name}</p>
+                          <p className="text-xs text-sidebar-foreground/60 truncate">View profile</p>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -234,7 +307,7 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+                className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-xl border border-border/50 bg-background/50 backdrop-blur-sm shadow-lg"
                 side="bottom"
                 align="end"
                 sideOffset={4}
@@ -245,12 +318,14 @@ export function AppSidebar() {
                     <span>Profile</span>
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/workspace/settings">
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Workspace Settings</span>
-                  </Link>
-                </DropdownMenuItem>
+                {isBusinessAccount && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/workspace/settings">
+                      <Settings className="mr-2 h-4 w-4" />
+                      <span>Organization Settings</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut className="mr-2 h-4 w-4" />

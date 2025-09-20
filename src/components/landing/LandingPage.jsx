@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { ArrowRight, CheckCircle, Zap, Users, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle, Heart, Globe, Brain, Users, MessageCircle, Shield, Zap, Languages, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { LogoSlider } from './LogoSlider';
 import HeroGeometric from '@/components/prebuilt/hero-geometric';
@@ -37,40 +37,42 @@ const SectionWrapper = ({ children, className, id, ...props }) => (
 export function LandingPage() {
   
   const features = [
-    { icon: Users, title: 'Collaborate Seamlessly', description: 'Manage your team with intuitive tools that make collaboration a breeze.' },
-    { icon: Zap, title: 'Work at Lightspeed', description: 'Experience a new level of performance and responsiveness.' },
-    { icon: ShieldCheck, title: 'Trust in Our Security', description: 'Your data is safe with our enterprise-grade security features.' },
+    { icon: Heart, title: 'Connect Generations', description: 'Bridge communication gaps between different generations and relatives. Share stories, traditions, and stay connected without language being a barrier.' },
+    { icon: Globe, title: 'Unlock Global Growth', description: 'Enable clear, real-time communication for your international teams, clients, and partners. Build stronger global relationships, effortlessly.' },
+    { icon: Brain, title: 'Meaning, Not Just Words', description: 'Our advanced AI preserves the nuance, context, and intent of your conversation, ensuring you\'re not just understood, but truly heard.' },
   ];
 
-  const testimonials = [
-    {
-      name: 'Casey Miller',
-      role: 'Founder, Tech Innovators',
-      content: 'This is the game-changer we’ve been looking for. The performance is incredible, and it has completely streamlined our workflow.',
-      avatar: '/avatars/01.png',
-    },
-    {
-      name: 'Jordan Smith',
-      role: 'Head of Design, Creative Minds',
-      content: 'An interface that’s both powerful and beautiful. It’s rare to find a tool that the whole team genuinely loves to use.',
-      avatar: '/avatars/02.png',
-    },
-    {
-      name: 'Taylor Brooks',
-      role: 'CTO, Future Systems',
-      content: 'From a technical standpoint, it’s flawless. Secure, scalable, and incredibly fast. It integrates perfectly with our stack.',
-      avatar: '/avatars/03.png',
-    },
+  const whyChooseFeatures = [
+    { icon: Zap, title: 'Lightning Fast', description: 'Real-time translation that feels instant. No delays, no waiting - just seamless communication.' },
+    { icon: Languages, title: '100+ Languages', description: 'From Spanish to Japanese, Arabic to Hindi - communicate in any language you need.' },
+    { icon: Brain, title: 'AI-Powered', description: 'Advanced artificial intelligence ensures accurate translations that preserve meaning and context.' },
+    { icon: Users, title: 'Easy to Use', description: 'Simple interface that anyone can use. Start translating conversations in seconds, not minutes.' },
   ];
+
+  const supportedLanguages = [
+    { name: 'English', flag: '🇺🇸', code: 'EN' },
+    { name: 'Spanish', flag: '🇪🇸', code: 'ES' },
+    { name: 'French', flag: '🇫🇷', code: 'FR' },
+    { name: 'German', flag: '🇩🇪', code: 'DE' },
+    { name: 'Japanese', flag: '🇯🇵', code: 'JP' },
+    { name: 'Korean', flag: '🇰🇷', code: 'KR' },
+    { name: 'Chinese', flag: '🇨🇳', code: 'ZH' },
+    { name: 'Arabic', flag: '🇸🇦', code: 'AR' },
+    { name: 'Hindi', flag: '🇮🇳', code: 'HI' },
+    { name: 'Portuguese', flag: '🇧🇷', code: 'PT' },
+    { name: 'Italian', flag: '🇮🇹', code: 'IT' },
+    { name: 'Russian', flag: '🇷🇺', code: 'RU' },
+  ];
+
 
   return (
     <main className="bg-background text-foreground antialiased">
       {/* Hero Section with Geometric Background */}
       <div className="relative">
         <HeroGeometric 
-          badge=""
-          title1="The New Standard in"
-          title2="Collaboration."
+          badge="AI-Powered Translation"
+          title1="Speak Your Language."
+          title2="Understand the World."
         />
       </div>
 
@@ -78,7 +80,7 @@ export function LandingPage() {
       <SectionWrapper>
         <div className="text-center">
           <h2 className="text-sm font-semibold text-muted-foreground tracking-wider uppercase">
-            Powering the world's best teams
+            Connecting Teams and Families Across the Globe
           </h2>
         </div>
         <LogoSlider />
@@ -87,9 +89,9 @@ export function LandingPage() {
       {/* Features Section */}
       <SectionWrapper id="features" className="bg-secondary/30">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-4xl font-bold tracking-tight">Everything you need. Nothing you don’t.</h2>
+          <h2 className="text-4xl font-bold tracking-tight">Translation is Just the Beginning</h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Our platform is engineered for speed, designed for clarity, and built for teamwork.
+            We don't just translate words; we connect people by preserving the meaning and intent of the conversation.
           </p>
         </div>
         <div className="grid md:grid-cols-3 gap-8">
@@ -110,7 +112,7 @@ export function LandingPage() {
         <HowItWorks />
       </div>
 
-      {/* Testimonials Section */}
+      {/* Why Choose Tavu AI Section */}
       <SectionWrapper>
         <motion.div 
           className="text-center max-w-3xl mx-auto mb-16"
@@ -119,13 +121,13 @@ export function LandingPage() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
-          <h2 className="text-4xl font-bold tracking-tight">Loved by teams everywhere</h2>
+          <h2 className="text-4xl font-bold tracking-tight">Why Choose Tavu AI?</h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            See how businesses just like yours are finding success with our platform.
+            Experience the future of communication with our cutting-edge AI translation technology.
           </p>
         </motion.div>
         <motion.div 
-          className="grid lg:grid-cols-3 gap-8"
+          className="grid md:grid-cols-2 lg:grid-cols-4 gap-8"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
@@ -141,10 +143,10 @@ export function LandingPage() {
             },
           }}
         >
-          {testimonials.map((testimonial, index) => (
+          {whyChooseFeatures.map((feature) => (
             <motion.div 
-              key={testimonial.name} 
-              className="bg-card p-8 rounded-2xl group"
+              key={feature.title} 
+              className="bg-card p-8 rounded-2xl text-center group"
               variants={{
                 hidden: { opacity: 0, y: 50, scale: 0.9 },
                 visible: {
@@ -163,25 +165,86 @@ export function LandingPage() {
                 transition: { type: "spring", stiffness: 400, damping: 17 }
               }}
             >
-              <p className="text-lg leading-relaxed text-foreground/80 mb-6">"{testimonial.content}"</p>
-              <div className="flex items-center space-x-4">
-                <motion.div 
-                  className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center"
-                  whileHover={{ 
-                    scale: 1.1,
-                    rotate: 5,
-                    transition: { type: "spring", stiffness: 400, damping: 17 }
-                  }}
-                >
-                  <span className="text-primary font-bold text-lg">{testimonial.name[0]}</span>
-                </motion.div>
-                <div>
-                  <h3 className="font-semibold">{testimonial.name}</h3>
-                  <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                </div>
+              <div className="mx-auto w-16 h-16 text-primary rounded-full flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors duration-300">
+                <feature.icon className="w-10 h-10" />
               </div>
+              <h3 className="text-xl font-semibold mb-3">{feature.title}</h3>
+              <p className="text-muted-foreground">{feature.description}</p>
             </motion.div>
           ))}
+        </motion.div>
+      </SectionWrapper>
+
+      {/* Supported Languages Section */}
+      <SectionWrapper className="bg-secondary/30">
+        <motion.div 
+          className="text-center max-w-3xl mx-auto mb-16"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
+          <h2 className="text-4xl font-bold tracking-tight">Speak Any Language</h2>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Our AI supports over 100 languages and dialects, making global communication effortless.
+          </p>
+        </motion.div>
+        <motion.div 
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6 max-w-6xl mx-auto"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: {
+                when: "beforeChildren",
+                staggerChildren: 0.1,
+                delayChildren: 0.1,
+              },
+            },
+          }}
+        >
+          {supportedLanguages.map((language) => (
+            <motion.div 
+              key={language.code} 
+              className="bg-card p-6 rounded-xl text-center group cursor-pointer"
+              variants={{
+                hidden: { opacity: 0, y: 30, scale: 0.9 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  transition: {
+                    type: "spring",
+                    stiffness: 400,
+                    damping: 25,
+                  },
+                },
+              }}
+              whileHover={{ 
+                y: -5,
+                scale: 1.05,
+                transition: { type: "spring", stiffness: 400, damping: 17 }
+              }}
+            >
+              <div className="text-3xl mb-3">{language.flag}</div>
+              <h3 className="font-semibold text-sm mb-1">{language.name}</h3>
+              <p className="text-xs text-muted-foreground">{language.code}</p>
+            </motion.div>
+          ))}
+        </motion.div>
+        <motion.div 
+          className="text-center mt-12"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25, delay: 0.5 }}
+        >
+          <p className="text-muted-foreground">
+            And many more languages coming soon...
+          </p>
         </motion.div>
       </SectionWrapper>
       
@@ -194,11 +257,11 @@ export function LandingPage() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
-          <h2 className="text-4xl font-bold tracking-tight">Find the right plan for you</h2>
-          <p className="mt-4 text-lg text-muted-foreground">Simple pricing. No hidden fees. Advanced features for teams of all sizes.</p>
+          <h2 className="text-4xl font-bold tracking-tight">Free During MVP Phase</h2>
+          <p className="mt-4 text-lg text-muted-foreground">Start connecting with people around the world today. No credit card required during our MVP launch period.</p>
         </motion.div>
         <motion.div 
-          className="grid gap-8 lg:grid-cols-3 max-w-5xl mx-auto items-start"
+          className="max-w-md mx-auto"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
@@ -214,45 +277,8 @@ export function LandingPage() {
             },
           }}
         >
-          
-          {/* Free Plan */}
           <motion.div 
-            className="bg-card border border-border rounded-2xl p-8 text-center flex flex-col h-full group"
-            variants={{
-              hidden: { opacity: 0, y: 50, scale: 0.9 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                transition: {
-                  type: "spring",
-                  stiffness: 400,
-                  damping: 25,
-                },
-              },
-            }}
-            whileHover={{ 
-              y: -10,
-              transition: { type: "spring", stiffness: 400, damping: 17 }
-            }}
-          >
-            <h3 className="text-2xl font-bold">Free</h3>
-            <p className="text-4xl font-bold mt-4">$0<span className="text-lg font-medium text-muted-foreground">/mo</span></p>
-            <ul className="space-y-4 text-muted-foreground mt-8 text-left">
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Access to core features</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Up to 5 team members</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Basic analytics</li>
-            </ul>
-            <motion.div className="w-full mt-auto">
-              <Button variant="outline" className="w-full rounded-full py-6 text-lg group-hover:border-primary group-hover:text-primary transition-colors duration-200">
-                <Link href="/auth">Get Started</Link>
-              </Button>
-            </motion.div>
-          </motion.div>
-
-          {/* Pro Plan */}
-          <motion.div 
-            className="bg-card border-2 border-primary rounded-2xl p-8 text-center relative flex flex-col h-full shadow-2xl shadow-primary/10 group"
+            className="bg-card border-2 border-primary rounded-2xl p-12 text-center relative shadow-2xl shadow-primary/10 group"
             variants={{
               hidden: { opacity: 0, y: 50, scale: 0.9 },
               visible: {
@@ -273,59 +299,25 @@ export function LandingPage() {
             }}
           >
             <motion.div 
-              className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-semibold"
+              className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground px-6 py-2 rounded-full text-sm font-semibold"
               whileHover={{ scale: 1.05 }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
             >
-              Most Popular
+              MVP Launch
             </motion.div>
-            <h3 className="text-2xl font-bold">Pro</h3>
-            <p className="text-4xl font-bold mt-4">$20<span className="text-lg font-medium text-muted-foreground">/mo</span></p>
-            <ul className="space-y-4 text-muted-foreground mt-8 text-left">
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />All features in Free</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Up to 20 team members</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Advanced collaboration</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Priority support</li>
+            <h3 className="text-3xl font-bold mb-4">Tavu AI</h3>
+            <p className="text-6xl font-bold mb-2">Free</p>
+            <p className="text-lg text-muted-foreground mb-8">Free during MVP phase</p>
+            <ul className="space-y-4 text-muted-foreground mb-10 text-left">
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Unlimited translations</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Real-time chat</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />100+ languages supported</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />AI-powered accuracy</li>
+              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Community support</li>
             </ul>
-            <motion.div className="w-full mt-auto">
-              <Button className="w-full rounded-full py-6 text-lg group-hover:shadow-lg group-hover:shadow-primary/20 transition-shadow duration-200">
-                <Link href="/auth">Choose Pro</Link>
-              </Button>
-            </motion.div>
-          </motion.div>
-
-          {/* Enterprise Plan */}
-          <motion.div 
-            className="bg-card border border-border rounded-2xl p-8 text-center flex flex-col h-full group"
-            variants={{
-              hidden: { opacity: 0, y: 50, scale: 0.9 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                transition: {
-                  type: "spring",
-                  stiffness: 400,
-                  damping: 25,
-                },
-              },
-            }}
-            whileHover={{ 
-              y: -10,
-              transition: { type: "spring", stiffness: 400, damping: 17 }
-            }}
-          >
-            <h3 className="text-2xl font-bold">Enterprise</h3>
-            <p className="text-4xl font-bold mt-4">Custom</p>
-            <ul className="space-y-4 text-muted-foreground mt-8 text-left">
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />All features in Pro</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Dedicated support</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />SSO & integrations</li>
-              <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Advanced security</li>
-            </ul>
-            <motion.div className="w-full mt-auto">
-              <Button variant="outline" className="w-full rounded-full py-6 text-lg group-hover:border-primary group-hover:text-primary transition-colors duration-200">
-                <Link href="/auth">Contact Us</Link>
+            <motion.div className="w-full">
+              <Button size="lg" className="w-full rounded-full py-6 text-xl group-hover:shadow-lg group-hover:shadow-primary/20 transition-shadow duration-200">
+                <Link href="/auth">Get Started Free</Link>
               </Button>
             </motion.div>
           </motion.div>
@@ -344,9 +336,9 @@ export function LandingPage() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
-          <h2 className="text-4xl font-bold tracking-tight">Ready to build your best work?</h2>
+          <h2 className="text-4xl font-bold tracking-tight">Ready to Connect?</h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Start your free trial today. No credit card required. Cancel anytime.
+            Break down language barriers and start your first global conversation today. No credit card required.
           </p>
           <motion.div 
             className="mt-10"

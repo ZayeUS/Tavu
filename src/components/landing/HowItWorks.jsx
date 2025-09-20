@@ -1,25 +1,25 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { UserPlus, Users, Zap } from 'lucide-react';
+import { UserPlus, Users, MessageCircle } from 'lucide-react';
 
 const steps = [
   {
     icon: UserPlus,
-    title: '1. Sign Up',
-    description: 'Create your account in seconds. No credit card required.',
+    title: '1. Create Your Free Account',
+    description: 'Sign up in seconds. No credit card required. Start connecting immediately.',
     color: '#3B82F6',
   },
   {
     icon: Users,
-    title: '2. Invite Your Team',
-    description: 'Easily invite your team members to collaborate on projects.',
+    title: '2. Invite Your Team or Family',
+    description: 'Add family members or colleagues. Everyone can join the conversation.',
     color: '#10B981',
   },
   {
-    icon: Zap,
-    title: '3. Start Creating',
-    description: 'Jump right in and start bringing your ideas to life, together.',
+    icon: MessageCircle,
+    title: '3. Start a Conversation in Any Language',
+    description: 'Type in your native language. Watch as others understand you instantly.',
     color: '#F59E0B',
   },
 ];
@@ -75,9 +75,9 @@ export function HowItWorks() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
-          <h2 className="text-4xl font-bold tracking-tight">Get started in minutes</h2>
+          <h2 className="text-4xl font-bold tracking-tight">Start Connecting in 30 Seconds</h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Our platform is designed to be intuitive and easy to use, so you can focus on what matters most.
+            Experience the magic of real-time translation. Break down language barriers and connect with anyone, anywhere.
           </p>
         </motion.div>
 

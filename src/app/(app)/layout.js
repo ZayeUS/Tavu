@@ -10,8 +10,7 @@ import { MobileHeader } from '@/components/layout/MobileHeader';
 import { Toaster } from '@/components/ui/sonner';
 import { 
   SidebarProvider, 
-  SidebarInset, 
-  SidebarTrigger 
+  SidebarInset
 } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 
@@ -27,8 +26,17 @@ export default function AppLayout({ children }) {
 
     if (!user) {
       router.push('/auth');
+    } else if (user.isGuest || user.isAnonymous) {
+      // GUEST USERS: Allow them to stay on their current page (chat invitation)
+      // Do not redirect them to dashboard or onboarding
+      // They should only access the specific chat they were invited to
+      // No redirect for guests - let them stay where they are
     } else if (!user.onboarding_completed && pathname !== '/onboarding') {
+      // FULL USERS: Redirect to onboarding if not completed
       router.push('/onboarding');
+    } else if (user && user.organization_type === 'personal' && pathname.startsWith('/workspace')) {
+      // FULL USERS: Redirect personal users away from workspace pages
+      router.push('/dashboard');
     }
   }, [user, authReady, isLoading, pathname, router]);
 
@@ -52,7 +60,8 @@ export default function AppLayout({ children }) {
   
   // This prevents showing the app layout briefly before redirecting.
   // It also ensures we don't show the layout with potentially stale user data.
-  if (!user || (!user.onboarding_completed && pathname !== '/onboarding')) {
+  // Exception: Guest users don't need onboarding completion check
+  if (!user || (!user.isGuest && !user.isAnonymous && !user.onboarding_completed && pathname !== '/onboarding')) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -63,7 +72,7 @@ export default function AppLayout({ children }) {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full bg-muted/20 text-foreground">
+      <div className="flex h-screen w-full bg-background text-foreground">
         <AnimatePresence>
           {isLoggingOut && (
             <motion.div
@@ -78,39 +87,50 @@ export default function AppLayout({ children }) {
           )}
         </AnimatePresence>
         
-        <AppSidebar />
+        {!user.isGuest && !user.isAnonymous && <AppSidebar />}
         
-        <SidebarInset>
-          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-semibold">
-                {pathname === '/dashboard' && 'Dashboard'}
-                {pathname === '/workspace' && 'Team'}
-                {pathname === '/workspace/audit-log' && 'Audit Log'}
-                {pathname === '/workspace/settings' && 'Workspace Settings'}
-                {pathname === '/billing' && 'Billing'}
-                {pathname === '/profile' && 'Profile'}
-              </h1>
-            </div>
-          </header>
-          
-          <main className="flex-1 overflow-y-auto p-6 md:p-8">
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{
-                type: "spring",
-                stiffness: 260,
-                damping: 20,
-              }}
-            >
+        <SidebarInset className={user.isGuest || user.isAnonymous ? "w-full" : ""}>
+          {pathname === '/dashboard' ? (
+            // Full height layout for dashboard (3-column)
+            <main className="h-full">
               {children}
-            </motion.div>
-          </main>
+            </main>
+          ) : (
+            // Standard layout for other pages
+            <>
+              {/* Mobile Header */}
+              <MobileHeader />
+              
+              {/* Desktop Header */}
+              <header className="hidden md:flex h-16 shrink-0 items-center gap-2 border-b px-4">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-semibold">
+                    {pathname === '/workspace' && (user?.organization_type === 'business' ? 'Organization' : 'Team')}
+                    {pathname === '/workspace/audit-log' && 'Audit Log'}
+                    {pathname === '/workspace/settings' && (user?.organization_type === 'business' ? 'Organization Settings' : 'Workspace Settings')}
+                    {pathname === '/billing' && 'Billing'}
+                    {pathname === '/profile' && 'Profile'}
+                  </h1>
+                </div>
+              </header>
+              
+              <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+                <motion.div
+                  key={pathname}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 260,
+                    damping: 20,
+                  }}
+                >
+                  {children}
+                </motion.div>
+              </main>
+            </>
+          )}
         </SidebarInset>
         
         <Toaster />

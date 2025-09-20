@@ -13,12 +13,12 @@ import * as React from "react";
 export const InvitationEmail = ({ organizationName, inviteLink }) => (
   <Html>
     <Head />
-    <Preview>You're invited to join {organizationName} on Template</Preview>
+    <Preview>You're invited to join {organizationName} on Tavu AI</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>You're invited to join {organizationName}</Heading>
         <Text style={text}>
-          You have been invited to join the <strong>{organizationName}</strong> workspace on Template.
+          You have been invited to join the <strong>{organizationName}</strong> workspace on Tavu AI.
         </Text>
         <Text style={text}>
           Click the button below to accept your invitation.

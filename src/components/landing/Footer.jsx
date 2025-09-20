@@ -9,10 +9,9 @@ export function Footer() {
       { name: 'Pricing', href: '#pricing' },
       { name: 'How It Works', href: '#how-it-works' },
     ],
-    'Company': [
-      { name: 'About Us', href: '/about' },
-      { name: 'Careers', href: '/careers' },
-      { name: 'Contact', href: 'mailto:support@besttemplate.com' },
+    'Support': [
+      { name: 'Contact Us', href: 'mailto:leadershipscars@gmail.com' },
+      { name: 'Help Center', href: '/help' },
     ],
     'Legal': [
       { name: 'Privacy Policy', href: '/privacy-policy' },
@@ -25,8 +24,8 @@ export function Footer() {
       <div className="container mx-auto px-6 lg:px-8 py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1 mb-8 md:mb-0">
-            <h2 className="text-2xl font-bold">Best Template</h2>
-            <p className="text-muted-foreground mt-2">The new standard in collaboration.</p>
+            <h2 className="text-2xl font-bold">Tavu AI</h2>
+            <p className="text-muted-foreground mt-2">Speak Your Language. Understand the World.</p>
           </div>
           {Object.entries(sections).map(([title, links]) => (
             <div key={title}>
@@ -45,9 +44,11 @@ export function Footer() {
         </div>
         <div className="mt-16 pt-8 border-t flex flex-col sm:flex-row justify-between items-center">
           <p className="text-sm text-muted-foreground">
-            &copy; {currentYear} Best Template Inc. All rights reserved.
+            &copy; {currentYear} Tavu AI. All rights reserved.
           </p>
-          {/* Social links can be added here */}
+          <p className="text-xs text-muted-foreground mt-2 sm:mt-0">
+            All messages are processed through AI models for translation services.
+          </p>
         </div>
       </div>
     </footer>

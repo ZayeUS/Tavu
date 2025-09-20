@@ -303,7 +303,9 @@ export default function WorkspacePage() {
   return (
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
-        <h1 className="text-3xl font-bold">Workspace</h1>
+        <h1 className="text-3xl font-bold">
+          {currentUser?.organization_type === 'business' ? 'Organization' : 'Workspace'}
+        </h1>
         <div className="flex items-center space-x-2">
             {currentUser?.role === 'admin' && (
                 <motion.div

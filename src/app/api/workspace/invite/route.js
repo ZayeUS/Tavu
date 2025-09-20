@@ -84,9 +84,9 @@ export async function POST(req) {
         const emailHtml = await render(<InvitationEmail organizationName={organizationName} inviteLink={inviteLink} />);
         
         await transporter.sendMail({
-            from: `"Template" <${process.env.SMTP2GO_EMAIL}>`,
+            from: `"Tavu AI" <${process.env.SMTP2GO_EMAIL}>`,
             to: inviteeEmail,
-            subject: `You have been invited to join ${organizationName} on Template`,
+            subject: `You have been invited to join ${organizationName} on Tavu AI`,
             html: emailHtml,
         });
 

@@ -21,7 +21,7 @@ async function withTransaction(dbClient, callback) {
 }
 
 export async function POST(req) {
-  const { uid, email } = await req.json();
+  const { uid, email, accountType = 'personal' } = await req.json();
 
   if (!uid || !email) {
     return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
@@ -30,10 +30,13 @@ export async function POST(req) {
   const client = await pool.connect();
 
   try {
-    const organizationName = `${email.split('@')[0]}'s Organization`;
+    const organizationName = accountType === 'business' 
+      ? `${email.split('@')[0]}'s Business` 
+      : `${email.split('@')[0]}'s Personal`;
+    
     await withTransaction(client, async (txClient) => {
-      const orgQuery = 'INSERT INTO organizations (name) VALUES ($1) RETURNING id';
-      const orgResult = await txClient.query(orgQuery, [organizationName]);
+      const orgQuery = 'INSERT INTO organizations (name, type) VALUES ($1, $2) RETURNING id';
+      const orgResult = await txClient.query(orgQuery, [organizationName, accountType]);
       const organizationId = orgResult.rows[0].id;
 
       const userQuery = 'INSERT INTO users (id, email, organization_id, role) VALUES ($1, $2, $3, $4)';
@@ -42,7 +45,7 @@ export async function POST(req) {
     
     // After successful creation, fetch the full user profile to return
     const profileQuery = `
-      SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, u.profile_url, o.plan, o.name AS organization_name
+      SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, u.profile_url, u.preferred_language, o.plan, o.name AS organization_name, o.type AS organization_type
       FROM users u
       LEFT JOIN organizations o ON u.organization_id = o.id
       WHERE u.id = $1
@@ -55,9 +58,9 @@ export async function POST(req) {
       // 1. Send welcome email to the user
       const userEmailHtml = await render(<WelcomeEmail fullName={email.split('@')[0]} />);
       await transporter.sendMail({
-        from: `"Template" <${process.env.SMTP2GO_EMAIL}>`,
+        from: `"Tavu AI" <${process.env.SMTP2GO_EMAIL}>`,
         to: email,
-        subject: 'Welcome to Template!',
+        subject: 'Welcome to Tavu AI!',
         html: userEmailHtml,
       });
 
@@ -70,7 +73,7 @@ export async function POST(req) {
         />
       );
       await transporter.sendMail({
-        from: `"Template Notifier" <${process.env.SMTP2GO_EMAIL}>`,
+        from: `"Tavu AI Notifier" <${process.env.SMTP2GO_EMAIL}>`,
         to: 'ujj.code@gmail.com',
         subject: 'New User Sign-Up',
         html: adminEmailHtml,

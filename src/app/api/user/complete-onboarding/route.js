@@ -43,7 +43,7 @@ export async function POST(req) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const { fullName, profileUrl } = await req.json();
+  const { fullName, profileUrl, preferredLanguage } = await req.json();
 
   if (!fullName) {
     return NextResponse.json({ message: 'Full name is required' }, { status: 400 });
@@ -61,6 +61,11 @@ export async function POST(req) {
       await client.query('UPDATE users SET profile_url = $1 WHERE id = $2', [profileUrl, uid]);
     }
     
+    // Update preferred language if provided
+    if (preferredLanguage) {
+      await client.query('UPDATE users SET preferred_language = $1 WHERE id = $2', [preferredLanguage, uid]);
+    }
+    
     // Mark onboarding as complete
     await client.query('UPDATE users SET onboarding_completed = TRUE WHERE id = $1', [uid]);
 
@@ -68,7 +73,7 @@ export async function POST(req) {
     
     // Fetch the updated user profile to return to the client
     const profileQuery = `
-      SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, u.profile_url, o.plan, o.name AS organization_name
+      SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, u.profile_url, u.preferred_language, o.plan, o.name AS organization_name, o.type AS organization_type
       FROM users u
       LEFT JOIN organizations o ON u.organization_id = o.id
       WHERE u.id = $1

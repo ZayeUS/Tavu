@@ -6,20 +6,24 @@ import { ChevronDown } from 'lucide-react';
 
 const faqs = [
   {
-    question: 'Is there a free trial available?',
-    answer: 'Yes! We offer a free plan that includes core features for up to 5 team members. You can also start a 14-day free trial of our Pro plan to explore all features before committing.',
+    question: 'How accurate is the translation?',
+    answer: 'Our advanced AI focuses on preserving meaning and intent, not just words. We use context-aware translation that understands nuance, cultural references, and conversation flow to ensure you\'re truly understood.',
   },
   {
-    question: 'Can I cancel my subscription anytime?',
-    answer: 'Absolutely. You can cancel your subscription at any time from your account settings. There are no hidden fees, and you\'ll retain access until the end of your billing period.',
+    question: 'Are my conversations private and secure?',
+    answer: 'Absolutely. All conversations are protected with end-to-end encryption. We never store your personal messages, and our AI processes translations in real-time without retaining conversation data.',
   },
   {
-    question: 'How secure is my data?',
-    answer: 'We prioritize security. All your data is encrypted in transit and at rest using industry-standard protocols. We are SOC 2 compliant and perform regular security audits.',
+    question: 'Which languages are supported?',
+    answer: 'Tavu AI supports over 100 languages including English, Spanish, French, German, Japanese, Korean, Chinese, Arabic, Hindi, Portuguese, and many more. We\'re constantly adding new languages based on user needs.',
   },
   {
-    question: 'Can I integrate with other tools?',
-    answer: 'Yes. We offer integrations with popular tools like Slack, Google Workspace, and more. Our API also allows for custom integrations to fit your team\'s workflow.',
+    question: 'Can I use this for real-time voice chat?',
+    answer: 'Voice translation is coming soon! We\'re working on real-time voice-to-voice translation that will allow you to have natural conversations in different languages. Stay tuned for updates.',
+  },
+  {
+    question: 'How does it work for businesses?',
+    answer: 'Business plans include unlimited translations, team management tools, priority support, and advanced features like conversation analytics. Perfect for global teams and international client communication.',
   },
 ];
 

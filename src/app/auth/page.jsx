@@ -40,6 +40,7 @@ export default function AuthPage() {
   // Sign-up states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [accountType, setAccountType] = useState('personal'); // 'personal' or 'business'
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   
@@ -95,7 +96,11 @@ export default function AuthPage() {
       const response = await fetch('/api/auth/sign-up', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: user.uid, email: user.email }),
+        body: JSON.stringify({ 
+          uid: user.uid, 
+          email: user.email,
+          accountType: accountType
+        }),
       });
       
       const userProfile = await response.json();
@@ -110,7 +115,6 @@ export default function AuthPage() {
         if (error.code === 'auth/email-already-in-use') setError('This email is already in use.');
         else if (error.message.includes('backend')) setError(error.message);
         else setError('Failed to create an account. Please try again.');
-        console.error("Sign up error:", error);
     }
   };
 
@@ -128,7 +132,6 @@ export default function AuthPage() {
         } else {
             setLoginError('Failed to log in. Please try again.');
         }
-      console.error("Login error:", error);
       setIsLoggingIn(false);
     }
   };
@@ -175,12 +178,10 @@ export default function AuthPage() {
                 setLoginError(''); // Clear previous error
                 await fetchUser(user.uid);
             } catch (linkError) {
-                console.error("Account linking error:", linkError);
                 setLoginError('Failed to link accounts. The password may be incorrect.');
             }
         }
       } else {
-        console.error("Google Sign in error:", error);
         setLoginError('Failed to sign in with Google. Please try again.');
       }
       setIsLoggingIn(false);
@@ -201,7 +202,6 @@ export default function AuthPage() {
       } else {
         setResetError('Failed to send reset link. Please try again.');
       }
-      console.error("Password reset error:", error);
     } finally {
       setIsSendingReset(false);
     }
@@ -342,7 +342,7 @@ export default function AuthPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/20 px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
+      <div className="min-h-screen flex items-start sm:items-center justify-center bg-gradient-to-br from-background via-background to-muted/20 px-4 py-4 sm:py-8 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Dynamic animated background */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
@@ -486,18 +486,33 @@ export default function AuthPage() {
         />
       </div>
       
-       <Link href="/" className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <Button variant="ghost" className="backdrop-blur-sm bg-background/80 border border-border/50">
-              <ChevronLeft className="h-4 w-4 mr-2" />
-              Home
-            </Button>
-          </motion.div>
-       </Link>
+       {/* Tavu AI Logo and Branding */}
+       <motion.div
+         className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50"
+         initial={{ opacity: 0, x: -20 }}
+         animate={{ opacity: 1, x: 0 }}
+         transition={{ duration: 0.5, delay: 0.2 }}
+       >
+         <Link href="/">
+           <Button variant="ghost" className="backdrop-blur-sm bg-background/80 border border-border/50 hover:bg-background/90">
+             <ChevronLeft className="h-4 w-4 mr-2" />
+             <span className="font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">Tavu AI</span>
+           </Button>
+         </Link>
+       </motion.div>
+
+       {/* Welcome Message */}
+       <motion.div
+         className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 text-right"
+         initial={{ opacity: 0, x: 20 }}
+         animate={{ opacity: 1, x: 0 }}
+         transition={{ duration: 0.5, delay: 0.3 }}
+       >
+         <div className="backdrop-blur-sm bg-background/80 border border-border/50 rounded-lg px-4 py-2">
+           <p className="text-sm font-medium text-foreground">Welcome to</p>
+           <p className="text-lg font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">Tavu AI</p>
+         </div>
+       </motion.div>
        
        
       <AnimatePresence>
@@ -531,11 +546,12 @@ export default function AuthPage() {
         )}
       </AnimatePresence>
 
+
       <motion.div 
         className="w-full max-w-md"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
+        transition={{ duration: 0.5, ease: 'easeOut', delay: 0.2 }}
         style={{ perspective: '1000px' }}
       >
         <motion.div
@@ -560,7 +576,7 @@ export default function AuthPage() {
               transform: 'rotateY(0deg)'
             }}
           >
-            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[600px] relative overflow-hidden flex flex-col">
+            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[500px] sm:min-h-[600px] relative overflow-hidden flex flex-col">
                 <motion.div 
                   variants={containerVariants} 
                   initial="initial" 
@@ -568,7 +584,7 @@ export default function AuthPage() {
                   layout
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 >
-                  <CardHeader className="text-center p-8">
+                  <CardHeader className="text-center p-6 sm:p-8">
                       <motion.div variants={itemVariants}>
                         <CardTitle className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">Sign In</CardTitle>
                       </motion.div>
@@ -576,7 +592,7 @@ export default function AuthPage() {
                         <CardDescription className="text-muted-foreground pt-2">Enter your credentials to access your account.</CardDescription>
                       </motion.div>
                   </CardHeader>
-                  <CardContent className="px-8 pb-8 flex-1 flex flex-col justify-center">
+                  <CardContent className="px-6 sm:px-8 pb-6 sm:pb-8 flex-1 flex flex-col justify-center">
                     <motion.form onSubmit={handleLogin} noValidate className="space-y-6" variants={containerVariants} initial="initial" animate="animate">
                       {loginError && (
                       <motion.div variants={itemVariants}>
@@ -587,7 +603,7 @@ export default function AuthPage() {
                       )}
                       <motion.div variants={inputVariants} whileHover="hover" whileFocus="focus">
                         <Input
-                            className="h-12 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                            className="h-11 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
                             id="email"
                             type="email"
                             placeholder="Email"
@@ -598,7 +614,7 @@ export default function AuthPage() {
                       </motion.div>
                       <motion.div variants={inputVariants} whileHover="hover" whileFocus="focus" className="relative">
                           <Input
-                              className="h-12 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 pr-12"
+                              className="h-11 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 pr-12"
                               id="password"
                               type={showPassword ? "text" : "password"}
                               placeholder="Password"
@@ -632,7 +648,7 @@ export default function AuthPage() {
                                     Forgot Password?
                                 </Button>
                             </DialogTrigger>
-                          <DialogContent className="sm:max-w-md mx-4 rounded-2xl">
+                          <DialogContent className="sm:max-w-md mx-4 pr-8 rounded-2xl fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
                               <DialogHeader>
                                   <DialogTitle className="text-xl">Reset Password</DialogTitle>
                                   <DialogDescription>
@@ -697,7 +713,7 @@ export default function AuthPage() {
                           transition: { type: "spring", stiffness: 400, damping: 17 }
                         }}
                       >
-                        <Button type="submit" className="w-full h-12 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200" disabled={isLoggingIn}>
+                        <Button type="submit" className="w-full h-11 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200" disabled={isLoggingIn}>
                             {isLoggingIn ? (
                               <motion.div
                                 className="flex items-center"
@@ -757,7 +773,7 @@ export default function AuthPage() {
                         <Button
                             type="button"
                             variant="outline"
-                            className="w-full h-12 text-base font-medium rounded-lg border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background/80 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-200"
+                            className="w-full h-11 text-base font-medium rounded-lg border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background/80 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-200"
                             onClick={handleGoogleSignIn}
                             disabled={isLoggingIn}
                         >
@@ -780,7 +796,7 @@ export default function AuthPage() {
                     </motion.form>
                   </CardContent>
                   <motion.div variants={itemVariants}>
-                    <CardFooter className="justify-center p-8 pt-0 pb-8">
+                    <CardFooter className="justify-center p-6 sm:p-8 pt-0 pb-6 sm:pb-8">
                       <div className="text-center space-y-4">
                         <p className="text-sm text-muted-foreground">
                             Don't have an account?
@@ -808,7 +824,7 @@ export default function AuthPage() {
               transform: 'rotateY(180deg)'
             }}
           >
-            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[600px] relative overflow-hidden flex flex-col">
+            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[500px] sm:min-h-[600px] relative overflow-hidden flex flex-col">
                 <motion.div 
                   variants={containerVariants} 
                   initial="initial" 
@@ -816,7 +832,7 @@ export default function AuthPage() {
                   layout
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 >
-                  <CardHeader className="text-center p-8">
+                  <CardHeader className="text-center p-6 sm:p-8">
                       <motion.div variants={itemVariants}>
                         <CardTitle className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">Create an Account</CardTitle>
                       </motion.div>
@@ -824,7 +840,7 @@ export default function AuthPage() {
                         <CardDescription className="text-muted-foreground pt-2">Enter your details to get started.</CardDescription>
                       </motion.div>
                   </CardHeader>
-                  <CardContent className="px-8 pb-8 flex-1 flex flex-col justify-center">
+                  <CardContent className="px-6 sm:px-8 pb-6 sm:pb-8 flex-1 flex flex-col justify-center">
                     <motion.form onSubmit={handleSignUp} className="space-y-6" variants={containerVariants} initial="initial" animate="animate">
                       {error && (
                           <motion.div variants={itemVariants}>
@@ -835,7 +851,7 @@ export default function AuthPage() {
                       )}
                       <motion.div variants={inputVariants} whileHover="hover" whileFocus="focus">
                         <Input
-                            className="h-12 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                            className="h-11 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
                             id="signup-email"
                             placeholder="Email"
                             type="email"
@@ -844,9 +860,10 @@ export default function AuthPage() {
                             required
                         />
                       </motion.div>
+                      
                       <motion.div variants={inputVariants} whileHover="hover" whileFocus="focus" className="relative">
                         <Input
-                            className="h-12 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 pr-12"
+                            className="h-11 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 pr-12"
                             id="signup-password"
                             placeholder="Password"
                             type={showPassword ? "text" : "password"}
@@ -873,6 +890,72 @@ export default function AuthPage() {
                             </motion.div>
                         </motion.button>
                       </motion.div>
+                      
+                      {/* Account Type Selection */}
+                      <motion.div variants={itemVariants} className="space-y-3">
+                        <label className="text-sm font-medium text-foreground">Account Type</label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <motion.button
+                            type="button"
+                            onClick={() => setAccountType('personal')}
+                            className={cn(
+                              "p-3 rounded-lg border-2 transition-all duration-200 text-left",
+                              accountType === 'personal'
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "border-border/50 bg-background/50 text-muted-foreground hover:border-primary/30"
+                            )}
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                          >
+                            <div className="flex items-center gap-2">
+                              <div className={cn(
+                                "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                                accountType === 'personal' 
+                                  ? "border-primary bg-primary" 
+                                  : "border-border"
+                              )}>
+                                {accountType === 'personal' && (
+                                  <div className="w-2 h-2 rounded-full bg-white" />
+                                )}
+                              </div>
+                              <div>
+                                <div className="font-medium text-sm">Personal</div>
+                                <div className="text-xs opacity-75">For individuals</div>
+                              </div>
+                            </div>
+                          </motion.button>
+                          
+                          <motion.button
+                            type="button"
+                            onClick={() => {
+                              // Show coming soon message instead of allowing selection
+                              setError('Business accounts are coming soon! Please select Personal for now.');
+                            }}
+                            className={cn(
+                              "p-3 rounded-lg border-2 transition-all duration-200 text-left relative overflow-hidden",
+                              "border-border/30 bg-muted/30 text-muted-foreground cursor-not-allowed opacity-60"
+                            )}
+                            whileHover={{ scale: 1.01 }}
+                            whileTap={{ scale: 0.99 }}
+                            disabled
+                          >
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 rounded-full border-2 border-border/50 flex items-center justify-center">
+                                {/* No selection indicator for disabled state */}
+                              </div>
+                              <div>
+                                <div className="font-medium text-sm flex items-center gap-2">
+                                  Business
+                                  <span className="text-xs bg-orange-100 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400 px-2 py-0.5 rounded-full">
+                                    Coming Soon
+                                  </span>
+                                </div>
+                                <div className="text-xs opacity-75">For teams</div>
+                              </div>
+                            </div>
+                          </motion.button>
+                        </div>
+                      </motion.div>
                       <motion.div 
                         variants={buttonVariants} 
                         whileHover={{ 
@@ -885,7 +968,7 @@ export default function AuthPage() {
                           transition: { type: "spring", stiffness: 400, damping: 17 }
                         }}
                       >
-                        <Button type="submit" className="w-full h-12 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200">
+                        <Button type="submit" className="w-full h-11 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200">
                             <motion.span
                               initial={{ opacity: 0, scale: 0.8 }}
                               animate={{ opacity: 1, scale: 1 }}
@@ -923,7 +1006,7 @@ export default function AuthPage() {
                         <Button
                             type="button"
                             variant="outline"
-                            className="w-full h-12 text-base font-medium rounded-lg border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background/80 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-200"
+                            className="w-full h-11 text-base font-medium rounded-lg border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background/80 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-200"
                             onClick={handleGoogleSignIn}
                             disabled={isLoggingIn}
                         >
@@ -946,7 +1029,7 @@ export default function AuthPage() {
                     </motion.form>
                   </CardContent>
                   <motion.div variants={itemVariants}>
-                    <CardFooter className="justify-center p-8 pt-0 pb-8">
+                    <CardFooter className="justify-center p-6 sm:p-8 pt-0 pb-6 sm:pb-8">
                       <div className="text-center space-y-4">
                         <p className="text-sm text-muted-foreground">
                             Already have an account?

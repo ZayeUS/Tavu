@@ -99,11 +99,21 @@ export function Navbar() {
 
   const handleNavClick = (href) => {
     if (href === '/') {
-      // Scroll to top of page
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      })
+      // Scroll to home section
+      const homeElement = document.querySelector('#home')
+      if (homeElement) {
+        homeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        })
+      } else {
+        // Fallback to top if home element not found
+        window.scrollTo({
+          top: 0,
+          left: 0,
+          behavior: 'smooth'
+        })
+      }
     } else if (href.startsWith('#')) {
       const element = document.querySelector(href)
       if (element) {
@@ -138,9 +148,12 @@ export function Navbar() {
             whileHover={{ scale: 1.05 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
           >
-            <Link href="/" className="text-xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
-              BestTemplate
-            </Link>
+            <button 
+              onClick={() => handleNavClick('/')}
+              className="text-xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+            >
+              Tavu AI
+            </button>
           </motion.div>
 
           {/* Desktop Menu */}

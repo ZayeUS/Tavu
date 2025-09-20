@@ -23,7 +23,7 @@ export const WelcomeEmail = ({ fullName }) => (
       <Container style={container}>
         <Section style={{ textAlign: "center", marginBottom: "20px" }}>
             {/* You can replace this with your actual logo URL */}
-            <Heading style={h1}>Welcome to Template</Heading>
+            <Heading style={h1}>Welcome to Tavu AI</Heading>
         </Section>
         <Heading style={h2}>Welcome Aboard, {fullName}!</Heading>
         <Text style={text}>
@@ -42,7 +42,7 @@ export const WelcomeEmail = ({ fullName }) => (
         </Text>
         <Hr style={hr} />
         <Text style={footer}>
-          Template, Inc. | 123 Main St, San Francisco, CA 94105
+          Tavu AI, Inc. | 123 Main St, San Francisco, CA 94105
         </Text>
       </Container>
     </Body>

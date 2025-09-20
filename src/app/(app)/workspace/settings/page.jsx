@@ -57,7 +57,7 @@ export default function WorkspaceSettingsPage() {
         throw new Error(data.message || 'Something went wrong');
       }
 
-      toast.success('Workspace name updated successfully!');
+      toast.success(`${user?.organization_type === 'business' ? 'Organization' : 'Workspace'} name updated successfully!`);
       await fetchUser(user.id); // Re-fetch user to get the latest data
       setHasChanged(false);
     } catch (error) {
@@ -86,7 +86,9 @@ export default function WorkspaceSettingsPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-6">Workspace Settings</h1>
+      <h1 className="text-3xl font-bold mb-6">
+        {user?.organization_type === 'business' ? 'Organization Settings' : 'Workspace Settings'}
+      </h1>
       <Tabs defaultValue="general">
         <TabsList>
           <TabsTrigger value="general">General</TabsTrigger>
@@ -96,12 +98,12 @@ export default function WorkspaceSettingsPage() {
           <Card>
             <form onSubmit={handleSubmit}>
               <CardHeader>
-                <CardTitle>Workspace Details</CardTitle>
-                <CardDescription className="pt-2 pb-2">Update your workspace's name.</CardDescription>
+                <CardTitle>{user?.organization_type === 'business' ? 'Organization' : 'Workspace'} Details</CardTitle>
+                <CardDescription className="pt-2 pb-2">Update your {user?.organization_type === 'business' ? 'organization' : 'workspace'}'s name.</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-2">
-                  <Label htmlFor="workspaceName">Workspace Name</Label>
+                  <Label htmlFor="workspaceName">{user?.organization_type === 'business' ? 'Organization' : 'Workspace'} Name</Label>
                   {isLoadingName ? (
                     <Skeleton className="h-10 w-full" />
                   ) : (

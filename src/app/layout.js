@@ -13,8 +13,8 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Template",
-  description: "The best template for your next project.",
+  title: "Tavu AI",
+  description: "The best AI-powered platform for your next project.",
 };
 
 export default function RootLayout({ children }) {

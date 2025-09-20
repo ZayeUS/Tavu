@@ -7,26 +7,37 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
-function ElegantShape({
+function FloatingLanguage({
   className,
   delay = 0,
-  width = 400,
-  height = 100,
-  rotate = 0,
-  gradient = "from-white/[0.08]",
-  isDark = true
+  language = "Hello",
+  size = "text-2xl",
+  color = "text-white/60",
+  isDark = true,
+  index = 0
 }) {
+  // Use index-based values instead of Math.random() to avoid hydration mismatch
+  const baseX = (index * 37) % 200 - 100;
+  const baseRotate = (index * 23) % 20 - 10;
+  const animateX = (index * 19) % 100 - 50;
+  const animateRotate = (index * 31) % 10 - 5;
+  const floatX = (index * 13) % 20 - 10;
+  const floatRotate = (index * 7) % 5 - 2.5;
+  const duration = 8 + (index * 3) % 4;
+
   return (
     <motion.div
       initial={{
         opacity: 0,
-        y: -150,
-        rotate: rotate - 15,
+        y: -100,
+        x: baseX,
+        rotate: baseRotate,
       }}
       animate={{
         opacity: 1,
         y: 0,
-        rotate: rotate,
+        x: animateX,
+        rotate: animateRotate,
       }}
       transition={{
         duration: 2.4,
@@ -37,41 +48,43 @@ function ElegantShape({
       className={cn("absolute", className)}>
       <motion.div
         animate={{
-          y: [0, 15, 0],
+          y: [0, -20, 0],
+          x: [0, floatX, 0],
+          rotate: [0, floatRotate, 0],
         }}
         transition={{
-          duration: 12,
+          duration: duration,
           repeat: Number.POSITIVE_INFINITY,
           ease: "easeInOut",
         }}
-        style={{
-          width,
-          height,
-        }}
         className="relative">
-        <div
+        <motion.div
           className={cn(
-            "absolute inset-0 rounded-full",
-            "bg-gradient-to-r to-transparent",
-            gradient,
-            "backdrop-blur-[2px]",
+            "px-4 py-2 rounded-full backdrop-blur-sm border",
+            size,
+            color,
             isDark 
-              ? "border-2 border-white/[0.15] shadow-[0_8px_32px_0_rgba(255,255,255,0.1)]"
-              : "border-2 border-black/[0.15] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)]",
-            "after:absolute after:inset-0 after:rounded-full",
-            isDark 
-              ? "after:bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.2),transparent_70%)]"
-              : "after:bg-[radial-gradient(circle_at_50%_50%,rgba(0,0,0,0.2),transparent_70%)]"
-          )} />
+              ? "bg-white/[0.05] border-white/[0.1] shadow-[0_4px_16px_0_rgba(255,255,255,0.1)]"
+              : "bg-black/[0.05] border-black/[0.1] shadow-[0_4px_16px_0_rgba(0,0,0,0.1)]",
+            "font-medium tracking-wide"
+          )}
+          whileHover={{
+            scale: 1.1,
+            y: -5,
+            transition: { type: "spring", stiffness: 400, damping: 17 }
+          }}
+        >
+          {language}
+        </motion.div>
       </motion.div>
     </motion.div>
   );
 }
 
 export default function HeroGeometric({
-  badge = "Kokonut UI",
-  title1 = "Elevate Your",
-  title2 = "Digital Vision"
+  badge = "AI-Powered Translation",
+  title1 = "Speak Your Language.",
+  title2 = "Understand the World."
 }) {
   // Always use dark mode
   const isDark = true
@@ -91,6 +104,7 @@ export default function HeroGeometric({
 
   return (
     <div
+      id="home"
       className={cn(
         "relative min-h-screen w-full flex items-center justify-center overflow-hidden",
         isDark ? "bg-[#030303]" : "bg-gradient-to-br from-slate-50 to-slate-100"
@@ -103,50 +117,95 @@ export default function HeroGeometric({
             : "bg-gradient-to-br from-indigo-500/[0.1] via-transparent to-rose-500/[0.1]"
         )} />
       <div className="absolute inset-0 overflow-hidden">
-        <ElegantShape
+        <FloatingLanguage
+          index={0}
           delay={0.3}
-          width={600}
-          height={140}
-          rotate={12}
-          gradient={isDark ? "from-indigo-500/[0.15]" : "from-indigo-500/[0.25]"}
+          language="Hello"
+          size="text-3xl"
+          color="text-blue-400/80"
           isDark={isDark}
-          className="left-[-10%] md:left-[-5%] top-[15%] md:top-[20%]" />
+          className="left-[5%] top-[20%]" />
 
-        <ElegantShape
+        <FloatingLanguage
+          index={1}
           delay={0.5}
-          width={500}
-          height={120}
-          rotate={-15}
-          gradient={isDark ? "from-rose-500/[0.15]" : "from-rose-500/[0.25]"}
+          language="Hola"
+          size="text-2xl"
+          color="text-green-400/80"
           isDark={isDark}
-          className="right-[-5%] md:right-[0%] top-[70%] md:top-[75%]" />
+          className="right-[10%] top-[30%]" />
 
-        <ElegantShape
+        <FloatingLanguage
+          index={2}
           delay={0.4}
-          width={300}
-          height={80}
-          rotate={-8}
-          gradient={isDark ? "from-violet-500/[0.15]" : "from-violet-500/[0.25]"}
+          language="Bonjour"
+          size="text-2xl"
+          color="text-purple-400/80"
           isDark={isDark}
-          className="left-[5%] md:left-[10%] bottom-[5%] md:bottom-[10%]" />
+          className="left-[15%] bottom-[25%]" />
 
-        <ElegantShape
+        <FloatingLanguage
+          index={3}
           delay={0.6}
-          width={200}
-          height={60}
-          rotate={20}
-          gradient={isDark ? "from-amber-500/[0.15]" : "from-amber-500/[0.25]"}
+          language="こんにちは"
+          size="text-xl"
+          color="text-pink-400/80"
           isDark={isDark}
-          className="right-[15%] md:right-[20%] top-[10%] md:top-[15%]" />
+          className="right-[20%] top-[15%]" />
 
-        <ElegantShape
+        <FloatingLanguage
+          index={4}
           delay={0.7}
-          width={150}
-          height={40}
-          rotate={-25}
-          gradient={isDark ? "from-cyan-500/[0.15]" : "from-cyan-500/[0.25]"}
+          language="안녕하세요"
+          size="text-lg"
+          color="text-cyan-400/80"
           isDark={isDark}
-          className="left-[20%] md:left-[25%] top-[5%] md:top-[10%]" />
+          className="left-[25%] top-[10%] hidden sm:block" />
+
+        <FloatingLanguage
+          index={5}
+          delay={0.8}
+          language="Ciao"
+          size="text-2xl"
+          color="text-yellow-400/80"
+          isDark={isDark}
+          className="right-[5%] bottom-[15%] hidden md:block" />
+
+        <FloatingLanguage
+          index={6}
+          delay={0.9}
+          language="Guten Tag"
+          size="text-lg"
+          color="text-red-400/80"
+          isDark={isDark}
+          className="left-[10%] top-[40%] hidden sm:block" />
+
+        <FloatingLanguage
+          index={7}
+          delay={1.0}
+          language="你好"
+          size="text-2xl"
+          color="text-indigo-400/80"
+          isDark={isDark}
+          className="right-[15%] bottom-[35%] hidden md:block" />
+
+        <FloatingLanguage
+          index={8}
+          delay={1.1}
+          language="Привет"
+          size="text-lg"
+          color="text-orange-400/80"
+          isDark={isDark}
+          className="left-[30%] top-[35%] hidden lg:block" />
+
+        <FloatingLanguage
+          index={9}
+          delay={1.2}
+          language="Olá"
+          size="text-xl"
+          color="text-emerald-400/80"
+          isDark={isDark}
+          className="right-[25%] top-[45%] hidden sm:block" />
       </div>
       <div className="relative z-10 container mx-auto px-4 md:px-6">
         <div className="max-w-3xl mx-auto text-center">
@@ -202,7 +261,7 @@ export default function HeroGeometric({
                 "text-base sm:text-lg md:text-xl mb-8 leading-relaxed font-light tracking-wide max-w-xl mx-auto px-4",
                 isDark ? "text-white/40" : "text-black/40"
               )}>
-              A faster, more intuitive way to get things done. Bring your team together and move your business forward.
+              Tavu AI offers a seamless, real-time chat experience where you communicate in your native language and are instantly understood by anyone, anywhere.
             </p>
           </motion.div>
 
@@ -223,7 +282,7 @@ export default function HeroGeometric({
                 asChild 
                 className="rounded-full px-8 py-6 text-lg font-medium shadow-lg bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/20"
               >
-                <Link href="/auth">Get Started</Link>
+                <Link href="/auth">Try Tavu AI for Free</Link>
               </Button>
             </motion.div>
             <motion.div
@@ -245,7 +304,7 @@ export default function HeroGeometric({
                   }
                 }}
               >
-                Learn More <ArrowRight className="ml-2 h-5 w-5" />
+                For Business <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </motion.div>
           </motion.div>

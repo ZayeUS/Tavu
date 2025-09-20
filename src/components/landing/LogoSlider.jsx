@@ -3,18 +3,32 @@
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 
-const logos = [
-  { name: 'TechCrunch', src: '/file.svg' },
-  { name: 'Forbes', src: '/globe.svg' },
-  { name: 'The New York Times', src: '/next.svg' },
-  { name: 'Vercel', src: '/vercel.svg' },
-  { name: 'Product Hunt', src: '/window.svg' },
+const countryFlags = [
+  { name: 'United States', flag: '🇺🇸', country: 'USA' },
+  { name: 'United Kingdom', flag: '🇬🇧', country: 'UK' },
+  { name: 'Germany', flag: '🇩🇪', country: 'DE' },
+  { name: 'France', flag: '🇫🇷', country: 'FR' },
+  { name: 'Japan', flag: '🇯🇵', country: 'JP' },
+  { name: 'South Korea', flag: '🇰🇷', country: 'KR' },
+  { name: 'China', flag: '🇨🇳', country: 'CN' },
+  { name: 'India', flag: '🇮🇳', country: 'IN' },
+  { name: 'Brazil', flag: '🇧🇷', country: 'BR' },
+  { name: 'Spain', flag: '🇪🇸', country: 'ES' },
+  { name: 'Italy', flag: '🇮🇹', country: 'IT' },
+  { name: 'Canada', flag: '🇨🇦', country: 'CA' },
   // Duplicate for seamless loop
-  { name: 'TechCrunch', src: '/file.svg' },
-  { name: 'Forbes', src: '/globe.svg' },
-  { name: 'The New York Times', src: '/next.svg' },
-  { name: 'Vercel', src: '/vercel.svg' },
-  { name: 'Product Hunt', src: '/window.svg' },
+  { name: 'United States', flag: '🇺🇸', country: 'USA' },
+  { name: 'United Kingdom', flag: '🇬🇧', country: 'UK' },
+  { name: 'Germany', flag: '🇩🇪', country: 'DE' },
+  { name: 'France', flag: '🇫🇷', country: 'FR' },
+  { name: 'Japan', flag: '🇯🇵', country: 'JP' },
+  { name: 'South Korea', flag: '🇰🇷', country: 'KR' },
+  { name: 'China', flag: '🇨🇳', country: 'CN' },
+  { name: 'India', flag: '🇮🇳', country: 'IN' },
+  { name: 'Brazil', flag: '🇧🇷', country: 'BR' },
+  { name: 'Spain', flag: '🇪🇸', country: 'ES' },
+  { name: 'Italy', flag: '🇮🇹', country: 'IT' },
+  { name: 'Canada', flag: '🇨🇦', country: 'CA' },
 ];
 
 const containerVariants = {
@@ -29,7 +43,7 @@ const containerVariants = {
   },
 }
 
-const logoVariants = {
+const flagVariants = {
   hidden: { opacity: 0, y: 20, scale: 0.8 },
   visible: {
     opacity: 1,
@@ -55,48 +69,42 @@ export function LogoSlider() {
       <div className="absolute inset-0 z-10 bg-gradient-to-r from-background via-transparent to-transparent"></div>
       <div className="absolute inset-0 z-10 bg-gradient-to-l from-background via-transparent to-transparent"></div>
       <div className="flex animate-logo-slide">
-        {logos.map((logo, index) => (
+        {countryFlags.map((country, index) => (
           <motion.div 
             key={index} 
-            className="flex-shrink-0 px-12"
-            variants={logoVariants}
+            className="flex-shrink-0 px-8 flex flex-col items-center"
+            variants={flagVariants}
             whileHover={{ 
               scale: 1.1,
+              y: -5,
               transition: { type: "spring", stiffness: 400, damping: 17 }
             }}
           >
-            <Image
-              src={logo.src}
-              alt={logo.name}
-              width={120}
-              height={40}
-              className="h-10 w-auto object-contain opacity-60 hover:opacity-100 transition-opacity duration-300"
-              priority={index < 5}
-              placeholder="blur"
-              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
-            />
+            <div className="text-4xl mb-2 opacity-70 hover:opacity-100 transition-opacity duration-300">
+              {country.flag}
+            </div>
+            <div className="text-xs text-muted-foreground font-medium opacity-60 hover:opacity-100 transition-opacity duration-300">
+              {country.country}
+            </div>
           </motion.div>
         ))}
-         {logos.map((logo, index) => (
+         {countryFlags.map((country, index) => (
           <motion.div 
             key={`duplicate-${index}`} 
-            className="flex-shrink-0 px-12"
-            variants={logoVariants}
+            className="flex-shrink-0 px-8 flex flex-col items-center"
+            variants={flagVariants}
             whileHover={{ 
               scale: 1.1,
+              y: -5,
               transition: { type: "spring", stiffness: 400, damping: 17 }
             }}
           >
-            <Image
-              src={logo.src}
-              alt={logo.name}
-              width={120}
-              height={40}
-              className="h-10 w-auto object-contain opacity-60 hover:opacity-100 transition-opacity duration-300"
-              priority={index < 5}
-              placeholder="blur"
-              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
-            />
+            <div className="text-4xl mb-2 opacity-70 hover:opacity-100 transition-opacity duration-300">
+              {country.flag}
+            </div>
+            <div className="text-xs text-muted-foreground font-medium opacity-60 hover:opacity-100 transition-opacity duration-300">
+              {country.country}
+            </div>
           </motion.div>
         ))}
       </div>

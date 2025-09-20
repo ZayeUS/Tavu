@@ -7,7 +7,7 @@ import { Sun, Moon, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+// Removed Card imports - using floating design instead
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
@@ -107,7 +107,6 @@ export default function ProfilePage() {
         setSelectedFile(null);
         setPreviewUrl(null);
       } catch (error) {
-        console.error("Upload failed:", error);
         throw error;
       }
     };
@@ -226,169 +225,174 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="space-y-8">
-        <motion.header
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-        >
-            <h1 className="text-3xl font-bold tracking-tight">Profile Settings</h1>
-            <p className="text-muted-foreground mt-1">Manage your account details and preferences.</p>
-        </motion.header>
+    <motion.div 
+      className="bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+    >
+      {/* Header */}
+      <div className="p-6 border-b border-border/50">
+        <h1 className="text-3xl font-bold tracking-tight">Profile Settings</h1>
+        <p className="text-muted-foreground mt-1">Manage your account details and preferences.</p>
+      </div>
 
-      <motion.div 
-        className="grid grid-cols-1 lg:grid-cols-2 gap-8"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <div className="space-y-8">
-          <motion.div variants={itemVariants}>
-            <Card>
-              <CardHeader>
-                <CardTitle>Your Name</CardTitle>
-                <CardDescription>Update your name and personal details.</CardDescription>
-              </CardHeader>
-            <form onSubmit={handleNameSave}>
-                <CardContent>
+      {/* Content */}
+      <div className="p-6">
+        <motion.div 
+          className="grid grid-cols-1 lg:grid-cols-2 gap-8"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <div className="space-y-8">
+            <motion.div variants={itemVariants}>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-semibold">Your Name</h3>
+                  <p className="text-sm text-muted-foreground">Update your name and personal details.</p>
+                </div>
+                <form onSubmit={handleNameSave}>
+                  <div className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="fullName">Full Name</Label>
-                        <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                      <Label htmlFor="fullName">Full Name</Label>
+                      <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
                     </div>
-                </CardContent>
-                <CardFooter className="border-t px-6 py-4 flex justify-end">
-                    <motion.div
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Button type="submit" disabled={!isNameChanged || isSavingName}>
+                    <div className="flex justify-end">
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <Button type="submit" disabled={!isNameChanged || isSavingName}>
                           {isSavingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                           Save Changes
-                      </Button>
-                    </motion.div>
-                </CardFooter>
-            </form>
-            </Card>
-          </motion.div>
+                        </Button>
+                      </motion.div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </motion.div>
 
-          <motion.div variants={itemVariants}>
-            <Card>
-              <CardHeader>
-                  <CardTitle>Profile Picture</CardTitle>
-                  <CardDescription>Upload a new profile picture.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex items-center gap-6">
-                <SecureAvatar
-                  key={previewUrl || user?.profile_url || 'default'}
-                  avatarKey={previewUrl || user?.profile_url}
-                  fallbackText={user?.full_name}
-                  className="h-20 w-20"
-                />
-                <div className="flex-1 space-y-2">
+            <motion.div variants={itemVariants}>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-semibold">Profile Picture</h3>
+                  <p className="text-sm text-muted-foreground">Upload a new profile picture.</p>
+                </div>
+                <div className="flex items-center gap-6">
+                  <SecureAvatar
+                    key={previewUrl || user?.profile_url || 'default'}
+                    avatarKey={previewUrl || user?.profile_url}
+                    fallbackText={user?.full_name}
+                    className="h-20 w-20"
+                  />
+                  <div className="flex-1 space-y-2">
                     <Input 
-                        id="picture" 
-                        type="file" 
-                        accept="image/*" 
-                        onChange={handleFileChange} 
-                        className="file:text-primary file:font-semibold"
+                      id="picture" 
+                      type="file" 
+                      accept="image/*" 
+                      onChange={handleFileChange} 
+                      className="file:text-primary file:font-semibold"
                     />
                     <p className="text-sm text-muted-foreground">
-                        {selectedFile ? selectedFile.name : "Select a file to upload."}
+                      {selectedFile ? selectedFile.name : "Select a file to upload."}
                     </p>
+                  </div>
                 </div>
-              </CardContent>
-              <CardFooter className="border-t px-6 py-4 flex justify-end">
+                <div className="flex justify-end">
                   <motion.div
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
                     <Button onClick={handleUpload} disabled={!selectedFile || isUploading}>
-                        {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {isUploading ? 'Uploading...' : 'Upload Picture'}
+                      {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      {isUploading ? 'Uploading...' : 'Upload Picture'}
                     </Button>
                   </motion.div>
-              </CardFooter>
-            </Card>
-          </motion.div>
-        </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
 
-        <div className="space-y-8">
-          <motion.div variants={itemVariants}>
-            <Card>
-            <CardHeader>
-              <CardTitle>Password</CardTitle>
-              <CardDescription>Change your password here. A strong password is recommended.</CardDescription>
-            </CardHeader>
-            <form onSubmit={handlePasswordChange}>
-                <CardContent className="space-y-4">
-                     <div className="space-y-2">
-                        <Label htmlFor="currentPassword">Current Password</Label>
-                        <Input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+          <div className="space-y-8">
+            <motion.div variants={itemVariants}>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-semibold">Password</h3>
+                  <p className="text-sm text-muted-foreground">Change your password here. A strong password is recommended.</p>
+                </div>
+                <form onSubmit={handlePasswordChange}>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="currentPassword">Current Password</Label>
+                      <Input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
                     </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="newPassword">New Password</Label>
-                        <Input id="newPassword" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                    <div className="space-y-2">
+                      <Label htmlFor="newPassword">New Password</Label>
+                      <Input id="newPassword" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
                     </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="confirmNewPassword">Confirm New Password</Label>
-                        <Input id="confirmNewPassword" type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} />
+                    <div className="space-y-2">
+                      <Label htmlFor="confirmNewPassword">Confirm New Password</Label>
+                      <Input id="confirmNewPassword" type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} />
                     </div>
-                </CardContent>
-                <CardFooter className="border-t px-6 py-4 flex justify-end">
-                    <motion.div
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Button type="submit" disabled={isSavingPassword}>
+                    <div className="flex justify-end">
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <Button type="submit" disabled={isSavingPassword}>
                           {isSavingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                           Change Password
-                      </Button>
-                    </motion.div>
-                </CardFooter>
-            </form>
-            </Card>
-          </motion.div>
-          
-          <motion.div variants={itemVariants}>
-            <Card>
-              <CardHeader>
-                  <CardTitle>Appearance</CardTitle>
-                  <CardDescription>Customize the look and feel of the application.</CardDescription>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-4">
+                        </Button>
+                      </motion.div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </motion.div>
+            
+            <motion.div variants={itemVariants}>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-semibold">Appearance</h3>
+                  <p className="text-sm text-muted-foreground">Customize the look and feel of the application.</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
                   <motion.div
-                      className={cn(
-                          "rounded-lg border p-4 cursor-pointer transition-all",
-                          theme === 'light' && "border-primary ring-2 ring-primary"
-                      )}
-                      onClick={() => setTheme('light')}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                    className={cn(
+                      "rounded-lg border p-4 cursor-pointer transition-all",
+                      theme === 'light' && "border-primary ring-2 ring-primary"
+                    )}
+                    onClick={() => setTheme('light')}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                   >
-                      <div className="flex items-center justify-center flex-col gap-2">
-                          <Sun className="h-8 w-8"/>
-                          <span className="font-medium">Light</span>
-                      </div>
+                    <div className="flex items-center justify-center flex-col gap-2">
+                      <Sun className="h-8 w-8"/>
+                      <span className="font-medium">Light</span>
+                    </div>
                   </motion.div>
                   <motion.div
-                      className={cn(
-                          "rounded-lg border p-4 cursor-pointer transition-all",
-                          theme === 'dark' && "border-primary ring-2 ring-primary"
-                      )}
-                      onClick={() => setTheme('dark')}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                    className={cn(
+                      "rounded-lg border p-4 cursor-pointer transition-all",
+                      theme === 'dark' && "border-primary ring-2 ring-primary"
+                    )}
+                    onClick={() => setTheme('dark')}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                   >
-                      <div className="flex items-center justify-center flex-col gap-2">
-                          <Moon className="h-8 w-8"/>
-                          <span className="font-medium">Dark</span>
-                      </div>
+                    <div className="flex items-center justify-center flex-col gap-2">
+                      <Moon className="h-8 w-8"/>
+                      <span className="font-medium">Dark</span>
+                    </div>
                   </motion.div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
-      </motion.div>
-    </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }
