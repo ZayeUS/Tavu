@@ -21,7 +21,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
-import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 
 const GoogleIcon = (props) => (
@@ -36,7 +35,6 @@ const GoogleIcon = (props) => (
 
 export default function AuthPage() {
   const [view, setView] = useState('login');
-  const { theme } = useTheme();
   
   // Sign-up states
   const [email, setEmail] = useState('');
@@ -349,7 +347,7 @@ export default function AuthPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/20 px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Beautiful soft glow background */}
+      {/* Dynamic animated background */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
@@ -357,23 +355,138 @@ export default function AuthPage() {
           transition={{ duration: 2, ease: "easeOut" }}
           className="absolute inset-0 bg-gradient-radial from-primary/20 via-primary/10 to-transparent"
         />
+        
+        {/* Animated floating orbs with enhanced movement */}
         <motion.div
-          initial={{ opacity: 0, scale: 1.2 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 2.5, ease: "easeOut", delay: 0.3 }}
           className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/15 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.3, 1],
+            rotate: [0, 90, 0],
+            x: [0, 30, -10, 0],
+            y: [0, -20, 15, 0],
+          }}
+          transition={{
+            duration: 25,
+            ease: "easeInOut",
+            repeat: Infinity,
+          }}
         />
+        
         <motion.div
-          initial={{ opacity: 0, scale: 1.2 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 2.5, ease: "easeOut", delay: 0.6 }}
-          className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/10 rounded-full blur-3xl"
+          className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/12 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.25, 1],
+            rotate: [0, -60, 0],
+            x: [0, -25, 10, 0],
+            y: [0, 20, -15, 0],
+          }}
+          transition={{
+            duration: 30,
+            ease: "easeInOut",
+            repeat: Infinity,
+            delay: 3,
+          }}
         />
+        
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 2, ease: "easeOut", delay: 0.9 }}
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary/8 rounded-full blur-2xl"
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary/10 rounded-full blur-2xl"
+          animate={{
+            scale: [1, 1.2, 1],
+            rotate: [0, 120, 0],
+            x: [0, 15, -20, 0],
+            y: [0, -25, 10, 0],
+          }}
+          transition={{
+            duration: 22,
+            ease: "easeInOut",
+            repeat: Infinity,
+            delay: 5,
+          }}
+        />
+        
+        {/* Enhanced geometric elements */}
+        <motion.div
+          className="absolute top-1/3 right-1/3 w-32 h-32 bg-primary/8 rounded-lg blur-xl"
+          animate={{
+            rotate: [0, 180, 360],
+            scale: [1, 1.3, 1],
+            x: [0, 10, -5, 0],
+            y: [0, -10, 5, 0],
+          }}
+          transition={{
+            duration: 35,
+            ease: "linear",
+            repeat: Infinity,
+          }}
+        />
+        
+        <motion.div
+          className="absolute bottom-1/3 left-1/3 w-24 h-24 bg-primary/10 rounded-full blur-lg"
+          animate={{
+            rotate: [360, 0],
+            scale: [1, 1.4, 1],
+            x: [0, -8, 12, 0],
+            y: [0, 8, -12, 0],
+          }}
+          transition={{
+            duration: 28,
+            ease: "easeInOut",
+            repeat: Infinity,
+            delay: 7,
+          }}
+        />
+        
+        {/* Additional geometric patterns */}
+        <motion.div
+          className="absolute top-1/6 right-1/6 w-16 h-16 bg-primary/6 rounded-full blur-md"
+          animate={{
+            rotate: [0, 360],
+            scale: [1, 1.5, 1],
+            x: [0, 20, -15, 0],
+            y: [0, -15, 20, 0],
+          }}
+          transition={{
+            duration: 20,
+            ease: "easeInOut",
+            repeat: Infinity,
+            delay: 1,
+          }}
+        />
+        
+        <motion.div
+          className="absolute bottom-1/6 left-1/6 w-20 h-20 bg-primary/7 rounded-lg blur-lg"
+          animate={{
+            rotate: [0, -180, -360],
+            scale: [1, 1.2, 1],
+            x: [0, -12, 18, 0],
+            y: [0, 18, -12, 0],
+          }}
+          transition={{
+            duration: 24,
+            ease: "easeInOut",
+            repeat: Infinity,
+            delay: 4,
+          }}
+        />
+        
+        {/* Subtle grid pattern overlay */}
+        <motion.div
+          className="absolute inset-0 opacity-5"
+          style={{
+            backgroundImage: `
+              linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: '50px 50px'
+          }}
+          animate={{
+            opacity: [0.05, 0.1, 0.05],
+          }}
+          transition={{
+            duration: 8,
+            ease: "easeInOut",
+            repeat: Infinity,
+          }}
         />
       </div>
       
@@ -390,7 +503,6 @@ export default function AuthPage() {
           </motion.div>
        </Link>
        
-       {/* Theme Toggle */}
        
       <AnimatePresence>
         {success && (
@@ -428,19 +540,31 @@ export default function AuthPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
+        style={{ perspective: '1000px' }}
       >
-        <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[500px]">
-          <AnimatePresence mode="popLayout">
-            {view === 'login' ? (
-              <motion.div 
-                key="login" 
-                variants={cardVariants} 
-                initial="initial" 
-                animate="animate" 
-                exit="exit"
-                layout
-                transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              >
+        <motion.div
+          className="relative w-full min-h-[600px]"
+          animate={{ rotateY: view === 'login' ? 0 : 180 }}
+          transition={{ 
+            type: 'spring', 
+            stiffness: 400, 
+            damping: 30,
+            mass: 0.5,
+            duration: 0.4
+          }}
+          style={{ 
+            transformStyle: 'preserve-3d',
+          }}
+        >
+          {/* Login Side (Front) */}
+          <motion.div
+            className="absolute inset-0 w-full h-full"
+            style={{ 
+              backfaceVisibility: 'hidden',
+              transform: 'rotateY(0deg)'
+            }}
+          >
+            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[600px] relative overflow-hidden flex flex-col">
                 <motion.div 
                   variants={containerVariants} 
                   initial="initial" 
@@ -456,7 +580,7 @@ export default function AuthPage() {
                         <CardDescription className="text-muted-foreground pt-2">Enter your credentials to access your account.</CardDescription>
                       </motion.div>
                   </CardHeader>
-                  <CardContent className="px-8 pb-8">
+                  <CardContent className="px-8 pb-8 flex-1 flex flex-col justify-center">
                     <motion.form onSubmit={handleLogin} noValidate className="space-y-6" variants={containerVariants} initial="initial" animate="animate">
                       {loginError && (
                       <motion.div variants={itemVariants}>
@@ -660,32 +784,35 @@ export default function AuthPage() {
                     </motion.form>
                   </CardContent>
                   <motion.div variants={itemVariants}>
-                    <CardFooter className="justify-center p-8 pt-0">
-                      <p className="text-sm text-muted-foreground">
-                          Don't have an account?{' '}
-                          <Button
-                              variant="link"
-                              className="p-0 h-auto text-sm font-medium hover:text-primary transition-colors duration-200"
-                              type="button"
-                              onClick={() => setView('signup')}
-                          >
-                              Sign Up
-                          </Button>
-                      </p>
+                    <CardFooter className="justify-center p-8 pt-0 pb-8">
+                      <div className="text-center space-y-4">
+                        <p className="text-sm text-muted-foreground">
+                            Don't have an account?
+                        </p>
+                        <Button
+                            variant="outline"
+                            className="w-full h-11 text-base font-medium rounded-lg border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background/80 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-200"
+                            type="button"
+                            onClick={() => setView('signup')}
+                        >
+                            Create Account
+                        </Button>
+                      </div>
                     </CardFooter>
                   </motion.div>
                 </motion.div>
-              </motion.div>
-            ) : (
-              <motion.div 
-                key="signup" 
-                variants={cardVariants} 
-                initial="initial" 
-                animate="animate" 
-                exit="exit"
-                layout
-                transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              >
+              </Card>
+            </motion.div>
+
+          {/* Signup Side (Back) */}
+          <motion.div
+            className="absolute inset-0 w-full h-full"
+            style={{ 
+              backfaceVisibility: 'hidden',
+              transform: 'rotateY(180deg)'
+            }}
+          >
+            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[600px] relative overflow-hidden flex flex-col">
                 <motion.div 
                   variants={containerVariants} 
                   initial="initial" 
@@ -701,7 +828,7 @@ export default function AuthPage() {
                         <CardDescription className="text-muted-foreground pt-2">Enter your details to get started.</CardDescription>
                       </motion.div>
                   </CardHeader>
-                  <CardContent className="px-8 pb-8">
+                  <CardContent className="px-8 pb-8 flex-1 flex flex-col justify-center">
                     <motion.form onSubmit={handleSignUp} className="space-y-6" variants={containerVariants} initial="initial" animate="animate">
                       {error && (
                           <motion.div variants={itemVariants}>
@@ -823,25 +950,26 @@ export default function AuthPage() {
                     </motion.form>
                   </CardContent>
                   <motion.div variants={itemVariants}>
-                    <CardFooter className="justify-center p-8 pt-0">
-                      <p className="text-sm text-muted-foreground">
-                          Already have an account?{' '}
-                          <Button
-                              variant="link"
-                              className="p-0 h-auto text-sm font-medium hover:text-primary transition-colors duration-200"
-                              type="button"
-                              onClick={() => setView('login')}
-                          >
-                              Sign In
-                          </Button>
-                      </p>
+                    <CardFooter className="justify-center p-8 pt-0 pb-8">
+                      <div className="text-center space-y-4">
+                        <p className="text-sm text-muted-foreground">
+                            Already have an account?
+                        </p>
+                        <Button
+                            variant="outline"
+                            className="w-full h-11 text-base font-medium rounded-lg border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background/80 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-200"
+                            type="button"
+                            onClick={() => setView('login')}
+                        >
+                            Sign In
+                        </Button>
+                      </div>
                     </CardFooter>
                   </motion.div>
                 </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </Card>
+              </Card>
+            </motion.div>
+        </motion.div>
       </motion.div>
     </div>
     </MotionConfig>

@@ -4,10 +4,21 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, CheckCircle, Zap, Users, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { LogoSlider } from './LogoSlider';
-import { HowItWorks } from './HowItWorks';
-import { Faq } from './Faq';
 import HeroGeometric from '@/components/prebuilt/hero-geometric';
 import { motion } from 'framer-motion';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// Dynamically import below-the-fold components
+const HowItWorks = dynamic(() => import('./HowItWorks').then(mod => ({ default: mod.HowItWorks })), {
+  loading: () => <Skeleton className="h-96 w-full" />,
+  ssr: false
+});
+
+const Faq = dynamic(() => import('./Faq').then(mod => ({ default: mod.Faq })), {
+  loading: () => <Skeleton className="h-96 w-full" />,
+  ssr: false
+});
 
 const SectionWrapper = ({ children, className, id, ...props }) => (
   <motion.section

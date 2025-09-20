@@ -39,8 +39,7 @@ export function ThemeToggle() {
         transition={{ 
           type: "spring", 
           stiffness: 400, 
-          damping: 25,
-          duration: 0.3
+          damping: 15
         }}
       >
         <Sun className="h-4 w-4 text-foreground" />
@@ -63,9 +62,8 @@ export function ThemeToggle() {
           }}
           transition={{
             type: "spring",
-            stiffness: 500,
+            stiffness: 700,
             damping: 30,
-            mass: 0.8,
           }}
         />
       </motion.button>
@@ -79,8 +77,7 @@ export function ThemeToggle() {
         transition={{ 
           type: "spring", 
           stiffness: 400, 
-          damping: 25,
-          duration: 0.3
+          damping: 15
         }}
       >
         <Moon className="h-4 w-4 text-foreground" />

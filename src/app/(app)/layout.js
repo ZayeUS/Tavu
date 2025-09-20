@@ -63,7 +63,7 @@ export default function AppLayout({ children }) {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full bg-background text-foreground">
+      <div className="flex h-screen w-full bg-muted/20 text-foreground">
         <AnimatePresence>
           {isLoggingOut && (
             <motion.div

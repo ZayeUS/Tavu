@@ -1,5 +1,6 @@
 import useSWR from 'swr';
 import { auth } from '@/lib/firebase';
+import { swrConfigs } from '@/lib/swr-config';
 
 const fetcher = async (url) => {
   const user = auth.currentUser;
@@ -23,7 +24,7 @@ const fetcher = async (url) => {
 };
 
 export function useMembers() {
-  const { data, error, mutate } = useSWR('/api/workspace/members', fetcher);
+  const { data, error, mutate } = useSWR('/api/workspace/members', fetcher, swrConfigs.static);
 
   return {
     members: data || [],

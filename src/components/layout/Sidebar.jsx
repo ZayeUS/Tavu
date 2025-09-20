@@ -67,9 +67,9 @@ export function Sidebar() {
       initial={false}
       animate={{ width: isSidebarCollapsed ? '5rem' : '16rem' }}
       transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-      className="relative hidden md:flex flex-col h-screen bg-card text-card-foreground border-r shadow-md transition-all duration-200 hover:shadow-lg"
+      className="relative hidden md:flex flex-col h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-xl transition-all duration-200 hover:shadow-2xl rounded-r-3xl m-2 mr-0 backdrop-blur-sm"
     >
-        <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
+        <div className="flex-1 flex flex-col pt-6 pb-6 overflow-y-auto px-1">
             <div className="flex items-center flex-shrink-0 px-4">
                 <Button 
                     variant="ghost" 
@@ -87,10 +87,10 @@ export function Sidebar() {
               <SidebarTooltip key={item.label} label={item.label}>
                 <Link
                   href={item.href}
-                  className={`flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${
+                  className={`flex items-center px-3 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
                     pathname.startsWith(item.href)
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-muted'
+                      ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm'
+                      : 'hover:bg-sidebar-accent hover:shadow-sm'
                   }`}
                 >
                   <item.icon className={`h-6 w-6 ${!isSidebarCollapsed ? 'mr-3' : ''}`} strokeWidth={1.5} />
@@ -113,7 +113,7 @@ export function Sidebar() {
           </nav>
         </div>
 
-      <div className="flex-shrink-0 flex border-t p-4">
+      <div className="flex-shrink-0 flex border-t border-sidebar-border/50 p-4 mx-2 mb-2">
         <div className="flex-shrink-0 w-full group">
           <div className="flex items-center">
             <DropdownMenu>
@@ -133,8 +133,8 @@ export function Sidebar() {
                               exit={{ opacity: 0, x: -20 }}
                               transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                             >
-                                <p className="text-sm font-medium text-card-foreground">{user?.full_name}</p>
-                                <p className="text-xs font-medium text-muted-foreground group-hover:text-card-foreground">View settings</p>
+                                <p className="text-sm font-medium text-sidebar-foreground">{user?.full_name}</p>
+                                <p className="text-xs font-medium text-sidebar-foreground/60 group-hover:text-sidebar-foreground">View settings</p>
                             </motion.div>
                           )}
                         </AnimatePresence>

@@ -184,20 +184,47 @@ export default function OnboardingPage() {
             />
             <motion.div
               initial={{ opacity: 0, scale: 1.2 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 2.5, ease: "easeOut", delay: 0.3 }}
+              animate={{ 
+                opacity: [0, 1, 0.8, 1],
+                scale: [1.2, 1, 1.1, 1]
+              }}
+              transition={{ 
+                duration: 4, 
+                ease: "easeInOut", 
+                delay: 0.3,
+                repeat: Infinity,
+                repeatType: "reverse"
+              }}
               className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/15 rounded-full blur-3xl"
             />
             <motion.div
               initial={{ opacity: 0, scale: 1.2 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 2.5, ease: "easeOut", delay: 0.6 }}
+              animate={{ 
+                opacity: [0, 1, 0.6, 1],
+                scale: [1.2, 1, 1.15, 1]
+              }}
+              transition={{ 
+                duration: 5, 
+                ease: "easeInOut", 
+                delay: 0.6,
+                repeat: Infinity,
+                repeatType: "reverse"
+              }}
               className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/10 rounded-full blur-3xl"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 2, ease: "easeOut", delay: 0.9 }}
+              animate={{ 
+                opacity: [0, 1, 0.7, 1],
+                scale: [0.8, 1, 1.05, 1]
+              }}
+              transition={{ 
+                duration: 3.5, 
+                ease: "easeInOut", 
+                delay: 0.9,
+                repeat: Infinity,
+                repeatType: "reverse"
+              }}
               className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary/8 rounded-full blur-2xl"
             />
           </div>
@@ -220,7 +247,30 @@ export default function OnboardingPage() {
                 transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 20 }}
                 className="mb-6"
               >
-                <CheckCircle className="h-16 w-16 text-primary mx-auto" />
+                <svg className="h-16 w-16 text-primary mx-auto" viewBox="0 0 24 24" fill="none">
+                  <motion.path
+                    d="M22 11.08V12a10 10 0 1 1-5.93-9.14"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.5, ease: "easeOut", delay: 0.4 }}
+                  />
+                  <motion.path
+                    d="M22 4L12 14.01l-3-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ duration: 0.3, ease: "easeOut", delay: 0.9 }}
+                  />
+                </svg>
               </motion.div>
               <motion.h1 
                 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent mb-3"

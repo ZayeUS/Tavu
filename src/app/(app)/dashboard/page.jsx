@@ -21,8 +21,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { RecentActivityCard } from './RecentActivityCard';
 import { useMembers } from '@/lib/hooks/useMembers';
+import dynamic from 'next/dynamic';
+
+// Dynamically import the RecentActivityCard since it's not critical for initial render
+const RecentActivityCard = dynamic(() => import('./RecentActivityCard'), {
+  loading: () => <Skeleton className="h-32 w-full" />,
+  ssr: false
+});
 
 
 function TeamMembersCard() {
