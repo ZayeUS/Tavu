@@ -8,6 +8,7 @@ import HeroGeometric from '@/components/prebuilt/hero-geometric';
 import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LANGUAGES } from '@/lib/languages';
 
 // Dynamically import below-the-fold components
 const HowItWorks = dynamic(() => import('./HowItWorks').then(mod => ({ default: mod.HowItWorks })), {
@@ -49,20 +50,12 @@ export function LandingPage() {
     { icon: Users, title: 'Easy to Use', description: 'Simple interface that anyone can use. Start translating conversations in seconds, not minutes.' },
   ];
 
-  const supportedLanguages = [
-    { name: 'English', flag: '🇺🇸', code: 'EN' },
-    { name: 'Spanish', flag: '🇪🇸', code: 'ES' },
-    { name: 'French', flag: '🇫🇷', code: 'FR' },
-    { name: 'German', flag: '🇩🇪', code: 'DE' },
-    { name: 'Japanese', flag: '🇯🇵', code: 'JP' },
-    { name: 'Korean', flag: '🇰🇷', code: 'KR' },
-    { name: 'Chinese', flag: '🇨🇳', code: 'ZH' },
-    { name: 'Arabic', flag: '🇸🇦', code: 'AR' },
-    { name: 'Hindi', flag: '🇮🇳', code: 'HI' },
-    { name: 'Portuguese', flag: '🇧🇷', code: 'PT' },
-    { name: 'Italian', flag: '🇮🇹', code: 'IT' },
-    { name: 'Russian', flag: '🇷🇺', code: 'RU' },
-  ];
+  // Use shared language configuration, mapping to the format expected by the landing page
+  const supportedLanguages = LANGUAGES.map(lang => ({
+    name: lang.name,
+    flag: lang.flag,
+    code: lang.code.toUpperCase()
+  }));
 
 
   return (

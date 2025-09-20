@@ -15,9 +15,14 @@ import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
-const navItems = [
-  { href: '/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '/workspace', icon: Users, label: 'Workspace' },
+const personalNavItems = [
+  { href: '/dashboard', icon: Home, label: 'Conversations' },
+  { href: '/profile', icon: User, label: 'Profile' },
+];
+
+const businessNavItems = [
+  { href: '/dashboard', icon: Home, label: 'Conversations' },
+  { href: '/workspace', icon: Users, label: 'Business' },
   { href: '/billing', icon: Briefcase, label: 'Billing' },
   { href: '/profile', icon: User, label: 'Profile' },
 ];
@@ -26,6 +31,10 @@ export function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
+  
+  // Determine if user has business account
+  const isBusinessAccount = user?.organization_type === 'business';
+  const navItems = isBusinessAccount ? businessNavItems : personalNavItems;
 
   useEffect(() => {
     const savedState = localStorage.getItem('sidebarCollapsed');
@@ -67,7 +76,7 @@ export function Sidebar() {
       initial={false}
       animate={{ width: isSidebarCollapsed ? '5rem' : '16rem' }}
       transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-      className="relative hidden md:flex flex-col h-screen bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-xl transition-all duration-200 hover:shadow-2xl rounded-r-3xl m-2 mr-0 backdrop-blur-sm"
+      className="relative hidden md:flex flex-col h-screen bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg m-2 mr-0 transition-all duration-200 hover:shadow-xl"
     >
         <div className="flex-1 flex flex-col pt-6 pb-6 overflow-y-auto px-1">
             <div className="flex items-center flex-shrink-0 px-4">
@@ -89,8 +98,8 @@ export function Sidebar() {
                   href={item.href}
                   className={`flex items-center px-3 py-3 text-sm font-medium rounded-xl transition-all duration-200 ${
                     pathname.startsWith(item.href)
-                      ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm'
-                      : 'hover:bg-sidebar-accent hover:shadow-sm'
+                      ? 'bg-primary/10 text-primary shadow-sm border border-primary/20'
+                      : 'hover:bg-accent/50 hover:shadow-sm'
                   }`}
                 >
                   <item.icon className={`h-6 w-6 ${!isSidebarCollapsed ? 'mr-3' : ''}`} strokeWidth={1.5} />
@@ -113,7 +122,7 @@ export function Sidebar() {
           </nav>
         </div>
 
-      <div className="flex-shrink-0 flex border-t border-sidebar-border/50 p-4 mx-2 mb-2">
+      <div className="flex-shrink-0 flex border-t border-border/50 p-4 mx-2 mb-2">
         <div className="flex-shrink-0 w-full group">
           <div className="flex items-center">
             <DropdownMenu>
@@ -133,26 +142,32 @@ export function Sidebar() {
                               exit={{ opacity: 0, x: -20 }}
                               transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                             >
-                                <p className="text-sm font-medium text-sidebar-foreground">{user?.full_name}</p>
-                                <p className="text-xs font-medium text-sidebar-foreground/60 group-hover:text-sidebar-foreground">View settings</p>
+                                <p className="text-sm font-medium text-foreground">{user?.full_name}</p>
+                                <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground">View settings</p>
                             </motion.div>
                           )}
                         </AnimatePresence>
                     </div>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent side="right" align="start">
+                <DropdownMenuContent 
+                  side="right" 
+                  align="start"
+                  className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-xl border border-border/50 bg-background/50 backdrop-blur-sm shadow-lg"
+                >
                     <DropdownMenuItem asChild>
                       <Link href="/profile">
                           <User className="mr-2 h-4 w-4" />
                           <span>Profile</span>
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href="/workspace/settings">
-                          <Settings className="mr-2 h-4 w-4" />
-                          <span>Workspace Settings</span>
-                        </Link>
-                    </DropdownMenuItem>
+                    {isBusinessAccount && (
+                      <DropdownMenuItem asChild>
+                          <Link href="/workspace/settings">
+                            <Settings className="mr-2 h-4 w-4" />
+                            <span>Business Settings</span>
+                          </Link>
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
                         <LogOut className="mr-2 h-4 w-4" />

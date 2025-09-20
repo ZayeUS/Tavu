@@ -14,6 +14,7 @@ import { signOut } from "firebase/auth";
 import { clearAvatarCache } from '@/components/ui/SecureAvatar';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { LANGUAGES, codeToLocale, localeToCode } from '@/lib/languages';
 
 
 export default function OnboardingPage() {
@@ -21,7 +22,7 @@ export default function OnboardingPage() {
   const router = useRouter();
   const [fullName, setFullName] = useState('');
   const [organizationName, setOrganizationName] = useState('');
-  const [preferredLanguage, setPreferredLanguage] = useState('en-US');
+  const [preferredLanguage, setPreferredLanguage] = useState('en');
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -29,23 +30,8 @@ export default function OnboardingPage() {
   const [isCompleting, setIsCompleting] = useState(false);
   const fileInputRef = useRef(null);
 
-  // Language options
-  const languages = [
-    { code: 'en-US', name: 'English (US)', flag: '🇺🇸' },
-    { code: 'es-ES', name: 'Spanish (Spain)', flag: '🇪🇸' },
-    { code: 'fr-FR', name: 'French (France)', flag: '🇫🇷' },
-    { code: 'de-DE', name: 'German (Germany)', flag: '🇩🇪' },
-    { code: 'it-IT', name: 'Italian (Italy)', flag: '🇮🇹' },
-    { code: 'pt-PT', name: 'Portuguese (Portugal)', flag: '🇵🇹' },
-    { code: 'ja-JP', name: 'Japanese (Japan)', flag: '🇯🇵' },
-    { code: 'ko-KR', name: 'Korean (South Korea)', flag: '🇰🇷' },
-    { code: 'zh-CN', name: 'Chinese (Simplified)', flag: '🇨🇳' },
-    { code: 'ar-SA', name: 'Arabic (Saudi Arabia)', flag: '🇸🇦' },
-    { code: 'hi-IN', name: 'Hindi (India)', flag: '🇮🇳' },
-    { code: 'bn-BD', name: 'Bengali (Bangladesh)', flag: '🇧🇩' },
-    { code: 'ne-NP', name: 'Nepali (Nepal)', flag: '🇳🇵' },
-    { code: 'ru-RU', name: 'Russian (Russia)', flag: '🇷🇺' },
-  ];
+  // Use shared language configuration
+  const languages = LANGUAGES;
 
   const handleSignOut = async () => {
     try {
@@ -68,7 +54,7 @@ export default function OnboardingPage() {
       }
       setFullName(user.full_name || '');
       setOrganizationName(user.organization_name || '');
-      setPreferredLanguage(user.preferred_language || 'en-US');
+      setPreferredLanguage(localeToCode(user.preferred_language) || 'en');
     }
   }, [user, isLoading, router]);
 
@@ -167,7 +153,7 @@ export default function OnboardingPage() {
         body: JSON.stringify({
           fullName,
           profileUrl: uploadedPhotoKey,
-          preferredLanguage,
+          preferredLanguage: codeToLocale(preferredLanguage),
         }),
       });
 
@@ -646,13 +632,14 @@ export default function OnboardingPage() {
                           type="button"
                           onClick={() => setPreferredLanguage(language.code)}
                           className={cn(
-                            "p-2 rounded-lg border-2 transition-all duration-200 text-left",
+                            "p-2 rounded-lg border-2 transition-colors duration-150 text-left",
                             preferredLanguage === language.code
                               ? "border-primary bg-primary/10 text-primary"
-                              : "border-border/50 bg-background/50 text-muted-foreground hover:border-primary/30"
+                              : "border-border/50 bg-background/50 text-muted-foreground hover:border-primary/30 hover:bg-accent/50"
                           )}
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
+                          whileHover={{ scale: 1.01 }}
+                          whileTap={{ scale: 0.99 }}
+                          transition={{ type: "spring", stiffness: 400, damping: 25 }}
                         >
                           <div className="flex items-center gap-2">
                             <div className={cn(

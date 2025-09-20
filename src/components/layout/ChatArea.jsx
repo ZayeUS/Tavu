@@ -9,7 +9,8 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { sendGuestMessage, subscribeToGuestMessages } from '@/lib/firebase';
 import useUserStore from '@/lib/stores/useUserStore';
-import { getMessageForLanguage, LANGUAGE_NAMES } from '@/lib/translation';
+import { getMessageForLanguage } from '@/lib/translation';
+import { LANGUAGE_NAMES } from '@/lib/languages';
 import { cn } from '@/lib/utils';
 
 // No mock chat data - only guest chats

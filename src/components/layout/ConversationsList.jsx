@@ -15,13 +15,16 @@ import { cn } from '@/lib/utils';
 export function ConversationsList({ selectedConversation, onSelectConversation, onCreateGuestChat }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [guestChats, setGuestChats] = useState([]);
-  const [loadingGuestChats, setLoadingGuestChats] = useState(false);
+  const [loadingGuestChats, setLoadingGuestChats] = useState(true);
   const user = useUserStore(state => state.user);
 
   // Fetch guest chats when user is available
   useEffect(() => {
     if (user?.id) {
       fetchGuestChats();
+    } else {
+      // If no user, stop loading
+      setLoadingGuestChats(false);
     }
   }, [user?.id]);
 
@@ -111,8 +114,9 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
                       guestChatId: chat.id,
                       url: chat.url
                     })}
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.99 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 25 }}
                   >
                     <Avatar className="h-10 w-10">
                       <AvatarFallback className="text-xs bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400">
@@ -141,8 +145,35 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
             </div>
           )}
 
+          {/* Loading State */}
+          {loadingGuestChats && (
+            <div className="flex flex-col items-center justify-center h-64 text-center p-6">
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+                className="text-muted-foreground"
+              >
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                  >
+                    <MessageCircle className="h-8 w-8 text-primary/60" />
+                  </motion.div>
+                </div>
+                <h3 className="text-lg font-medium mb-2 text-foreground">
+                  Loading conversations...
+                </h3>
+                <p className="text-sm leading-relaxed">
+                  Please wait while we fetch your conversations.
+                </p>
+              </motion.div>
+            </div>
+          )}
+
           {/* Empty State */}
-          {filteredGuestChats.length === 0 && (
+          {!loadingGuestChats && filteredGuestChats.length === 0 && (
             <div className="flex flex-col items-center justify-center h-64 text-center p-6">
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}

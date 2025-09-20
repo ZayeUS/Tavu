@@ -8,6 +8,7 @@ export const useUserStore = create((set, get) => ({
   user: null,
   isLoading: true,
   authReady: false,
+  isSidebarCollapsed: false,
   fetchUser: (uid, retries = 3) => {
     if (!uid) {
       set({ user: null, isLoading: false });
@@ -56,6 +57,7 @@ export const useUserStore = create((set, get) => ({
   setUser: (user) => set({ user }),
   setAuthReady: (authReady) => set({ authReady }),
   setIsLoading: (isLoading) => set({ isLoading }),
+  setIsSidebarCollapsed: (isSidebarCollapsed) => set({ isSidebarCollapsed }),
 }));
 
 export default useUserStore;

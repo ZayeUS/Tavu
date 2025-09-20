@@ -1,20 +1,5 @@
 // Translation utilities for guest chat
-
-// Language code mapping for better display
-export const LANGUAGE_NAMES = {
-  'en': 'English',
-  'es': 'Spanish', 
-  'fr': 'French',
-  'de': 'German',
-  'it': 'Italian',
-  'pt': 'Portuguese',
-  'zh': 'Chinese',
-  'ja': 'Japanese',
-  'ko': 'Korean',
-  'ar': 'Arabic',
-  'hi': 'Hindi',
-  'ru': 'Russian'
-};
+import { LANGUAGE_NAMES } from './languages';
 
 // Get all unique languages from chat participants
 export const getParticipantLanguages = (messages) => {

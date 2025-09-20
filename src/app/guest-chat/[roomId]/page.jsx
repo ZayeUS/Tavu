@@ -11,21 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Globe, MessageCircle, Users, ArrowRight } from 'lucide-react';
 import { GuestChatArea } from '@/components/layout/GuestChatArea';
-
-const LANGUAGES = [
-  { code: 'en', name: 'English', flag: '🇺🇸' },
-  { code: 'es', name: 'Español', flag: '🇪🇸' },
-  { code: 'fr', name: 'Français', flag: '🇫🇷' },
-  { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
-  { code: 'it', name: 'Italiano', flag: '🇮🇹' },
-  { code: 'pt', name: 'Português', flag: '🇵🇹' },
-  { code: 'zh', name: '中文', flag: '🇨🇳' },
-  { code: 'ja', name: '日本語', flag: '🇯🇵' },
-  { code: 'ko', name: '한국어', flag: '🇰🇷' },
-  { code: 'ar', name: 'العربية', flag: '🇸🇦' },
-  { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' },
-  { code: 'ru', name: 'Русский', flag: '🇷🇺' }
-];
+import { LANGUAGES } from '@/lib/languages';
 
 export default function GuestChatPage() {
   const params = useParams();
@@ -289,27 +275,27 @@ export default function GuestChatPage() {
                 What's your preferred language?
               </Label>
               <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
-                <AnimatePresence>
-                  {LANGUAGES.map((lang, index) => (
-                    <motion.button
-                      key={lang.code}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      onClick={() => setSelectedLanguage(lang.code)}
-                      className={`p-3 rounded-lg border text-left transition-all duration-200 hover:scale-105 ${
-                        selectedLanguage === lang.code
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-border hover:border-primary/50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-lg">{lang.flag}</span>
-                        <span className="text-sm font-medium">{lang.name}</span>
-                      </div>
-                    </motion.button>
-                  ))}
-                </AnimatePresence>
+                {LANGUAGES.map((lang) => (
+                  <motion.button
+                    key={lang.code}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    onClick={() => setSelectedLanguage(lang.code)}
+                    className={`p-3 rounded-lg border text-left transition-colors duration-150 ${
+                      selectedLanguage === lang.code
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border hover:border-primary/50 hover:bg-accent/50'
+                    }`}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">{lang.flag}</span>
+                      <span className="text-sm font-medium">{lang.name}</span>
+                    </div>
+                  </motion.button>
+                ))}
               </div>
             </div>
 
