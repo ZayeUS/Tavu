@@ -2,6 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously } from "firebase/auth";
 import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, getDoc, updateDoc, setDoc, getDocs, limit } from "firebase/firestore";
+import { getDatabase, ref, set, onValue, onDisconnect, serverTimestamp as rtdbServerTimestamp } from "firebase/database";
 import { translateMessage, getParticipantLanguages, getTargetLanguages } from './translation';
 
 // Your web app's Firebase configuration, loaded from environment variables
@@ -20,6 +21,7 @@ const app = initializeApp(firebaseConfig);
 // Initialize Firebase services
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const rtdb = getDatabase(app);
 
 // Utility function for anonymous sign-in (for guest users)
 export const signInAsGuest = async () => {
@@ -151,4 +153,86 @@ export const addGuestToChat = async (chatId, guestUid) => {
     // Don't throw the error - let the guest continue to the chat
     console.warn('Continuing to chat despite error adding guest to list');
   }
+};
+
+// --- PRESENCE MANAGEMENT FUNCTIONS ---
+// 
+// Firebase Realtime Database is used for presence management because it's optimized
+// for high-frequency, low-latency state updates. This is separate from Firestore
+// which is used for the main application data.
+//
+// This function manages the user's online/offline status in the Realtime Database
+export const manageUserPresence = (userId) => {
+  const userStatusRef = ref(rtdb, `/status/${userId}`);
+
+  const isOfflineForRTDB = {
+    state: 'offline',
+    last_changed: rtdbServerTimestamp(),
+  };
+
+  const isOnlineForRTDB = {
+    state: 'online',
+    last_changed: rtdbServerTimestamp(),
+  };
+
+  // Use the .info/connected reference to monitor connection state
+  onValue(ref(rtdb, '.info/connected'), (snapshot) => {
+    if (snapshot.val() === false) {
+      // If the client loses connection, do nothing here. 
+      // onDisconnect will handle setting the status to offline.
+      return;
+    }
+
+    // When connection is established, set the onDisconnect handler.
+    // This is the magic part: it tells Firebase servers to update the status
+    // to offline if the client suddenly disconnects.
+    onDisconnect(userStatusRef)
+      .set(isOfflineForRTDB)
+      .then(() => {
+        // Once the onDisconnect is set, we can safely set the current status to online.
+        set(userStatusRef, isOnlineForRTDB);
+      });
+  });
+};
+
+// A simple function to listen to a user's status
+export const onUserStatusChanged = (userId, callback) => {
+  const userStatusRef = ref(rtdb, `/status/${userId}`);
+  return onValue(userStatusRef, (snapshot) => {
+    const status = snapshot.val();
+    callback(status);
+  });
+};
+
+// --- GROUP MESSAGE FUNCTIONS ---
+// Send a message to a group chat
+export const sendGroupMessage = async (groupId, senderId, content) => {
+  try {
+    const messagesRef = collection(db, 'group-chats', groupId, 'messages');
+    const messageData = {
+      senderId: senderId,
+      content: content,
+      createdAt: serverTimestamp()
+    };
+    
+    const docRef = await addDoc(messagesRef, messageData);
+    return docRef.id;
+  } catch (error) {
+    console.error('Error sending group message:', error);
+    throw error;
+  }
+};
+
+// Listen for real-time updates on group messages
+export const onGroupMessagesSnapshot = (groupId, callback) => {
+  const messagesRef = collection(db, 'group-chats', groupId, 'messages');
+  const q = query(messagesRef, orderBy('createdAt', 'asc'));
+  
+  return onSnapshot(q, (snapshot) => {
+    const messages = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+    callback(messages);
+  });
 };

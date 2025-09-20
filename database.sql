@@ -119,3 +119,25 @@ CREATE TABLE conversations (
 CREATE INDEX idx_conversations_user_id_a ON conversations(user_id_a);
 CREATE INDEX idx_conversations_user_id_b ON conversations(user_id_b);
 CREATE INDEX idx_conversations_active ON conversations(is_active);
+
+-- =================================================================
+--  GROUP CHAT TABLES (Corrected)
+-- =================================================================
+
+-- Stores the core information about each group chat
+CREATE TABLE "groups" (
+  "id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "name" VARCHAR(100) NOT NULL,
+  -- This now correctly matches the TEXT type of the users.id column
+  "created_by" TEXT NOT NULL REFERENCES "users"("id"),
+  "created_at" TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- A join table to link users and groups (many-to-many relationship)
+CREATE TABLE "group_members" (
+  "group_id" UUID NOT NULL REFERENCES "groups"("id") ON DELETE CASCADE,
+  -- This also correctly matches the TEXT type of the users.id column
+  "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "joined_at" TIMESTAMPTZ DEFAULT NOW(),
+  PRIMARY KEY ("group_id", "user_id") -- Ensures a user can only be in a group once
+);

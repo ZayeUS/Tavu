@@ -3,7 +3,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Rules for the 'chats' collection
+    // Rules for the 'chats' collection (guest chats)
     match /chats/{chatId} {
       // --- WHO CAN CREATE A CHAT? ---
       // Allow any authenticated user to create chat documents
@@ -16,12 +16,41 @@ service cloud.firestore {
       // A user cannot delete a chat room for now.
       allow delete: if false;
 
-
       // --- Rules for the 'messages' subcollection within a chat ---
       match /messages/{messageId} {
         // --- WHO CAN READ OR WRITE MESSAGES? ---
         // Allow read and write access to anyone (for guest chat functionality)
         allow read, write: if true;
+      }
+    }
+
+    // Rules for the 'group-chats' collection
+    match /group-chats/{groupId} {
+      // --- WHO CAN READ GROUP CHAT DOCUMENTS? ---
+      // Allow read access to authenticated users (we'll validate group membership in the app)
+      allow read: if request.auth != null;
+
+      // --- WHO CAN CREATE GROUP CHAT DOCUMENTS? ---
+      // Allow authenticated users to create group chat documents
+      allow create: if request.auth != null;
+
+      // --- WHO CAN UPDATE GROUP CHAT DOCUMENTS? ---
+      // Allow authenticated users to update (for future features like group settings)
+      allow update: if request.auth != null;
+
+      // --- WHO CAN DELETE GROUP CHAT DOCUMENTS? ---
+      // Only allow deletion by authenticated users (group creator/admin)
+      allow delete: if request.auth != null;
+
+      // --- Rules for the 'messages' subcollection within a group chat ---
+      match /messages/{messageId} {
+        // --- WHO CAN READ GROUP MESSAGES? ---
+        // Allow authenticated users to read messages (we'll validate group membership in the app)
+        allow read: if request.auth != null;
+
+        // --- WHO CAN WRITE GROUP MESSAGES? ---
+        // Allow authenticated users to write messages (we'll validate group membership in the app)
+        allow write: if request.auth != null;
       }
     }
   }

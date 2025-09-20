@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, manageUserPresence } from '@/lib/firebase';
 import useUserStore from '@/lib/stores/useUserStore';
 
 export default function AuthStateProvider({ children }) {
@@ -37,6 +37,9 @@ export default function AuthStateProvider({ children }) {
           // 4. Grant them access to the main application dashboard and features
           console.log('Full user detected:', user.uid);
           await fetchUser(user.uid);
+          
+          // Start managing presence for authenticated users
+          manageUserPresence(user.uid);
         }
       } else {
         // NO USER IS LOGGED IN

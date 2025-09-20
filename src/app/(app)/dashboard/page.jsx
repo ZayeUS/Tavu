@@ -32,6 +32,11 @@ export default function ConversationsPage() {
     });
   };
 
+  const handleSelectConversation = (conversation) => {
+    // All conversations (including groups) should open in the chat area
+    setSelectedConversation(conversation);
+  };
+
   if (!user) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -94,12 +99,12 @@ export default function ConversationsPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <ConversationsList 
-            selectedConversation={selectedConversation}
-            onSelectConversation={setSelectedConversation}
-            onCreateGuestChat={() => setShowCreateDialog(true)}
-            onStartConversation={handleStartConversation}
-          />
+        <ConversationsList
+          selectedConversation={selectedConversation}
+          onSelectConversation={handleSelectConversation}
+          onCreateGuestChat={() => setShowCreateDialog(true)}
+          onStartConversation={handleStartConversation}
+        />
         </motion.div>
         
         {/* Chat Area - Floating Card */}

@@ -7,6 +7,7 @@ import { ArrowLeft, MessageCircle, Send, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
+import StatusIndicator from '@/components/ui/StatusIndicator';
 import { sendGuestMessage, subscribeToGuestMessages } from '@/lib/firebase';
 import useUserStore from '@/lib/stores/useUserStore';
 import { getMessageForLanguage } from '@/lib/translation';
@@ -203,11 +204,18 @@ export default function DirectChatPage() {
               >
                 <ArrowLeft className="h-4 w-4" />
               </Button>
-              <SecureAvatar
-                avatarKey={otherUser.profile_url}
-                fallbackText={otherUser.full_name}
-                className="h-8 w-8"
-              />
+              <div className="relative">
+                <SecureAvatar
+                  avatarKey={otherUser.profile_url}
+                  fallbackText={otherUser.full_name}
+                  className="h-8 w-8"
+                />
+                <StatusIndicator 
+                  userId={otherUser.id} 
+                  className="absolute -bottom-1 -right-1"
+                  size="small"
+                />
+              </div>
               <div className="flex-1">
                 <h1 className="font-semibold">{otherUser.full_name}</h1>
                 <p className="text-sm text-muted-foreground">@{otherUser.username}</p>
@@ -240,11 +248,18 @@ export default function DirectChatPage() {
                       )}
                     >
                       {!isOwnMessage && (
-                        <SecureAvatar
-                          avatarKey={otherUser.profile_url}
-                          fallbackText={otherUser.full_name}
-                          className="h-8 w-8 flex-shrink-0"
-                        />
+                        <div className="relative">
+                          <SecureAvatar
+                            avatarKey={otherUser.profile_url}
+                            fallbackText={otherUser.full_name}
+                            className="h-8 w-8 flex-shrink-0"
+                          />
+                          <StatusIndicator 
+                            userId={otherUser.id} 
+                            className="absolute -bottom-1 -right-1"
+                            size="small"
+                          />
+                        </div>
                       )}
                       <div
                         className={cn(

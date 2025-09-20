@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
+import { dbAdmin } from '@/lib/firebase-admin';
 
 // Generate a secure room ID
 function generateRoomId() {
@@ -9,6 +10,31 @@ function generateRoomId() {
     result += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return result;
+}
+
+// Get message count and last message timestamp from Firestore
+async function getMessageStats(roomId) {
+  try {
+    const messagesRef = dbAdmin.collection('chats').doc(roomId).collection('messages');
+    const snapshot = await messagesRef.orderBy('createdAt', 'desc').limit(1).get();
+    
+    if (snapshot.empty) {
+      return { messageCount: 0, lastMessageAt: null };
+    }
+    
+    // Get total count
+    const countSnapshot = await messagesRef.get();
+    const messageCount = countSnapshot.size;
+    
+    // Get last message timestamp
+    const lastMessage = snapshot.docs[0];
+    const lastMessageAt = lastMessage.data().createdAt?.toDate() || null;
+    
+    return { messageCount, lastMessageAt };
+  } catch (error) {
+    console.error('Error getting message stats:', error);
+    return { messageCount: 0, lastMessageAt: null };
+  }
 }
 
 // Create a new guest chat room
@@ -105,19 +131,25 @@ export async function GET(request) {
         [userId]
       );
 
-      const rooms = result.rows.map(room => ({
-        id: room.id,
-        name: room.name,
-        messageCount: 0, // We'll get this from Firestore if needed
-        lastMessageAt: null, // We'll get this from Firestore if needed
-        createdAt: room.created_at,
-        isActive: room.is_active,
-        url: `${process.env.NEXT_PUBLIC_APP_URL}/guest-chat/${room.id}`
-      }));
+      // Get message stats for each room
+      const roomsWithStats = await Promise.all(
+        result.rows.map(async (room) => {
+          const { messageCount, lastMessageAt } = await getMessageStats(room.id);
+          return {
+            id: room.id,
+            name: room.name,
+            messageCount,
+            lastMessageAt,
+            createdAt: room.created_at,
+            isActive: room.is_active,
+            url: `${process.env.NEXT_PUBLIC_APP_URL}/guest-chat/${room.id}`
+          };
+        })
+      );
 
       return NextResponse.json({
         success: true,
-        rooms: rooms
+        rooms: roomsWithStats
       });
     }
 

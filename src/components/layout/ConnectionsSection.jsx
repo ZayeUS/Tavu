@@ -11,7 +11,10 @@ import {
 import { useAnimationVariants } from '@/lib/animation-utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { PaginatedList } from '@/components/ui/Pagination';
+import { ConversationItem } from '@/components/ui/ConversationItem';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
+import StatusIndicator from '@/components/ui/StatusIndicator';
 import { toast } from 'sonner';
 import { auth } from '@/lib/firebase';
 
@@ -77,8 +80,8 @@ export function ConnectionsSection({ onStartConversation }) {
     <motion.div
       {...getVariants('scaleIn')}
       whileHover={getHover({ 
-        y: -4, 
-        scale: 1.02,
+        y: -2, 
+        scale: 1.01,
         transition: { type: "spring", stiffness: 300, damping: 25 }
       })}
       whileTap={getTap({ scale: 0.98 })}
@@ -87,20 +90,23 @@ export function ConnectionsSection({ onStartConversation }) {
         stiffness: 300, 
         damping: 25 
       })}
-      className="flex items-center gap-3 p-3 bg-background/30 backdrop-blur-sm border border-border/30 rounded-xl hover:bg-background/50 hover:border-border/50 transition-all duration-300 shadow-sm hover:shadow-lg"
+      className="flex items-center gap-4 p-4 bg-background/30 backdrop-blur-sm border border-border/20 rounded-xl hover:bg-background/50 hover:border-border/40 transition-all duration-300 shadow-sm hover:shadow-md"
     >
-      <SecureAvatar
-        avatarKey={user.profile_url}
-        fallbackText={user.full_name}
-        className="h-10 w-10 flex-shrink-0"
-      />
+      <div className="relative">
+        <SecureAvatar
+          avatarKey={user.profile_url}
+          fallbackText={user.full_name}
+          className="h-12 w-12 flex-shrink-0"
+        />
+        <StatusIndicator 
+          userId={user.id} 
+          className="absolute -bottom-1 -right-1"
+          size="small"
+        />
+      </div>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <h3 className="font-medium truncate text-sm">{user.full_name}</h3>
-          <Badge variant="outline" className="text-xs">
-            <AtSign className="h-3 w-3 mr-1" />
-            {user.username}
-          </Badge>
+        <div className="flex items-center gap-2 mb-1">
+          <h3 className="font-semibold truncate text-sm text-foreground">{user.full_name}</h3>
         </div>
         <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
       </div>
@@ -113,7 +119,7 @@ export function ConnectionsSection({ onStartConversation }) {
           size="sm"
           variant="outline"
           onClick={() => startConversation(user.id)}
-          className="gap-2 text-xs px-3 transition-all duration-200"
+          className="gap-2 text-xs px-4 py-2 transition-all duration-200 hover:bg-primary hover:text-primary-foreground"
         >
           <MessageCircle className="h-3 w-3" />
           Chat
@@ -141,11 +147,11 @@ export function ConnectionsSection({ onStartConversation }) {
       {...getVariants('fadeInUp')}
       transition={getTransition({ duration: 0.5 })}
     >
-      <div className="w-12 h-12 bg-background/30 backdrop-blur-sm border border-border/30 rounded-full flex items-center justify-center mb-3 shadow-sm">
-        <Users className="h-6 w-6 text-muted-foreground" />
+      <div className="w-16 h-16 bg-gradient-to-br from-purple-500/10 to-purple-600/10 backdrop-blur-sm border border-purple-200/20 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+        <Users className="h-8 w-8 text-purple-600" />
       </div>
-      <h3 className="font-medium mb-1 text-sm">No connections yet</h3>
-      <p className="text-xs text-muted-foreground max-w-xs">Connect with people to start conversations</p>
+      <h3 className="font-semibold mb-2 text-sm text-foreground">No connections yet</h3>
+      <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">Connect with people to start conversations and build your network</p>
     </motion.div>
   );
 
@@ -155,17 +161,27 @@ export function ConnectionsSection({ onStartConversation }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Users className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-medium text-foreground">Connections</h3>
-      </div>
-      
       {connections.length > 0 ? (
-        <div className="space-y-3">
-          {connections.map((user) => (
-            <UserCard key={user.id} user={user} />
-          ))}
-        </div>
+        <PaginatedList
+          items={connections}
+          itemsPerPage={5}
+          renderItem={(user, index) => (
+            <ConversationItem
+              key={user.id}
+              conversation={{
+                id: user.id,
+                name: user.full_name,
+                subtitle: `@${user.username}`,
+                isActive: true
+              }}
+              isSelected={false}
+              onClick={() => startConversation(user.id)}
+              type="connection"
+              className="h-20"
+            />
+          )}
+          emptyMessage="No connections found"
+        />
       ) : (
         <EmptyState />
       )}

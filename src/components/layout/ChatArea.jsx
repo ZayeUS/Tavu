@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
+import StatusIndicator from '@/components/ui/StatusIndicator';
 import { Badge } from '@/components/ui/badge';
-import { sendGuestMessage, subscribeToGuestMessages } from '@/lib/firebase';
+import { sendGuestMessage, subscribeToGuestMessages, sendGroupMessage, onGroupMessagesSnapshot } from '@/lib/firebase';
 import useUserStore from '@/lib/stores/useUserStore';
 import { getMessageForLanguage } from '@/lib/translation';
 import { LANGUAGE_NAMES } from '@/lib/languages';
@@ -60,6 +61,24 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
           senderId: msg.senderId,
           originalLanguage: msg.originalLanguage,
           translations: msg.translations || {}
+        }));
+        
+        setGuestMessages(formattedMessages);
+        setIsLoadingMessages(false);
+      });
+
+      return () => unsubscribe();
+    } else if (selectedConversation?.isGroupChat && selectedConversation.groupId) {
+      setIsLoadingMessages(true);
+      
+      const unsubscribe = onGroupMessagesSnapshot(selectedConversation.groupId, (firebaseMessages) => {
+        const formattedMessages = firebaseMessages.map(msg => ({
+          id: msg.id,
+          type: 'user',
+          content: msg.content,
+          timestamp: msg.createdAt?.toDate() || new Date(),
+          senderId: msg.senderId,
+          sender: selectedConversation.groupData?.members?.find(m => m.id === msg.senderId)?.full_name || 'Unknown'
         }));
         
         setGuestMessages(formattedMessages);
@@ -124,6 +143,16 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
           setTimeout(scrollToBottom, 100);
         } catch (error) {
           console.error('Error sending direct message:', error);
+        }
+      } else if (selectedConversation?.isGroupChat && selectedConversation.groupId && user) {
+        // Handle group chat message
+        try {
+          await sendGroupMessage(selectedConversation.groupId, user.id, message.trim());
+          setMessage('');
+          // Smooth scroll to bottom after sending
+          setTimeout(scrollToBottom, 100);
+        } catch (error) {
+          console.error('Error sending group message:', error);
         }
       } else {
         // Handle other conversation types
@@ -198,11 +227,22 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
           </Button>
           
           {selectedConversation.isDirectChat && selectedConversation.recipientProfileUrl ? (
-            <SecureAvatar
-              avatarKey={selectedConversation.recipientProfileUrl}
-              fallbackText={selectedConversation.recipientName}
-              className="h-10 w-10"
-            />
+            <div className="relative">
+              <SecureAvatar
+                avatarKey={selectedConversation.recipientProfileUrl}
+                fallbackText={selectedConversation.recipientName}
+                className="h-10 w-10"
+              />
+              <StatusIndicator 
+                userId={selectedConversation.recipientId} 
+                className="absolute -bottom-1 -right-1"
+                size="small"
+              />
+            </div>
+          ) : selectedConversation.isGroupChat ? (
+            <div className="h-10 w-10 rounded-lg bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
+              <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            </div>
           ) : (
             <Avatar className="h-10 w-10">
               <AvatarFallback className={cn(
@@ -224,32 +264,23 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
               {selectedConversation.name || `#${selectedConversation.id}`}
             </h3>
             <p className="text-sm text-muted-foreground">
-              {selectedConversation.isGuestChat ? 'Guest Chat' : (selectedConversation.isDirectChat ? 'Direct Chat' : 'Unassigned')}
+              {selectedConversation.isGuestChat ? 'Guest Chat' : 
+               selectedConversation.isGroupChat ? 'Group Chat' :
+               selectedConversation.isDirectChat ? 'Direct Chat' : 'Unassigned'}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {selectedConversation.isGuestChat && (
-            <>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="gap-2 hidden sm:flex"
-                onClick={() => navigator.clipboard.writeText(selectedConversation.url)}
-              >
-                <Copy className="h-4 w-4" />
-                Copy Link
-              </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="gap-2"
-                onClick={() => window.open(selectedConversation.url, '_blank')}
-              >
-                <Share2 className="h-4 w-4" />
-                <span className="hidden sm:inline">Open</span>
-              </Button>
-            </>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="gap-2 hidden sm:flex"
+              onClick={() => navigator.clipboard.writeText(selectedConversation.url)}
+            >
+              <Copy className="h-4 w-4" />
+              Copy Link
+            </Button>
           )}
         </div>
       </div>
@@ -260,7 +291,7 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
         className="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth"
         style={{ scrollBehavior: 'smooth' }}
       >
-        {(selectedConversation?.isGuestChat || selectedConversation?.isDirectChat) ? (
+        {(selectedConversation?.isGuestChat || selectedConversation?.isDirectChat || selectedConversation?.isGroupChat) ? (
           // Chat Messages (Guest or Direct)
           <div>
             {isLoadingMessages ? (
@@ -275,7 +306,14 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                 {guestMessages.map((msg, index) => {
                   const isCurrentUser = selectedConversation.isDirectChat 
                     ? msg.senderId === user?.id 
+                    : selectedConversation.isGroupChat
+                    ? msg.senderId === user?.id
                     : msg.type === 'host';
+                  
+                  // For group chats, check if we should show sender name
+                  const showSenderName = selectedConversation.isGroupChat && !isCurrentUser && (
+                    index === 0 || guestMessages[index - 1].senderId !== msg.senderId
+                  );
                   
                   // Get the appropriate message content for the current user's language
                   const userLanguage = user?.preferred_language || 'en';
@@ -298,14 +336,30 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                       )}
                     >
                       {!isCurrentUser && (
-                        <Avatar className="h-8 w-8">
-                          <AvatarFallback className="text-xs">
-                            {msg.sender.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                        <div className="flex flex-col items-center">
+                          {showSenderName ? (
+                            <SecureAvatar
+                              avatarKey={selectedConversation.isGroupChat ? 
+                                selectedConversation.groupData?.members?.find(m => m.id === msg.senderId)?.profile_url : 
+                                undefined
+                              }
+                              fallbackText={msg.sender}
+                              className="h-8 w-8 flex-shrink-0"
+                            />
+                          ) : (
+                            <div className="w-8 h-8" /> // Spacer for alignment
+                          )}
+                        </div>
                       )}
                       
                       <div className="max-w-[70%] space-y-1">
+                        {/* Show sender name for group chats */}
+                        {showSenderName && (
+                          <p className="text-xs text-muted-foreground px-1">
+                            {msg.sender}
+                          </p>
+                        )}
+                        
                         <motion.div 
                           className={cn(
                             "rounded-lg px-4 py-2",
@@ -341,11 +395,13 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                       </div>
                       
                       {isCurrentUser && (
-                        <Avatar className="h-8 w-8">
-                          <AvatarFallback className="text-xs bg-primary text-primary-foreground">
-                            You
-                          </AvatarFallback>
-                        </Avatar>
+                        <div className="flex flex-col items-center">
+                          <SecureAvatar
+                            avatarKey={user.profile_url}
+                            fallbackText={user.full_name}
+                            className="h-8 w-8 flex-shrink-0"
+                          />
+                        </div>
                       )}
                     </motion.div>
                   );
@@ -361,6 +417,12 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                       <MessageCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
                       <p className="text-sm">Start a conversation</p>
                       <p className="text-xs mt-1">Send a message to begin chatting with {selectedConversation.name}</p>
+                    </>
+                  ) : selectedConversation.isGroupChat ? (
+                    <>
+                      <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p className="text-sm">No messages yet</p>
+                      <p className="text-xs mt-1">Start the conversation in {selectedConversation.name}</p>
                     </>
                   ) : (
                     <>
