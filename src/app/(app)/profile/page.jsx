@@ -202,20 +202,53 @@ export default function ProfilePage() {
 
   const isNameChanged = user ? fullName !== user.full_name : false;
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: 'spring',
+        stiffness: 260,
+        damping: 20
+      }
+    },
+  };
+
   return (
     <div className="space-y-8">
-        <header>
+        <motion.header
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+        >
             <h1 className="text-3xl font-bold tracking-tight">Profile Settings</h1>
             <p className="text-muted-foreground mt-1">Manage your account details and preferences.</p>
-        </header>
+        </motion.header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <motion.div 
+        className="grid grid-cols-1 lg:grid-cols-2 gap-8"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
         <div className="space-y-8">
-          <Card>
-            <CardHeader>
-              <CardTitle>Your Name</CardTitle>
-              <CardDescription>Update your name and personal details.</CardDescription>
-            </CardHeader>
+          <motion.div variants={itemVariants}>
+            <Card>
+              <CardHeader>
+                <CardTitle>Your Name</CardTitle>
+                <CardDescription>Update your name and personal details.</CardDescription>
+              </CardHeader>
             <form onSubmit={handleNameSave}>
                 <CardContent>
                     <div className="space-y-2">
@@ -224,15 +257,22 @@ export default function ProfilePage() {
                     </div>
                 </CardContent>
                 <CardFooter className="border-t px-6 py-4 flex justify-end">
-                    <Button type="submit" disabled={!isNameChanged || isSavingName}>
-                        {isSavingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Changes
-                    </Button>
+                    <motion.div
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <Button type="submit" disabled={!isNameChanged || isSavingName}>
+                          {isSavingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          Save Changes
+                      </Button>
+                    </motion.div>
                 </CardFooter>
             </form>
-          </Card>
+            </Card>
+          </motion.div>
 
-          <Card>
+          <motion.div variants={itemVariants}>
+            <Card>
               <CardHeader>
                   <CardTitle>Profile Picture</CardTitle>
                   <CardDescription>Upload a new profile picture.</CardDescription>
@@ -258,16 +298,23 @@ export default function ProfilePage() {
                 </div>
               </CardContent>
               <CardFooter className="border-t px-6 py-4 flex justify-end">
-                  <Button onClick={handleUpload} disabled={!selectedFile || isUploading}>
-                      {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      {isUploading ? 'Uploading...' : 'Upload Picture'}
-                  </Button>
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Button onClick={handleUpload} disabled={!selectedFile || isUploading}>
+                        {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {isUploading ? 'Uploading...' : 'Upload Picture'}
+                    </Button>
+                  </motion.div>
               </CardFooter>
-          </Card>
+            </Card>
+          </motion.div>
         </div>
 
         <div className="space-y-8">
-          <Card>
+          <motion.div variants={itemVariants}>
+            <Card>
             <CardHeader>
               <CardTitle>Password</CardTitle>
               <CardDescription>Change your password here. A strong password is recommended.</CardDescription>
@@ -288,48 +335,60 @@ export default function ProfilePage() {
                     </div>
                 </CardContent>
                 <CardFooter className="border-t px-6 py-4 flex justify-end">
-                    <Button type="submit" disabled={isSavingPassword}>
-                        {isSavingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Change Password
-                    </Button>
+                    <motion.div
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <Button type="submit" disabled={isSavingPassword}>
+                          {isSavingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          Change Password
+                      </Button>
+                    </motion.div>
                 </CardFooter>
             </form>
-          </Card>
+            </Card>
+          </motion.div>
           
-          <Card>
+          <motion.div variants={itemVariants}>
+            <Card>
               <CardHeader>
                   <CardTitle>Appearance</CardTitle>
                   <CardDescription>Customize the look and feel of the application.</CardDescription>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-4">
-                  <div
+                  <motion.div
                       className={cn(
                           "rounded-lg border p-4 cursor-pointer transition-all",
                           theme === 'light' && "border-primary ring-2 ring-primary"
                       )}
                       onClick={() => setTheme('light')}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
                   >
                       <div className="flex items-center justify-center flex-col gap-2">
                           <Sun className="h-8 w-8"/>
                           <span className="font-medium">Light</span>
                       </div>
-                  </div>
-                  <div
+                  </motion.div>
+                  <motion.div
                       className={cn(
                           "rounded-lg border p-4 cursor-pointer transition-all",
                           theme === 'dark' && "border-primary ring-2 ring-primary"
                       )}
                       onClick={() => setTheme('dark')}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
                   >
                       <div className="flex items-center justify-center flex-col gap-2">
                           <Moon className="h-8 w-8"/>
                           <span className="font-medium">Dark</span>
                       </div>
-                  </div>
+                  </motion.div>
               </CardContent>
-          </Card>
+            </Card>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

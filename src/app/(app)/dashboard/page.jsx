@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import useUserStore from '@/lib/stores/useUserStore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -75,6 +76,29 @@ function TeamMembersCard() {
     );
 }
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: 'spring',
+      stiffness: 260,
+      damping: 20
+    }
+  },
+};
+
 export default function DashboardPage() {
   const user = useUserStore(state => state.user);
   const [showTour, setShowTour] = useState(false);
@@ -105,9 +129,21 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div>
+      <motion.h1 
+        className="text-3xl font-bold mb-6"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+      >
+        Dashboard
+      </motion.h1>
+      <motion.div 
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div variants={itemVariants}>
             <Card id="welcome-card">
                 <CardHeader>
                     <CardTitle>Welcome</CardTitle>
@@ -116,36 +152,53 @@ export default function DashboardPage() {
                     <p>Hello, {user?.full_name}! Welcome to your dashboard.</p>
                 </CardContent>
             </Card>
-        </div>
+        </motion.div>
 
-        <div id="team-members-card">
+        <motion.div variants={itemVariants} id="team-members-card">
             <TeamMembersCard />
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div variants={itemVariants}>
              <Card id="recent-activity-card">
                 <CardHeader><CardTitle>Recent Activity</CardTitle></CardHeader>
                 <CardContent>
                     <RecentActivityCard />
                 </CardContent>
             </Card>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {showTour && (
         <Dialog open={showTour} onOpenChange={setShowTour}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Welcome to Acme Inc!</DialogTitle>
-              <DialogDescription>
-                Let's take a quick tour to show you around the key features of the application.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="ghost" onClick={handleTourComplete}>Skip for now</Button>
-              <Button onClick={handleTourComplete}>Start Tour</Button>
-            </DialogFooter>
-          </DialogContent>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Welcome to Acme Inc!</DialogTitle>
+                <DialogDescription>
+                  Let's take a quick tour to show you around the key features of the application.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Button variant="ghost" onClick={handleTourComplete}>Skip for now</Button>
+                </motion.div>
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Button onClick={handleTourComplete}>Start Tour</Button>
+                </motion.div>
+              </DialogFooter>
+            </DialogContent>
+          </motion.div>
         </Dialog>
       )}
     </div>

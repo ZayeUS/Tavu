@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import {
   Dialog,
   DialogContent,
@@ -13,8 +14,14 @@ import { Label } from '@/components/ui/label';
 export default function InviteMemberDialog({ isOpen, onClose, onSubmit, email, setEmail, error }) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
-        <form onSubmit={onSubmit} noValidate>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+      >
+        <DialogContent className="sm:max-w-[425px]">
+          <form onSubmit={onSubmit} noValidate>
           <DialogHeader>
             <DialogTitle>Invite a New Member</DialogTitle>
             <DialogDescription>
@@ -48,10 +55,16 @@ export default function InviteMemberDialog({ isOpen, onClose, onSubmit, email, s
             )}
           </div>
           <DialogFooter>
-            <Button type="submit">Send Invite</Button>
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Button type="submit">Send Invite</Button>
+            </motion.div>
           </DialogFooter>
         </form>
-      </DialogContent>
+        </DialogContent>
+      </motion.div>
     </Dialog>
   );
 }

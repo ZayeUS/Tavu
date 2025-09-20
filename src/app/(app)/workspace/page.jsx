@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -305,14 +306,24 @@ export default function WorkspacePage() {
         <h1 className="text-3xl font-bold">Workspace</h1>
         <div className="flex items-center space-x-2">
             {currentUser?.role === 'admin' && (
-                <Button variant="outline" asChild>
-                    <Link href="/workspace/settings">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Settings
-                    </Link>
-                </Button>
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Button variant="outline" asChild>
+                      <Link href="/workspace/settings">
+                          <Settings className="mr-2 h-4 w-4" />
+                          Settings
+                      </Link>
+                  </Button>
+                </motion.div>
             )}
-            <Button onClick={() => setIsInviteDialogOpen(true)}>Invite Member</Button>
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Button onClick={() => setIsInviteDialogOpen(true)}>Invite Member</Button>
+            </motion.div>
         </div>
       </div>
 
@@ -420,20 +431,30 @@ export default function WorkspacePage() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleResendInvite(invitation.id)}
+                    <motion.div
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
                     >
-                      Resend Invite
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => handleCancelInvite(invitation.id)}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleResendInvite(invitation.id)}
+                      >
+                        Resend Invite
+                      </Button>
+                    </motion.div>
+                    <motion.div
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
                     >
-                      Cancel Invite
-                    </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => handleCancelInvite(invitation.id)}
+                      >
+                        Cancel Invite
+                      </Button>
+                    </motion.div>
                   </div>
                 </div>
               ))}

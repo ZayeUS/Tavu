@@ -66,8 +66,8 @@ export function Sidebar() {
     <motion.div
       initial={false}
       animate={{ width: isSidebarCollapsed ? '5rem' : '16rem' }}
-      transition={{ duration: 0.3, ease: 'easeInOut' }}
-      className="relative hidden md:flex flex-col h-screen bg-card text-card-foreground border-r shadow-md"
+      transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+      className="relative hidden md:flex flex-col h-screen bg-card text-card-foreground border-r shadow-md transition-all duration-200 hover:shadow-lg"
     >
         <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
             <div className="flex items-center flex-shrink-0 px-4">
@@ -101,7 +101,7 @@ export function Sidebar() {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -20 }}
-                        transition={{ duration: 0.2, ease: 'easeInOut' }}
+                        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                       >
                         {item.label}
                       </motion.span>
@@ -124,12 +124,20 @@ export function Sidebar() {
                             fallbackText={user?.full_name?.charAt(0) || 'U'}
                             className="h-9 w-9"
                         />
-                        {!isSidebarCollapsed && (
-                            <div className="ml-3">
+                        <AnimatePresence>
+                          {!isSidebarCollapsed && (
+                            <motion.div 
+                              className="ml-3"
+                              initial={{ opacity: 0, x: -20 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: -20 }}
+                              transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                            >
                                 <p className="text-sm font-medium text-card-foreground">{user?.full_name}</p>
                                 <p className="text-xs font-medium text-muted-foreground group-hover:text-card-foreground">View settings</p>
-                            </div>
-                        )}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                     </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start">
