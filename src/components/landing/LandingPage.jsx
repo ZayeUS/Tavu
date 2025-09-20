@@ -463,7 +463,15 @@ export function LandingPage() {
         
         {/* Scrolling Language List */}
         <div className="relative overflow-hidden w-full">
-          <div className="flex animate-scroll space-x-6 whitespace-nowrap">
+          <motion.div 
+            className="flex space-x-6 whitespace-nowrap"
+            animate={{ x: [0, -33.333] }}
+            transition={{
+              duration: isMobile ? 6 : 8,
+              repeat: Infinity,
+              ease: "linear"
+            }}
+          >
             {[...supportedLanguages, ...supportedLanguages, ...supportedLanguages].map((language, index) => (
               <div 
                 key={`${language.code}-${index}`}
@@ -476,7 +484,7 @@ export function LandingPage() {
                 </div>
               </div>
             ))}
-          </div>
+          </motion.div>
         </div>
         
         <motion.div 
