@@ -23,10 +23,10 @@ const fetcher = async (url) => {
 };
 
 export function useMembers() {
-  const { data, error, mutate } = useSWR('/api/organization/members', fetcher);
+  const { data, error, mutate } = useSWR('/api/workspace/members', fetcher);
 
   return {
-    members: data,
+    members: data || [],
     isLoading: !error && !data,
     isError: error,
     mutate,

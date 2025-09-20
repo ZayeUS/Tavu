@@ -45,7 +45,7 @@ function TeamMembersCard() {
                             </div>
                         ))}
                     </div>
-                ) : members.length > 0 ? (
+                ) : members && members.length > 0 ? (
                     <div className="space-y-4">
                         {members.slice(0, 3).map((member, index) => (
                             <div key={member.email}>

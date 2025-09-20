@@ -6,21 +6,25 @@ import Link from 'next/link';
 import { LogoSlider } from './LogoSlider';
 import { HowItWorks } from './HowItWorks';
 import { Faq } from './Faq';
+import HeroGeometric from '@/components/prebuilt/hero-geometric';
 import { motion } from 'framer-motion';
 
-const SectionWrapper = ({ children, className }) => (
+const SectionWrapper = ({ children, className, id, ...props }) => (
   <motion.section
+    id={id}
     initial={{ opacity: 0, y: 50 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, amount: 0.2 }}
     transition={{ duration: 0.6, ease: "easeOut" }}
     className={`py-24 sm:py-32 ${className}`}
+    {...props}
   >
     <div className="container mx-auto px-6 lg:px-8">{children}</div>
   </motion.section>
 );
 
 export function LandingPage() {
+  
   const features = [
     { icon: Users, title: 'Collaborate Seamlessly', description: 'Manage your team with intuitive tools that make collaboration a breeze.' },
     { icon: Zap, title: 'Work at Lightspeed', description: 'Experience a new level of performance and responsiveness.' },
@@ -50,42 +54,14 @@ export function LandingPage() {
 
   return (
     <main className="bg-background text-foreground antialiased">
-      {/* Hero Section */}
-      <section className="relative h-[80vh] min-h-[600px] flex items-center justify-center text-center px-6 pt-24">
-        <div className="max-w-4xl mx-auto">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-5xl md:text-7xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/70"
-          >
-            The New Standard in Collaboration.
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto"
-          >
-            A faster, more intuitive way to get things done. Bring your team together and move your business forward.
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-            className="mt-10 flex justify-center gap-4"
-          >
-            <Button size="lg" asChild className="rounded-full px-8 py-6 text-lg">
-              <Link href="/auth">Get Started</Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild className="rounded-full px-8 py-6 text-lg">
-              <Link href="#features">
-                Learn More <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
-            </Button>
-          </motion.div>
-        </div>
-      </section>
+      {/* Hero Section with Geometric Background */}
+      <div className="relative">
+        <HeroGeometric 
+          badge=""
+          title1="The New Standard in"
+          title2="Collaboration."
+        />
+      </div>
 
       {/* "Trusted By" Section */}
       <SectionWrapper>
@@ -119,42 +95,136 @@ export function LandingPage() {
       </SectionWrapper>
 
       {/* How It Works Section */}
-      <HowItWorks />
+      <div id="how-it-works">
+        <HowItWorks />
+      </div>
 
       {/* Testimonials Section */}
       <SectionWrapper>
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <motion.div 
+          className="text-center max-w-3xl mx-auto mb-16"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
           <h2 className="text-4xl font-bold tracking-tight">Loved by teams everywhere</h2>
           <p className="mt-4 text-lg text-muted-foreground">
             See how businesses just like yours are finding success with our platform.
           </p>
-        </div>
-        <div className="grid lg:grid-cols-3 gap-8">
-          {testimonials.map((testimonial) => (
-            <div key={testimonial.name} className="bg-card p-8 rounded-2xl">
+        </motion.div>
+        <motion.div 
+          className="grid lg:grid-cols-3 gap-8"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: {
+                when: "beforeChildren",
+                staggerChildren: 0.2,
+                delayChildren: 0.1,
+              },
+            },
+          }}
+        >
+          {testimonials.map((testimonial, index) => (
+            <motion.div 
+              key={testimonial.name} 
+              className="bg-card p-8 rounded-2xl group"
+              variants={{
+                hidden: { opacity: 0, y: 50, scale: 0.9 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  transition: {
+                    type: "spring",
+                    stiffness: 400,
+                    damping: 25,
+                  },
+                },
+              }}
+              whileHover={{ 
+                y: -10,
+                transition: { type: "spring", stiffness: 400, damping: 17 }
+              }}
+            >
               <p className="text-lg leading-relaxed text-foreground/80 mb-6">"{testimonial.content}"</p>
               <div className="flex items-center space-x-4">
-                {/* <img className="w-12 h-12 rounded-full" src={testimonial.avatar} alt={testimonial.name} /> */}
+                <motion.div 
+                  className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center"
+                  whileHover={{ 
+                    scale: 1.1,
+                    rotate: 5,
+                    transition: { type: "spring", stiffness: 400, damping: 17 }
+                  }}
+                >
+                  <span className="text-primary font-bold text-lg">{testimonial.name[0]}</span>
+                </motion.div>
                 <div>
                   <h3 className="font-semibold">{testimonial.name}</h3>
                   <p className="text-sm text-muted-foreground">{testimonial.role}</p>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </SectionWrapper>
       
       {/* Pricing Section */}
-      <SectionWrapper className="bg-secondary/30">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+      <SectionWrapper id="pricing" className="bg-secondary/30">
+        <motion.div 
+          className="text-center max-w-3xl mx-auto mb-16"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
           <h2 className="text-4xl font-bold tracking-tight">Find the right plan for you</h2>
           <p className="mt-4 text-lg text-muted-foreground">Simple pricing. No hidden fees. Advanced features for teams of all sizes.</p>
-        </div>
-        <div className="grid gap-8 lg:grid-cols-3 max-w-5xl mx-auto items-start">
+        </motion.div>
+        <motion.div 
+          className="grid gap-8 lg:grid-cols-3 max-w-5xl mx-auto items-start"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: {
+                when: "beforeChildren",
+                staggerChildren: 0.2,
+                delayChildren: 0.1,
+              },
+            },
+          }}
+        >
           
           {/* Free Plan */}
-          <div className="bg-card border border-border rounded-2xl p-8 text-center flex flex-col h-full">
+          <motion.div 
+            className="bg-card border border-border rounded-2xl p-8 text-center flex flex-col h-full group"
+            variants={{
+              hidden: { opacity: 0, y: 50, scale: 0.9 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: {
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25,
+                },
+              },
+            }}
+            whileHover={{ 
+              y: -10,
+              transition: { type: "spring", stiffness: 400, damping: 17 }
+            }}
+          >
             <h3 className="text-2xl font-bold">Free</h3>
             <p className="text-4xl font-bold mt-4">$0<span className="text-lg font-medium text-muted-foreground">/mo</span></p>
             <ul className="space-y-4 text-muted-foreground mt-8 text-left">
@@ -162,16 +232,42 @@ export function LandingPage() {
               <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Up to 5 team members</li>
               <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Basic analytics</li>
             </ul>
-            <Button variant="outline" className="w-full mt-auto rounded-full py-6 text-lg">
-              <Link href="/auth">Get Started</Link>
-            </Button>
-          </div>
+            <motion.div className="w-full mt-auto">
+              <Button variant="outline" className="w-full rounded-full py-6 text-lg group-hover:border-primary group-hover:text-primary transition-colors duration-200">
+                <Link href="/auth">Get Started</Link>
+              </Button>
+            </motion.div>
+          </motion.div>
 
           {/* Pro Plan */}
-          <div className="bg-card border-2 border-primary rounded-2xl p-8 text-center relative flex flex-col h-full shadow-2xl shadow-primary/10">
-            <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-semibold">
+          <motion.div 
+            className="bg-card border-2 border-primary rounded-2xl p-8 text-center relative flex flex-col h-full shadow-2xl shadow-primary/10 group"
+            variants={{
+              hidden: { opacity: 0, y: 50, scale: 0.9 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: {
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25,
+                },
+              },
+            }}
+            whileHover={{ 
+              y: -15,
+              scale: 1.02,
+              transition: { type: "spring", stiffness: 400, damping: 17 }
+            }}
+          >
+            <motion.div 
+              className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-semibold"
+              whileHover={{ scale: 1.05 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            >
               Most Popular
-            </div>
+            </motion.div>
             <h3 className="text-2xl font-bold">Pro</h3>
             <p className="text-4xl font-bold mt-4">$20<span className="text-lg font-medium text-muted-foreground">/mo</span></p>
             <ul className="space-y-4 text-muted-foreground mt-8 text-left">
@@ -180,13 +276,34 @@ export function LandingPage() {
               <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Advanced collaboration</li>
               <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Priority support</li>
             </ul>
-            <Button className="w-full mt-auto rounded-full py-6 text-lg">
-              <Link href="/auth">Choose Pro</Link>
-            </Button>
-          </div>
+            <motion.div className="w-full mt-auto">
+              <Button className="w-full rounded-full py-6 text-lg group-hover:shadow-lg group-hover:shadow-primary/20 transition-shadow duration-200">
+                <Link href="/auth">Choose Pro</Link>
+              </Button>
+            </motion.div>
+          </motion.div>
 
           {/* Enterprise Plan */}
-          <div className="bg-card border border-border rounded-2xl p-8 text-center flex flex-col h-full">
+          <motion.div 
+            className="bg-card border border-border rounded-2xl p-8 text-center flex flex-col h-full group"
+            variants={{
+              hidden: { opacity: 0, y: 50, scale: 0.9 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: {
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25,
+                },
+              },
+            }}
+            whileHover={{ 
+              y: -10,
+              transition: { type: "spring", stiffness: 400, damping: 17 }
+            }}
+          >
             <h3 className="text-2xl font-bold">Enterprise</h3>
             <p className="text-4xl font-bold mt-4">Custom</p>
             <ul className="space-y-4 text-muted-foreground mt-8 text-left">
@@ -195,11 +312,13 @@ export function LandingPage() {
               <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />SSO & integrations</li>
               <li className="flex items-center"><CheckCircle className="w-5 h-5 text-primary mr-3" />Advanced security</li>
             </ul>
-            <Button variant="outline" className="w-full mt-auto rounded-full py-6 text-lg">
-              <Link href="/auth">Contact Us</Link>
-            </Button>
-          </div>
-        </div>
+            <motion.div className="w-full mt-auto">
+              <Button variant="outline" className="w-full rounded-full py-6 text-lg group-hover:border-primary group-hover:text-primary transition-colors duration-200">
+                <Link href="/auth">Contact Us</Link>
+              </Button>
+            </motion.div>
+          </motion.div>
+        </motion.div>
       </SectionWrapper>
 
       {/* FAQ Section */}
@@ -207,17 +326,42 @@ export function LandingPage() {
 
       {/* Final CTA Section */}
       <SectionWrapper>
-        <div className="max-w-3xl mx-auto text-center">
+        <motion.div 
+          className="max-w-3xl mx-auto text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
           <h2 className="text-4xl font-bold tracking-tight">Ready to build your best work?</h2>
           <p className="mt-4 text-lg text-muted-foreground">
             Start your free trial today. No credit card required. Cancel anytime.
           </p>
-          <div className="mt-10">
-            <Button size="lg" asChild className="rounded-full px-10 py-7 text-xl">
-              <Link href="/auth">Start for Free</Link>
-            </Button>
-          </div>
-        </div>
+          <motion.div 
+            className="mt-10"
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ 
+              type: "spring", 
+              stiffness: 400, 
+              damping: 25,
+              delay: 0.2 
+            }}
+          >
+            <motion.div
+              whileHover={{ 
+                scale: 1.05,
+                transition: { type: "spring", stiffness: 400, damping: 17 }
+              }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Button size="lg" asChild className="rounded-full px-10 py-7 text-xl shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-shadow duration-200">
+                <Link href="/auth">Start for Free</Link>
+              </Button>
+            </motion.div>
+          </motion.div>
+        </motion.div>
       </SectionWrapper>
     </main>
   );

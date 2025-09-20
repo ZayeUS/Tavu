@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { Eye, EyeOff, CheckCircle, Loader2, Mail, Building, User, KeyRound, ChevronLeft } from "lucide-react";
 import { auth } from "@/lib/firebase"; 
 import { 
@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { useTheme } from "next-themes";
+import { cn } from "@/lib/utils";
 
 const GoogleIcon = (props) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48px" height="48px" {...props}>
@@ -31,6 +32,7 @@ const GoogleIcon = (props) => (
         <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C42.022,36.21,44,30.551,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
     </svg>
 );
+
 
 export default function AuthPage() {
   const [view, setView] = useState('login');
@@ -207,26 +209,185 @@ export default function AuthPage() {
   };
 
   const cardVariants = {
-    initial: { opacity: 0, y: 30, scale: 0.98 },
-    animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease: 'easeOut' } },
-    exit: { opacity: 0, y: -30, scale: 0.98, transition: { duration: 0.2, ease: 'easeIn' } },
+    initial: { opacity: 0, y: 20, scale: 0.98 },
+    animate: { 
+      opacity: 1, 
+      y: 0, 
+      scale: 1, 
+      transition: { 
+        type: "spring",
+        stiffness: 600,
+        damping: 35,
+        mass: 0.8,
+        delay: 0.1,
+      } 
+    },
+    exit: { 
+      opacity: 0, 
+      y: -20, 
+      scale: 0.98, 
+      transition: { 
+        type: "spring",
+        stiffness: 600,
+        damping: 35,
+        mass: 0.8,
+        duration: 0.2,
+      } 
+    },
+  };
+
+  const containerVariants = {
+    initial: { opacity: 0 },
+    animate: {
+      opacity: 1,
+      transition: {
+        when: "beforeChildren",
+        staggerChildren: 0.06,
+        delayChildren: 0.05,
+      },
+    },
+  };
+
+  const itemVariants = {
+    initial: { opacity: 0, y: -8 },
+    animate: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring",
+        stiffness: 500,
+        damping: 30,
+        mass: 0.6,
+      },
+    },
+  };
+
+  const inputVariants = {
+    initial: { opacity: 0, y: -8, scale: 0.98 },
+    animate: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        type: "spring",
+        stiffness: 500,
+        damping: 30,
+        mass: 0.6,
+      },
+    },
+    hover: {
+      scale: 1.02,
+      transition: { 
+        type: "spring",
+        stiffness: 500,
+        damping: 30,
+      },
+    },
+    focus: {
+      scale: 1.02,
+      boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
+      transition: { 
+        type: "spring",
+        stiffness: 500,
+        damping: 30,
+      },
+    },
+  };
+
+  const buttonVariants = {
+    initial: { opacity: 0, y: -8, scale: 0.95 },
+    animate: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        type: "spring",
+        stiffness: 500,
+        damping: 30,
+        mass: 0.6,
+      },
+    },
+    hover: {
+      scale: 1.02,
+      transition: { 
+        type: "spring",
+        stiffness: 500,
+        damping: 30,
+      },
+    },
+    tap: {
+      scale: 0.98,
+      transition: { 
+        type: "spring",
+        stiffness: 600,
+        damping: 30,
+      },
+    },
   };
 
   if (isLoading || user) {
     return (
-        <div className="flex items-center justify-center min-h-screen bg-background">
-            <Loader2 className="h-8 w-8 animate-spin text-foreground" />
-        </div>
+        <MotionConfig reducedMotion="user">
+          <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            >
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+              >
+                <Loader2 className="h-8 w-8 text-foreground" />
+              </motion.div>
+            </motion.div>
+          </div>
+        </MotionConfig>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8 relative">
-       <Link href="/" className="absolute top-4 left-4 sm:top-6 sm-left-6 z-50">
-          <Button variant="ghost">
-            <ChevronLeft className="h-4 w-4 mr-2" />
-            Home
-          </Button>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/20 px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Beautiful soft glow background */}
+      <div className="absolute inset-0 overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 2, ease: "easeOut" }}
+          className="absolute inset-0 bg-gradient-radial from-primary/20 via-primary/10 to-transparent"
+        />
+        <motion.div
+          initial={{ opacity: 0, scale: 1.2 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 2.5, ease: "easeOut", delay: 0.3 }}
+          className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/15 rounded-full blur-3xl"
+        />
+        <motion.div
+          initial={{ opacity: 0, scale: 1.2 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 2.5, ease: "easeOut", delay: 0.6 }}
+          className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/10 rounded-full blur-3xl"
+        />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 2, ease: "easeOut", delay: 0.9 }}
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary/8 rounded-full blur-2xl"
+        />
+      </div>
+      
+       <Link href="/" className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <Button variant="ghost" className="backdrop-blur-sm bg-background/80 border border-border/50">
+              <ChevronLeft className="h-4 w-4 mr-2" />
+              Home
+            </Button>
+          </motion.div>
        </Link>
        
        {/* Theme Toggle */}
@@ -268,33 +429,56 @@ export default function AuthPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
-        <Card className="rounded-2xl border-none shadow-2xl shadow-primary/10">
-          <AnimatePresence mode="wait">
+        <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[500px]">
+          <AnimatePresence mode="popLayout">
             {view === 'login' ? (
-              <motion.div key="login" variants={cardVariants} initial="initial" animate="animate" exit="exit">
-                <CardHeader className="text-center p-8">
-                    <CardTitle className="text-3xl font-bold tracking-tight">Sign In</CardTitle>
-                    <CardDescription className="text-muted-foreground pt-2">Enter your credentials to access your account.</CardDescription>
-                </CardHeader>
-                <CardContent className="px-8 pb-8">
-                  <form onSubmit={handleLogin} noValidate className="space-y-6">
+              <motion.div 
+                key="login" 
+                variants={cardVariants} 
+                initial="initial" 
+                animate="animate" 
+                exit="exit"
+                layout
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              >
+                <motion.div 
+                  variants={containerVariants} 
+                  initial="initial" 
+                  animate="animate"
+                  layout
+                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                >
+                  <CardHeader className="text-center p-8">
+                      <motion.div variants={itemVariants}>
+                        <CardTitle className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">Sign In</CardTitle>
+                      </motion.div>
+                      <motion.div variants={itemVariants}>
+                        <CardDescription className="text-muted-foreground pt-2">Enter your credentials to access your account.</CardDescription>
+                      </motion.div>
+                  </CardHeader>
+                  <CardContent className="px-8 pb-8">
+                    <motion.form onSubmit={handleLogin} noValidate className="space-y-6" variants={containerVariants} initial="initial" animate="animate">
                       {loginError && (
-                      <Alert variant="destructive">
-                          <AlertDescription className="text-sm">{loginError}</AlertDescription>
-                      </Alert>
+                      <motion.div variants={itemVariants}>
+                        <Alert variant="destructive" className="border-red-200 bg-red-50/50 backdrop-blur-sm">
+                            <AlertDescription className="text-sm">{loginError}</AlertDescription>
+                        </Alert>
+                      </motion.div>
                       )}
-                      <Input
-                          className="h-12 text-base rounded-lg"
-                          id="email"
-                          type="email"
-                          placeholder="Email"
-                          value={loginEmail}
-                          onChange={(e) => setLoginEmail(e.target.value)}
-                          required
-                      />
-                      <div className="relative">
+                      <motion.div variants={inputVariants} whileHover="hover" whileFocus="focus">
+                        <Input
+                            className="h-12 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                            id="email"
+                            type="email"
+                            placeholder="Email"
+                            value={loginEmail}
+                            onChange={(e) => setLoginEmail(e.target.value)}
+                            required
+                        />
+                      </motion.div>
+                      <motion.div variants={inputVariants} whileHover="hover" whileFocus="focus" className="relative">
                           <Input
-                              className="h-12 text-base rounded-lg"
+                              className="h-12 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 pr-12"
                               id="password"
                               type={showPassword ? "text" : "password"}
                               placeholder="Password"
@@ -302,20 +486,32 @@ export default function AuthPage() {
                               onChange={(e) => setLoginPassword(e.target.value)}
                               required
                           />
-                          <button
+                          <motion.button
                               type="button"
                               onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground transition-colors duration-200"
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              transition={{ type: "spring", stiffness: 400, damping: 25 }}
                           >
-                              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                          </button>
-                      </div>
-                      <Dialog>
-                          <DialogTrigger asChild>
-                              <Button variant="link" size="sm" className="p-0 h-auto text-sm font-medium">
-                                  Forgot Password?
-                              </Button>
-                          </DialogTrigger>
+                              <motion.div
+                                key={showPassword ? "eye-off" : "eye"}
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.8 }}
+                                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                              >
+                                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                              </motion.div>
+                          </motion.button>
+                      </motion.div>
+                      <motion.div variants={itemVariants}>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="link" size="sm" className="p-0 h-auto text-sm font-medium hover:text-primary transition-colors duration-200">
+                                    Forgot Password?
+                                </Button>
+                            </DialogTrigger>
                           <DialogContent className="sm:max-w-md mx-4 rounded-2xl">
                               <DialogHeader>
                                   <DialogTitle className="text-xl">Reset Password</DialogTitle>
@@ -333,79 +529,201 @@ export default function AuthPage() {
                                         onChange={(e) => setResetEmail(e.target.value)}
                                         required
                                       />
-                                      {resetMessage && <Alert><AlertDescription>{resetMessage}</AlertDescription></Alert>}
-                                      {resetError && <Alert variant="destructive"><AlertDescription>{resetError}</AlertDescription></Alert>}
+                                      <AnimatePresence mode="wait">
+                                        {resetMessage && (
+                                          <motion.div
+                                            initial={{ opacity: 0, y: -10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -10 }}
+                                            transition={{ duration: 0.2 }}
+                                          >
+                                            <Alert><AlertDescription>{resetMessage}</AlertDescription></Alert>
+                                          </motion.div>
+                                        )}
+                                        {resetError && (
+                                          <motion.div
+                                            initial={{ opacity: 0, y: -10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -10 }}
+                                            transition={{ duration: 0.2 }}
+                                          >
+                                            <Alert variant="destructive"><AlertDescription>{resetError}</AlertDescription></Alert>
+                                          </motion.div>
+                                        )}
+                                      </AnimatePresence>
                                   </div>
                                   <DialogFooter className="mt-6">
-                                      <Button type="submit" disabled={isSendingReset} className="w-full rounded-lg h-11">
+                                      <Button 
+                                        type="submit" 
+                                        disabled={isSendingReset} 
+                                        className="w-full rounded-lg h-11"
+                                      >
                                           {isSendingReset ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send Reset Link"}
                                       </Button>
                                   </DialogFooter>
                               </form>
                           </DialogContent>
-                      </Dialog>
-                      <Button type="submit" className="w-full h-12 text-base font-medium rounded-lg" disabled={isLoggingIn}>
-                          {isLoggingIn ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : 'Sign In'}
-                      </Button>
-                      <div className="relative my-4">
+                        </Dialog>
+                      </motion.div>
+                      <motion.div 
+                        variants={buttonVariants} 
+                        whileHover={{ 
+                          scale: 1.02,
+                          y: -2,
+                          transition: { type: "spring", stiffness: 400, damping: 17 }
+                        }} 
+                        whileTap={{ 
+                          scale: 0.98,
+                          transition: { type: "spring", stiffness: 400, damping: 17 }
+                        }}
+                      >
+                        <Button type="submit" className="w-full h-12 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200" disabled={isLoggingIn}>
+                            {isLoggingIn ? (
+                              <motion.div
+                                className="flex items-center"
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ 
+                                  type: "spring", 
+                                  stiffness: 400, 
+                                  damping: 25,
+                                  duration: 0.3 
+                                }}
+                              >
+                                <motion.div
+                                  animate={{ rotate: 360 }}
+                                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                                >
+                                  <Loader2 className="mr-2 h-5 w-5" />
+                                </motion.div>
+                                Signing In...
+                              </motion.div>
+                            ) : (
+                              <motion.span
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ 
+                                  type: "spring", 
+                                  stiffness: 400, 
+                                  damping: 25,
+                                  duration: 0.3 
+                                }}
+                              >
+                                Sign In
+                              </motion.span>
+                            )}
+                        </Button>
+                      </motion.div>
+                      <motion.div variants={itemVariants} className="relative my-4">
                         <div className="absolute inset-0 flex items-center">
-                          <span className="w-full border-t" />
+                          <span className="w-full border-t border-border/30" />
                         </div>
                         <div className="relative flex justify-center text-xs uppercase">
                           <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
                         </div>
-                      </div>
-                      <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full h-12 text-base font-medium rounded-lg"
-                          onClick={handleGoogleSignIn}
-                          disabled={isLoggingIn}
+                      </motion.div>
+                      <motion.div 
+                        variants={buttonVariants} 
+                        whileHover={{ 
+                          scale: 1.02,
+                          y: -2,
+                          transition: { type: "spring", stiffness: 400, damping: 17 }
+                        }} 
+                        whileTap={{ 
+                          scale: 0.98,
+                          transition: { type: "spring", stiffness: 400, damping: 17 }
+                        }}
                       >
-                          <GoogleIcon className="h-5 w-5 mr-3" />
-                          Sign in with Google
-                      </Button>
-                  </form>
-                </CardContent>
-                <CardFooter className="justify-center p-8 pt-0">
-                  <p className="text-sm text-muted-foreground">
-                      Don't have an account?{' '}
-                      <Button
-                          variant="link"
-                          className="p-0 h-auto text-sm font-medium"
-                          type="button"
-                          onClick={() => setView('signup')}
-                      >
-                          Sign Up
-                      </Button>
-                  </p>
-                </CardFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full h-12 text-base font-medium rounded-lg border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background/80 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-200"
+                            onClick={handleGoogleSignIn}
+                            disabled={isLoggingIn}
+                        >
+                            <motion.div
+                              className="flex items-center"
+                              layout
+                              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                            >
+                              <motion.div
+                                animate={isLoggingIn ? { rotate: 360 } : { rotate: 0 }}
+                                transition={{ duration: 1, repeat: isLoggingIn ? Infinity : 0, ease: "linear" }}
+                                whileHover={{ scale: 1.1 }}
+                              >
+                                <GoogleIcon className="h-5 w-5 mr-3" />
+                              </motion.div>
+                              {isLoggingIn ? "Signing in..." : "Sign in with Google"}
+                            </motion.div>
+                        </Button>
+                      </motion.div>
+                    </motion.form>
+                  </CardContent>
+                  <motion.div variants={itemVariants}>
+                    <CardFooter className="justify-center p-8 pt-0">
+                      <p className="text-sm text-muted-foreground">
+                          Don't have an account?{' '}
+                          <Button
+                              variant="link"
+                              className="p-0 h-auto text-sm font-medium hover:text-primary transition-colors duration-200"
+                              type="button"
+                              onClick={() => setView('signup')}
+                          >
+                              Sign Up
+                          </Button>
+                      </p>
+                    </CardFooter>
+                  </motion.div>
+                </motion.div>
               </motion.div>
             ) : (
-              <motion.div key="signup" variants={cardVariants} initial="initial" animate="animate" exit="exit">
-                <CardHeader className="text-center p-8">
-                    <CardTitle className="text-3xl font-bold tracking-tight">Create an Account</CardTitle>
-                    <CardDescription className="text-muted-foreground pt-2">Enter your details to get started.</CardDescription>
-                </CardHeader>
-                <CardContent className="px-8 pb-8">
-                  <form onSubmit={handleSignUp} className="space-y-6">
+              <motion.div 
+                key="signup" 
+                variants={cardVariants} 
+                initial="initial" 
+                animate="animate" 
+                exit="exit"
+                layout
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              >
+                <motion.div 
+                  variants={containerVariants} 
+                  initial="initial" 
+                  animate="animate"
+                  layout
+                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                >
+                  <CardHeader className="text-center p-8">
+                      <motion.div variants={itemVariants}>
+                        <CardTitle className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">Create an Account</CardTitle>
+                      </motion.div>
+                      <motion.div variants={itemVariants}>
+                        <CardDescription className="text-muted-foreground pt-2">Enter your details to get started.</CardDescription>
+                      </motion.div>
+                  </CardHeader>
+                  <CardContent className="px-8 pb-8">
+                    <motion.form onSubmit={handleSignUp} className="space-y-6" variants={containerVariants} initial="initial" animate="animate">
                       {error && (
-                          <Alert variant="destructive">
-                              <AlertDescription className="text-sm">{error}</AlertDescription>
-                          </Alert>
+                          <motion.div variants={itemVariants}>
+                            <Alert variant="destructive" className="border-red-200 bg-red-50/50 backdrop-blur-sm">
+                                <AlertDescription className="text-sm">{error}</AlertDescription>
+                            </Alert>
+                          </motion.div>
                       )}
-                      <Input
-                          className="h-12 text-base rounded-lg"
-                          id="signup-email"
-                          placeholder="Email"
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          required
-                      />
-                      <div className="relative">
+                      <motion.div variants={inputVariants} whileHover="hover" whileFocus="focus">
                         <Input
-                            className="h-12 text-base rounded-lg"
+                            className="h-12 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                            id="signup-email"
+                            placeholder="Email"
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                      </motion.div>
+                      <motion.div variants={inputVariants} whileHover="hover" whileFocus="focus" className="relative">
+                        <Input
+                            className="h-12 text-base rounded-lg border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 pr-12"
                             id="signup-password"
                             placeholder="Password"
                             type={showPassword ? "text" : "password"}
@@ -413,55 +731,119 @@ export default function AuthPage() {
                             onChange={(e) => setPassword(e.target.value)}
                             required
                         />
-                        <button
+                        <motion.button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground transition-colors duration-200"
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 25 }}
                         >
-                            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                        </button>
-                      </div>
-                      <Button type="submit" className="w-full h-12 text-base font-medium rounded-lg">
-                          Create Account
-                      </Button>
-                      <div className="relative my-4">
+                            <motion.div
+                              key={showPassword ? "eye-off-signup" : "eye-signup"}
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.8 }}
+                              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                            >
+                              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                            </motion.div>
+                        </motion.button>
+                      </motion.div>
+                      <motion.div 
+                        variants={buttonVariants} 
+                        whileHover={{ 
+                          scale: 1.02,
+                          y: -2,
+                          transition: { type: "spring", stiffness: 400, damping: 17 }
+                        }} 
+                        whileTap={{ 
+                          scale: 0.98,
+                          transition: { type: "spring", stiffness: 400, damping: 17 }
+                        }}
+                      >
+                        <Button type="submit" className="w-full h-12 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200">
+                            <motion.span
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ 
+                                type: "spring", 
+                                stiffness: 400, 
+                                damping: 25,
+                                duration: 0.3 
+                              }}
+                            >
+                              Create Account
+                            </motion.span>
+                        </Button>
+                      </motion.div>
+                      <motion.div variants={itemVariants} className="relative my-4">
                         <div className="absolute inset-0 flex items-center">
-                          <span className="w-full border-t" />
+                          <span className="w-full border-t border-border/30" />
                         </div>
                         <div className="relative flex justify-center text-xs uppercase">
                           <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
                         </div>
-                      </div>
-                      <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full h-12 text-base font-medium rounded-lg"
-                          onClick={handleGoogleSignIn}
-                          disabled={isLoggingIn}
+                      </motion.div>
+                      <motion.div 
+                        variants={buttonVariants} 
+                        whileHover={{ 
+                          scale: 1.02,
+                          y: -2,
+                          transition: { type: "spring", stiffness: 400, damping: 17 }
+                        }} 
+                        whileTap={{ 
+                          scale: 0.98,
+                          transition: { type: "spring", stiffness: 400, damping: 17 }
+                        }}
                       >
-                          <GoogleIcon className="h-5 w-5 mr-3" />
-                          Sign up with Google
-                      </Button>
-                  </form>
-                </CardContent>
-                <CardFooter className="justify-center p-8 pt-0">
-                  <p className="text-sm text-muted-foreground">
-                      Already have an account?{' '}
-                      <Button
-                          variant="link"
-                          className="p-0 h-auto text-sm font-medium"
-                          type="button"
-                          onClick={() => setView('login')}
-                      >
-                          Sign In
-                      </Button>
-                  </p>
-                </CardFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full h-12 text-base font-medium rounded-lg border-border/50 bg-background/50 backdrop-blur-sm hover:bg-background/80 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 transition-all duration-200"
+                            onClick={handleGoogleSignIn}
+                            disabled={isLoggingIn}
+                        >
+                            <motion.div
+                              className="flex items-center"
+                              layout
+                              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                            >
+                              <motion.div
+                                animate={isLoggingIn ? { rotate: 360 } : { rotate: 0 }}
+                                transition={{ duration: 1, repeat: isLoggingIn ? Infinity : 0, ease: "linear" }}
+                                whileHover={{ scale: 1.1 }}
+                              >
+                                <GoogleIcon className="h-5 w-5 mr-3" />
+                              </motion.div>
+                              {isLoggingIn ? "Signing up..." : "Sign up with Google"}
+                            </motion.div>
+                        </Button>
+                      </motion.div>
+                    </motion.form>
+                  </CardContent>
+                  <motion.div variants={itemVariants}>
+                    <CardFooter className="justify-center p-8 pt-0">
+                      <p className="text-sm text-muted-foreground">
+                          Already have an account?{' '}
+                          <Button
+                              variant="link"
+                              className="p-0 h-auto text-sm font-medium hover:text-primary transition-colors duration-200"
+                              type="button"
+                              onClick={() => setView('login')}
+                          >
+                              Sign In
+                          </Button>
+                      </p>
+                    </CardFooter>
+                  </motion.div>
+                </motion.div>
               </motion.div>
             )}
           </AnimatePresence>
         </Card>
       </motion.div>
     </div>
+    </MotionConfig>
   );
 }

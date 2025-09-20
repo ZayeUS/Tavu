@@ -5,9 +5,15 @@ import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import useUserStore from '@/lib/stores/useUserStore';
-import { Sidebar } from '@/components/layout/Sidebar';
+import { AppSidebar } from '@/components/layout/AppSidebar';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { Toaster } from '@/components/ui/sonner';
+import { 
+  SidebarProvider, 
+  SidebarInset, 
+  SidebarTrigger 
+} from '@/components/ui/sidebar';
+import { Separator } from '@/components/ui/separator';
 
 export default function AppLayout({ children }) {
   const router = useRouter();
@@ -56,36 +62,55 @@ export default function AppLayout({ children }) {
 
 
   return (
-    <div className="flex h-screen bg-card text-foreground">
+    <SidebarProvider>
+      <div className="flex h-screen w-full bg-background text-foreground">
         <AnimatePresence>
-            {isLoggingOut && (
-                <motion.div
-                    className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                >
-                    <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                    <p className="mt-4 text-lg">Signing out...</p>
-                </motion.div>
-            )}
+          {isLoggingOut && (
+            <motion.div
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <Loader2 className="h-12 w-12 animate-spin text-primary" />
+              <p className="mt-4 text-lg">Signing out...</p>
+            </motion.div>
+          )}
         </AnimatePresence>
-        <Sidebar />
-        <div className="flex-1 flex flex-col overflow-hidden">
-            <MobileHeader />
-            <main className="flex-1 overflow-y-auto p-6 md:p-8">
-              <motion.div
-                key={pathname}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-              >
-                {children}
-              </motion.div>
-            </main>
-        </div>
+        
+        <AppSidebar />
+        
+        <SidebarInset>
+          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+            <div className="flex items-center gap-2">
+              <h1 className="text-lg font-semibold">
+                {pathname === '/dashboard' && 'Dashboard'}
+                {pathname === '/workspace' && 'Team'}
+                {pathname === '/workspace/audit-log' && 'Audit Log'}
+                {pathname === '/workspace/settings' && 'Workspace Settings'}
+                {pathname === '/billing' && 'Billing'}
+                {pathname === '/profile' && 'Profile'}
+              </h1>
+            </div>
+          </header>
+          
+          <main className="flex-1 overflow-y-auto p-6 md:p-8">
+            <motion.div
+              key={pathname}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+            >
+              {children}
+            </motion.div>
+          </main>
+        </SidebarInset>
+        
         <Toaster />
-    </div>
+      </div>
+    </SidebarProvider>
   );
 }

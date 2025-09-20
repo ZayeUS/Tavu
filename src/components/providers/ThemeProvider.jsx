@@ -8,5 +8,5 @@ export function ThemeProvider({ children, ...props }) {
   const pathname = usePathname()
   const isPublicPage = pathname === '/' || pathname === '/auth'
 
-  return <NextThemesProvider {...props} forcedTheme={isPublicPage ? 'dark' : undefined}>{children}</NextThemesProvider>
+  return <NextThemesProvider {...props}>{children}</NextThemesProvider>
 }

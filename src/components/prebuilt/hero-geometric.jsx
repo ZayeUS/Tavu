@@ -1,0 +1,263 @@
+"use client"
+
+import { motion } from "framer-motion"
+import Image from "next/image"
+import { cn } from "@/lib/utils"
+import { ArrowRight } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+
+function ElegantShape({
+  className,
+  delay = 0,
+  width = 400,
+  height = 100,
+  rotate = 0,
+  gradient = "from-white/[0.08]",
+  isDark = true
+}) {
+  return (
+    <motion.div
+      initial={{
+        opacity: 0,
+        y: -150,
+        rotate: rotate - 15,
+      }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        rotate: rotate,
+      }}
+      transition={{
+        duration: 2.4,
+        delay,
+        ease: [0.23, 0.86, 0.39, 0.96],
+        opacity: { duration: 1.2 },
+      }}
+      className={cn("absolute", className)}>
+      <motion.div
+        animate={{
+          y: [0, 15, 0],
+        }}
+        transition={{
+          duration: 12,
+          repeat: Number.POSITIVE_INFINITY,
+          ease: "easeInOut",
+        }}
+        style={{
+          width,
+          height,
+        }}
+        className="relative">
+        <div
+          className={cn(
+            "absolute inset-0 rounded-full",
+            "bg-gradient-to-r to-transparent",
+            gradient,
+            "backdrop-blur-[2px]",
+            isDark 
+              ? "border-2 border-white/[0.15] shadow-[0_8px_32px_0_rgba(255,255,255,0.1)]"
+              : "border-2 border-black/[0.15] shadow-[0_8px_32px_0_rgba(0,0,0,0.1)]",
+            "after:absolute after:inset-0 after:rounded-full",
+            isDark 
+              ? "after:bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.2),transparent_70%)]"
+              : "after:bg-[radial-gradient(circle_at_50%_50%,rgba(0,0,0,0.2),transparent_70%)]"
+          )} />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export default function HeroGeometric({
+  badge = "Kokonut UI",
+  title1 = "Elevate Your",
+  title2 = "Digital Vision"
+}) {
+  // Always use dark mode
+  const isDark = true
+  
+  const fadeUpVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 1,
+        delay: 0.5 + i * 0.2,
+        ease: [0.25, 0.4, 0.25, 1],
+      },
+    }),
+  }
+
+  return (
+    <div
+      className={cn(
+        "relative min-h-screen w-full flex items-center justify-center overflow-hidden",
+        isDark ? "bg-[#030303]" : "bg-gradient-to-br from-slate-50 to-slate-100"
+      )}>
+      <div
+        className={cn(
+          "absolute inset-0 blur-3xl",
+          isDark 
+            ? "bg-gradient-to-br from-indigo-500/[0.05] via-transparent to-rose-500/[0.05]"
+            : "bg-gradient-to-br from-indigo-500/[0.1] via-transparent to-rose-500/[0.1]"
+        )} />
+      <div className="absolute inset-0 overflow-hidden">
+        <ElegantShape
+          delay={0.3}
+          width={600}
+          height={140}
+          rotate={12}
+          gradient={isDark ? "from-indigo-500/[0.15]" : "from-indigo-500/[0.25]"}
+          isDark={isDark}
+          className="left-[-10%] md:left-[-5%] top-[15%] md:top-[20%]" />
+
+        <ElegantShape
+          delay={0.5}
+          width={500}
+          height={120}
+          rotate={-15}
+          gradient={isDark ? "from-rose-500/[0.15]" : "from-rose-500/[0.25]"}
+          isDark={isDark}
+          className="right-[-5%] md:right-[0%] top-[70%] md:top-[75%]" />
+
+        <ElegantShape
+          delay={0.4}
+          width={300}
+          height={80}
+          rotate={-8}
+          gradient={isDark ? "from-violet-500/[0.15]" : "from-violet-500/[0.25]"}
+          isDark={isDark}
+          className="left-[5%] md:left-[10%] bottom-[5%] md:bottom-[10%]" />
+
+        <ElegantShape
+          delay={0.6}
+          width={200}
+          height={60}
+          rotate={20}
+          gradient={isDark ? "from-amber-500/[0.15]" : "from-amber-500/[0.25]"}
+          isDark={isDark}
+          className="right-[15%] md:right-[20%] top-[10%] md:top-[15%]" />
+
+        <ElegantShape
+          delay={0.7}
+          width={150}
+          height={40}
+          rotate={-25}
+          gradient={isDark ? "from-cyan-500/[0.15]" : "from-cyan-500/[0.25]"}
+          isDark={isDark}
+          className="left-[20%] md:left-[25%] top-[5%] md:top-[10%]" />
+      </div>
+      <div className="relative z-10 container mx-auto px-4 md:px-6">
+        <div className="max-w-3xl mx-auto text-center">
+          {badge && (
+            <motion.div
+              custom={0}
+              variants={fadeUpVariants}
+              initial="hidden"
+              animate="visible"
+              className={cn(
+                "inline-flex items-center gap-2 px-3 py-1 rounded-full mb-8 md:mb-12",
+                isDark 
+                  ? "bg-white/[0.03] border border-white/[0.08]" 
+                  : "bg-black/[0.05] border border-black/[0.1]"
+              )}>
+              <div className={cn(
+                "w-5 h-5 rounded-full",
+                isDark ? "bg-white/20" : "bg-black/20"
+              )} />
+              <span className={cn(
+                "text-sm tracking-wide",
+                isDark ? "text-white/60" : "text-black/60"
+              )}>{badge}</span>
+            </motion.div>
+          )}
+
+          <motion.div custom={1} variants={fadeUpVariants} initial="hidden" animate="visible">
+            <h1
+              className="text-4xl sm:text-6xl md:text-8xl font-bold mb-6 md:mb-8 tracking-tight">
+              <span
+                className={cn(
+                  "bg-clip-text text-transparent",
+                  isDark 
+                    ? "bg-gradient-to-b from-white to-white/80" 
+                    : "bg-gradient-to-b from-black to-black/80"
+                )}>{title1}</span>
+              <br />
+              <span
+                className={cn(
+                  "bg-clip-text text-transparent font-bold",
+                  isDark 
+                    ? "bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400"
+                    : "bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600"
+                )}>
+                {title2}
+              </span>
+            </h1>
+          </motion.div>
+
+          <motion.div custom={2} variants={fadeUpVariants} initial="hidden" animate="visible">
+            <p
+              className={cn(
+                "text-base sm:text-lg md:text-xl mb-8 leading-relaxed font-light tracking-wide max-w-xl mx-auto px-4",
+                isDark ? "text-white/40" : "text-black/40"
+              )}>
+              A faster, more intuitive way to get things done. Bring your team together and move your business forward.
+            </p>
+          </motion.div>
+
+          <motion.div 
+            custom={3} 
+            variants={fadeUpVariants} 
+            initial="hidden" 
+            animate="visible"
+            className="flex flex-col sm:flex-row justify-center gap-4"
+          >
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            >
+              <Button 
+                size="lg" 
+                asChild 
+                className="rounded-full px-8 py-6 text-lg font-medium shadow-lg bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/20"
+              >
+                <Link href="/auth">Get Started</Link>
+              </Button>
+            </motion.div>
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            >
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="rounded-full px-8 py-6 text-lg font-medium border-2 shadow-lg border-primary/20 text-primary hover:bg-primary/10 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
+                onClick={() => {
+                  const element = document.querySelector('#features')
+                  if (element) {
+                    element.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    })
+                  }
+                }}
+              >
+                Learn More <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
+      <div
+        className={cn(
+          "absolute inset-0 pointer-events-none",
+          isDark 
+            ? "bg-gradient-to-t from-[#030303] via-transparent to-[#030303]/80"
+            : "bg-gradient-to-t from-slate-100 via-transparent to-slate-50/80"
+        )} />
+    </div>
+  );
+}
