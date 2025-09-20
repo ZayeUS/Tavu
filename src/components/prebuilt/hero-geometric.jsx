@@ -295,7 +295,7 @@ export default function HeroGeometric({
                 variant="outline" 
                 className="rounded-full px-8 py-6 text-lg font-medium border-2 shadow-lg border-primary/20 text-primary hover:bg-primary/10 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
                 onClick={() => {
-                  const element = document.querySelector('#features')
+                  const element = document.querySelector('#business-benefits')
                   if (element) {
                     element.scrollIntoView({
                       behavior: 'smooth',

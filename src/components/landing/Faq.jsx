@@ -10,10 +10,6 @@ const faqs = [
     answer: 'Our advanced AI focuses on preserving meaning and intent, not just words. We use context-aware translation that understands nuance, cultural references, and conversation flow to ensure you\'re truly understood.',
   },
   {
-    question: 'Are my conversations private and secure?',
-    answer: 'Absolutely. All conversations are protected with end-to-end encryption. We never store your personal messages, and our AI processes translations in real-time without retaining conversation data.',
-  },
-  {
     question: 'Which languages are supported?',
     answer: 'Tavu AI supports over 100 languages including English, Spanish, French, German, Japanese, Korean, Chinese, Arabic, Hindi, Portuguese, and many more. We\'re constantly adding new languages based on user needs.',
   },
