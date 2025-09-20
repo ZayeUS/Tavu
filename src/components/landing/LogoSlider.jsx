@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const countryFlags = [
   { name: 'United States', flag: '🇺🇸', country: 'USA' },
@@ -58,6 +59,8 @@ const flagVariants = {
 }
 
 export function LogoSlider() {
+  const isMobile = useIsMobile();
+  
   return (
     <motion.div 
       className="relative w-full overflow-hidden py-12"
@@ -68,7 +71,15 @@ export function LogoSlider() {
     >
       <div className="absolute inset-0 z-10 bg-gradient-to-r from-background via-transparent to-transparent"></div>
       <div className="absolute inset-0 z-10 bg-gradient-to-l from-background via-transparent to-transparent"></div>
-      <div className="flex animate-logo-slide">
+      <motion.div 
+        className="flex"
+        animate={{ x: [0, -50] }}
+        transition={{
+          duration: isMobile ? 15 : 20,
+          repeat: Infinity,
+          ease: "linear"
+        }}
+      >
         {countryFlags.map((country, index) => (
           <motion.div 
             key={index} 
@@ -107,7 +118,7 @@ export function LogoSlider() {
             </div>
           </motion.div>
         ))}
-      </div>
+      </motion.div>
     </motion.div>
   );
 }

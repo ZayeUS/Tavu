@@ -3,7 +3,6 @@
 import { Button } from '@/components/ui/button';
 import { ArrowRight, CheckCircle, Heart, Globe, Brain, Users, MessageCircle, Shield, Zap, Languages, Lock, LifeBuoy } from 'lucide-react';
 import Link from 'next/link';
-import { LogoSlider } from './LogoSlider';
 import HeroGeometric from '@/components/prebuilt/hero-geometric';
 import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
@@ -112,14 +111,65 @@ export function LandingPage() {
         />
       </div>
 
-      {/* "Trusted By" Section */}
+      {/* Scrolling Languages Section */}
       <SectionWrapper>
-        <div className="text-center">
-          <h2 className="text-sm font-semibold text-muted-foreground tracking-wider uppercase">
-            Connecting Teams and Families Across the Globe
+        <motion.div 
+          className="text-center max-w-4xl mx-auto mb-16"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
+          <h2 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+            Speak Any Language
           </h2>
+          <p className="mt-6 text-xl text-muted-foreground max-w-2xl mx-auto">
+            Our AI supports 14 languages and dialects, making global communication effortless.
+          </p>
+        </motion.div>
+        
+        {/* Language Flags Grid */}
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-4 max-w-5xl mx-auto">
+          {supportedLanguages.map((language, index) => (
+            <motion.div 
+              key={language.code} 
+              className="bg-card/30 backdrop-blur-sm border border-border/30 rounded-xl p-3 text-center group cursor-pointer relative overflow-hidden"
+              initial={{ opacity: 0, y: 20, scale: 0.9 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ 
+                type: "spring", 
+                stiffness: 300, 
+                damping: 25,
+                delay: index * 0.05
+              }}
+              whileHover={{ 
+                y: -4,
+                scale: 1.05,
+                transition: { type: "spring", stiffness: 400, damping: 17 }
+              }}
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="relative z-10">
+                <div className="text-2xl mb-2 group-hover:scale-110 transition-transform duration-300">{language.flag}</div>
+                <h3 className="font-semibold text-foreground text-xs mb-1">{language.name}</h3>
+                <p className="text-xs text-muted-foreground font-medium">{language.code}</p>
+              </div>
+            </motion.div>
+          ))}
         </div>
-        {!isMobile && <LogoSlider />}
+        
+        <motion.div 
+          className="text-center mt-12"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25, delay: 0.5 }}
+        >
+          <p className="text-muted-foreground">
+            And many more languages coming soon...
+          </p>
+        </motion.div>
       </SectionWrapper>
       
       {/* Features Section */}
@@ -375,130 +425,7 @@ export function LandingPage() {
         </motion.div>
       </SectionWrapper>
 
-      {/* Why Choose Tavu AI Section */}
-      <SectionWrapper className="bg-secondary/30">
-        <motion.div 
-          className="text-center max-w-4xl mx-auto mb-20"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        >
-          <h2 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            Why Choose Tavu AI?
-          </h2>
-          <p className="mt-6 text-xl text-muted-foreground max-w-2xl mx-auto">
-            Experience the future of communication with our cutting-edge AI translation technology.
-          </p>
-        </motion.div>
-        <motion.div 
-          className="grid md:grid-cols-2 lg:grid-cols-4 gap-8"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={{
-            hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: {
-                when: "beforeChildren",
-                staggerChildren: 0.2,
-                delayChildren: 0.1,
-              },
-            },
-          }}
-        >
-          {whyChooseFeatures.map((feature, index) => (
-            <motion.div 
-              key={feature.title} 
-              className="bg-card p-8 rounded-2xl text-center group relative overflow-hidden"
-              variants={{
-                hidden: { opacity: 0, y: 50, scale: 0.95 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  transition: {
-                    type: "spring",
-                    stiffness: 300,
-                    damping: 25,
-                  },
-                },
-              }}
-              whileHover={{ 
-                y: -8,
-                scale: 1.02,
-                transition: { type: "spring", stiffness: 400, damping: 17 }
-              }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative z-10">
-                <div className="mx-auto w-20 h-20 text-primary rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary/20 transition-colors duration-300">
-                  <feature.icon className="w-12 h-12" />
-                </div>
-                <h3 className="text-2xl font-bold mb-4 text-foreground">{feature.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-      </SectionWrapper>
 
-      {/* Scrolling Languages Section */}
-      <SectionWrapper>
-        <motion.div 
-          className="text-center max-w-4xl mx-auto mb-16"
-          initial={isMobile ? false : { opacity: 0, y: 30 }}
-          whileInView={isMobile ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={isMobile ? {} : { type: "spring", stiffness: 400, damping: 25 }}
-        >
-          <h2 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            Speak Any Language
-          </h2>
-          <p className="mt-6 text-xl text-muted-foreground max-w-2xl mx-auto">
-            Our AI supports 14 languages and dialects, making global communication effortless.
-          </p>
-        </motion.div>
-        
-        {/* Scrolling Language List */}
-        <div className="relative overflow-hidden w-full">
-          <motion.div 
-            className="flex space-x-6 whitespace-nowrap"
-            animate={{ x: [0, -33.333] }}
-            transition={{
-              duration: isMobile ? 6 : 8,
-              repeat: Infinity,
-              ease: "linear"
-            }}
-          >
-            {[...supportedLanguages, ...supportedLanguages, ...supportedLanguages].map((language, index) => (
-              <div 
-                key={`${language.code}-${index}`}
-                className="flex-shrink-0 flex items-center space-x-3 bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl px-6 py-4 group hover:bg-card/80 transition-colors duration-300 min-w-fit"
-              >
-                <div className="text-3xl group-hover:scale-110 transition-transform duration-300">{language.flag}</div>
-                <div>
-                  <h3 className="font-semibold text-foreground text-sm whitespace-nowrap">{language.name}</h3>
-                  <p className="text-xs text-muted-foreground">{language.code}</p>
-                </div>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-        
-        <motion.div 
-          className="text-center mt-12"
-          initial={isMobile ? false : { opacity: 0, y: 20 }}
-          whileInView={isMobile ? false : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={isMobile ? {} : { type: "spring", stiffness: 400, damping: 25, delay: 0.5 }}
-        >
-          <p className="text-muted-foreground">
-            And many more languages coming soon...
-          </p>
-        </motion.div>
-      </SectionWrapper>
       
       {/* Pricing Section */}
       <SectionWrapper id="pricing" className="bg-gradient-to-br from-background via-secondary/20 to-background">
