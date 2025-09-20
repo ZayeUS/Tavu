@@ -32,7 +32,7 @@
   }
   
   .animate-scroll {
-    animation-duration: 15s !important;
+    animation-duration: 6s !important;
   }
 }
 
@@ -287,12 +287,13 @@ html, body {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateX(-33.333%);
   }
 }
 
 .animate-scroll {
-  animation: scroll 30s linear infinite;
+  animation: scroll 8s linear infinite;
+  will-change: transform;
 }
 
 /* Performance optimized animations */

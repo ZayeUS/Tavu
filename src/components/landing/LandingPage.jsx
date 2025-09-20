@@ -462,16 +462,16 @@ export function LandingPage() {
         </motion.div>
         
         {/* Scrolling Language List */}
-        <div className="relative overflow-hidden">
-          <div className="flex animate-scroll space-x-8">
-            {[...supportedLanguages, ...supportedLanguages].map((language, index) => (
+        <div className="relative overflow-hidden w-full">
+          <div className="flex animate-scroll space-x-6 whitespace-nowrap">
+            {[...supportedLanguages, ...supportedLanguages, ...supportedLanguages].map((language, index) => (
               <div 
                 key={`${language.code}-${index}`}
-                className="flex-shrink-0 flex items-center space-x-3 bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl px-6 py-4 group hover:bg-card/80 transition-colors duration-300"
+                className="flex-shrink-0 flex items-center space-x-3 bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl px-6 py-4 group hover:bg-card/80 transition-colors duration-300 min-w-fit"
               >
                 <div className="text-3xl group-hover:scale-110 transition-transform duration-300">{language.flag}</div>
                 <div>
-                  <h3 className="font-semibold text-foreground text-sm">{language.name}</h3>
+                  <h3 className="font-semibold text-foreground text-sm whitespace-nowrap">{language.name}</h3>
                   <p className="text-xs text-muted-foreground">{language.code}</p>
                 </div>
               </div>
