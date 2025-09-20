@@ -444,10 +444,10 @@ export function LandingPage() {
         </motion.div>
       </SectionWrapper>
 
-      {/* Supported Languages Section */}
+      {/* Scrolling Languages Section */}
       <SectionWrapper>
         <motion.div 
-          className="text-center max-w-4xl mx-auto mb-20"
+          className="text-center max-w-4xl mx-auto mb-16"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
@@ -460,55 +460,25 @@ export function LandingPage() {
             Our AI supports 14 languages and dialects, making global communication effortless.
           </p>
         </motion.div>
-        <motion.div 
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6 max-w-6xl mx-auto"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={{
-            hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: {
-                when: "beforeChildren",
-                staggerChildren: 0.1,
-                delayChildren: 0.1,
-              },
-            },
-          }}
-        >
-          {supportedLanguages.map((language, index) => (
-            <motion.div 
-              key={language.code} 
-              className="bg-card p-6 rounded-2xl text-center group cursor-pointer relative overflow-hidden"
-              variants={{
-                hidden: { opacity: 0, y: 30, scale: 0.95 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  transition: {
-                    type: "spring",
-                    stiffness: 300,
-                    damping: 25,
-                  },
-                },
-              }}
-              whileHover={{ 
-                y: -8,
-                scale: 1.05,
-                transition: { type: "spring", stiffness: 400, damping: 17 }
-              }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative z-10">
-                <div className="text-4xl mb-4 group-hover:scale-110 transition-transform duration-300">{language.flag}</div>
-                <h3 className="font-bold text-base mb-2 text-foreground">{language.name}</h3>
-                <p className="text-sm text-muted-foreground font-medium">{language.code}</p>
+        
+        {/* Scrolling Language List */}
+        <div className="relative overflow-hidden">
+          <div className="flex animate-scroll space-x-8">
+            {[...supportedLanguages, ...supportedLanguages].map((language, index) => (
+              <div 
+                key={`${language.code}-${index}`}
+                className="flex-shrink-0 flex items-center space-x-3 bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl px-6 py-4 group hover:bg-card/80 transition-colors duration-300"
+              >
+                <div className="text-3xl group-hover:scale-110 transition-transform duration-300">{language.flag}</div>
+                <div>
+                  <h3 className="font-semibold text-foreground text-sm">{language.name}</h3>
+                  <p className="text-xs text-muted-foreground">{language.code}</p>
+                </div>
               </div>
-            </motion.div>
-          ))}
-        </motion.div>
+            ))}
+          </div>
+        </div>
+        
         <motion.div 
           className="text-center mt-12"
           initial={{ opacity: 0, y: 20 }}

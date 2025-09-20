@@ -9,10 +9,6 @@ export function Footer() {
       { name: 'Pricing', href: '#pricing' },
       { name: 'How It Works', href: '#how-it-works' },
     ],
-    'Support': [
-      { name: 'Contact Us', href: 'mailto:leadershipscars@gmail.com' },
-      { name: 'Help Center', href: '/help' },
-    ],
     'Legal': [
       { name: 'Privacy Policy', href: '/privacy-policy' },
       { name: 'Terms of Service', href: '/terms-of-service' },
@@ -22,7 +18,7 @@ export function Footer() {
   return (
     <footer className="border-t bg-background">
       <div className="container mx-auto px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
           <div className="col-span-2 md:col-span-1 mb-8 md:mb-0">
             <h2 className="text-2xl font-bold">Tavu AI</h2>
             <p className="text-muted-foreground mt-2">Speak Your Language. Understand the World.</p>

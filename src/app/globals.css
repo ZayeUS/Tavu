@@ -7,29 +7,32 @@
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, fill 0.3s ease, stroke 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-/* Disable animations on mobile devices for better performance */
+/* Faster animations on mobile devices for better performance */
 @media (max-width: 767px) {
   * {
-    transition: none !important;
-    animation: none !important;
-    animation-duration: 0s !important;
+    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease, fill 0.1s ease, stroke 0.1s ease, opacity 0.1s ease, box-shadow 0.1s ease, transform 0.1s ease !important;
+    animation-duration: 0.3s !important;
     animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
   }
   
-  /* Disable specific animation classes on mobile */
+  /* Faster specific animation classes on mobile */
   .animate-spin,
   .animate-pulse,
   .animate-bounce,
-  .animate-ping,
-  .animate-gradient-x,
-  .animate-logo-slide {
-    animation: none !important;
+  .animate-ping {
+    animation-duration: 0.5s !important;
   }
   
-  /* Disable transform animations on mobile */
-  [style*="transform"] {
-    transform: none !important;
+  .animate-gradient-x {
+    animation-duration: 8s !important;
+  }
+  
+  .animate-logo-slide {
+    animation-duration: 10s !important;
+  }
+  
+  .animate-scroll {
+    animation-duration: 15s !important;
   }
 }
 
@@ -277,6 +280,19 @@ html, body {
 
 .animate-logo-slide {
   animation: logo-slide 20s linear infinite;
+}
+
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll {
+  animation: scroll 30s linear infinite;
 }
 
 /* Performance optimized animations */
