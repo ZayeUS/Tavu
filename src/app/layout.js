@@ -4,6 +4,7 @@ import AuthStateProvider from "@/components/providers/AuthStateProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import NextTopLoader from 'nextjs-toploader';
+import { Analytics } from '@vercel/analytics/react';
 
 const inter = Inter({
   subsets: ["latin"],
@@ -45,6 +46,7 @@ export default function RootLayout({ children }) {
             </AuthStateProvider>
             <Toaster richColors />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

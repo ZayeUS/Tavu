@@ -149,8 +149,9 @@ export function useAnimationVariants() {
 }
 
 // Utility function to create mobile-aware motion props
-export function createMotionProps(variants, transition, hover, tap) {
-  const { getVariants, getTransition, getHover, getTap, shouldAnimate } = useAnimationVariants();
+// This function should be called from within a React component that uses the useAnimationVariants hook
+export function createMotionPropsFromVariants(variants, transition, hover, tap, animationUtils) {
+  const { getVariants, getTransition, getHover, getTap, shouldAnimate } = animationUtils;
   
   return {
     variants: getVariants(variants),
@@ -161,5 +162,16 @@ export function createMotionProps(variants, transition, hover, tap) {
     animate: shouldAnimate ? undefined : false,
     initial: shouldAnimate ? undefined : false,
     exit: shouldAnimate ? undefined : false
+  };
+}
+
+// Hook that combines useAnimationVariants with createMotionProps
+export function useMotionProps() {
+  const animationUtils = useAnimationVariants();
+  
+  return {
+    ...animationUtils,
+    createMotionProps: (variants, transition, hover, tap) => 
+      createMotionPropsFromVariants(variants, transition, hover, tap, animationUtils)
   };
 }
