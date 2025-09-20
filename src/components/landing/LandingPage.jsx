@@ -119,7 +119,7 @@ export function LandingPage() {
             Connecting Teams and Families Across the Globe
           </h2>
         </div>
-        <LogoSlider />
+        {!isMobile && <LogoSlider />}
       </SectionWrapper>
       
       {/* Features Section */}
@@ -448,10 +448,10 @@ export function LandingPage() {
       <SectionWrapper>
         <motion.div 
           className="text-center max-w-4xl mx-auto mb-16"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={isMobile ? false : { opacity: 0, y: 30 }}
+          whileInView={isMobile ? false : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          transition={isMobile ? {} : { type: "spring", stiffness: 400, damping: 25 }}
         >
           <h2 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
             Speak Any Language
@@ -489,10 +489,10 @@ export function LandingPage() {
         
         <motion.div 
           className="text-center mt-12"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={isMobile ? false : { opacity: 0, y: 20 }}
+          whileInView={isMobile ? false : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25, delay: 0.5 }}
+          transition={isMobile ? {} : { type: "spring", stiffness: 400, damping: 25, delay: 0.5 }}
         >
           <p className="text-muted-foreground">
             And many more languages coming soon...

@@ -7,32 +7,29 @@
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, fill 0.3s ease, stroke 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-/* Faster animations on mobile devices for better performance */
+/* Disable most animations on mobile for performance, keep only scrolling flag animation */
 @media (max-width: 767px) {
   * {
-    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease, fill 0.1s ease, stroke 0.1s ease, opacity 0.1s ease, box-shadow 0.1s ease, transform 0.1s ease !important;
-    animation-duration: 0.3s !important;
+    transition: none !important;
+    animation: none !important;
+    animation-duration: 0s !important;
     animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
   }
   
-  /* Faster specific animation classes on mobile */
+  /* Disable all animations except scrolling flags */
   .animate-spin,
   .animate-pulse,
   .animate-bounce,
-  .animate-ping {
-    animation-duration: 0.5s !important;
-  }
-  
-  .animate-gradient-x {
-    animation-duration: 8s !important;
-  }
-  
+  .animate-ping,
+  .animate-gradient-x,
   .animate-logo-slide {
-    animation-duration: 10s !important;
+    animation: none !important;
   }
   
-  .animate-scroll {
-    animation-duration: 6s !important;
+  /* Disable transform animations on mobile */
+  [style*="transform"] {
+    transform: none !important;
   }
 }
 
