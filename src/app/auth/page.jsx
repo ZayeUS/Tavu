@@ -21,6 +21,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
+import { Loading } from "@/components/ui/Loading";
 import { cn } from "@/lib/utils";
 
 const GoogleIcon = (props) => (
@@ -332,12 +333,7 @@ export default function AuthPage() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-              >
-                <Loader2 className="h-8 w-8 text-foreground" />
-              </motion.div>
+              <Loading text="Loading..." size="large" />
             </motion.div>
           </div>
         </MotionConfig>

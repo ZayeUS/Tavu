@@ -25,7 +25,7 @@ import { useMembers } from '@/lib/hooks/useMembers';
 import dynamic from 'next/dynamic';
 
 // Dynamically import the RecentActivityCard since it's not critical for initial render
-const RecentActivityCard = dynamic(() => import('./RecentActivityCard'), {
+const RecentActivityCard = dynamic(() => import('./RecentActivityCard').then(mod => ({ default: mod.RecentActivityCard })), {
   loading: () => <Skeleton className="h-32 w-full" />,
   ssr: false
 });

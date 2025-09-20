@@ -76,7 +76,7 @@ export function AppSidebar() {
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: 'auto' }}
                 exit={{ opacity: 0, width: 0 }}
-                transition={{ duration: 0.2, ease: 'easeInOut' }}
+                transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
               >
                 <span className="truncate font-semibold">BestTemplate</span>
                 <span className="truncate text-xs text-muted-foreground">Workspace</span>
@@ -96,7 +96,7 @@ export function AppSidebar() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.15, ease: 'easeInOut' }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
               >
                 <SidebarGroupLabel>Workspace</SidebarGroupLabel>
               </motion.div>
@@ -122,7 +122,7 @@ export function AppSidebar() {
                             initial={{ opacity: 0, width: 0 }}
                             animate={{ opacity: 1, width: 'auto' }}
                             exit={{ opacity: 0, width: 0 }}
-                            transition={{ duration: 0.15, ease: 'easeInOut' }}
+                            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
                           >
                             {item.label}
                           </motion.span>
@@ -145,7 +145,7 @@ export function AppSidebar() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.15, ease: 'easeInOut' }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1], delay: 0.15 }}
               >
                 <SidebarGroupLabel>Personal</SidebarGroupLabel>
               </motion.div>
@@ -171,7 +171,7 @@ export function AppSidebar() {
                             initial={{ opacity: 0, width: 0 }}
                             animate={{ opacity: 1, width: 'auto' }}
                             exit={{ opacity: 0, width: 0 }}
-                            transition={{ duration: 0.15, ease: 'easeInOut' }}
+                            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
                           >
                             {item.label}
                           </motion.span>
@@ -209,7 +209,7 @@ export function AppSidebar() {
                           initial={{ opacity: 0, width: 0 }}
                           animate={{ opacity: 1, width: 'auto' }}
                           exit={{ opacity: 0, width: 0 }}
-                          transition={{ duration: 0.15, ease: 'easeInOut' }}
+                          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
                         >
                           <span className="truncate font-semibold">{user?.full_name || 'User'}</span>
                           <span className="truncate text-xs text-muted-foreground">{user?.email}</span>
@@ -224,7 +224,7 @@ export function AppSidebar() {
                           initial={{ opacity: 0, width: 0 }}
                           animate={{ opacity: 1, width: 'auto' }}
                           exit={{ opacity: 0, width: 0 }}
-                          transition={{ duration: 0.15, ease: 'easeInOut' }}
+                          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
                         >
                           <ChevronRight className="size-4" />
                         </motion.div>

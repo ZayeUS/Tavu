@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
+import { Loading } from '@/components/ui/Loading';
 import { toast } from 'sonner';
 import { Loader2, Camera, LogOut, CheckCircle, User, Building } from 'lucide-react';
 import useUserStore from '@/lib/stores/useUserStore';
@@ -164,7 +165,7 @@ export default function OnboardingPage() {
   if (isLoading || !user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <Loading text="Loading..." size="large" />
       </div>
     );
   }
@@ -294,7 +295,7 @@ export default function OnboardingPage() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.6 }}
               >
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                <Loading text="Redirecting..." size="default" />
               </motion.div>
             </motion.div>
           </motion.div>
