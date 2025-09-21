@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { CheckCircle, Globe, Copy, Share2, Users, ArrowLeft, MessageCircle, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -15,11 +15,12 @@ import { getMessageForLanguage } from '@/lib/translation';
 import { LANGUAGE_NAMES } from '@/lib/languages';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { usePerformanceOptimizations } from '@/hooks/use-performance-optimizations';
 import { toast } from 'sonner';
 
 // No mock chat data - only guest chats
 
-export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat }) {
+export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat }) {
   const [message, setMessage] = useState('');
   const [guestMessages, setGuestMessages] = useState([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
@@ -29,16 +30,16 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
   const isMobile = useIsMobile();
+  const { createScrollHandler, performanceSettings } = usePerformanceOptimizations();
 
-  // Copy link function with animation
-  const handleCopyLink = async () => {
+  // Copy link function with animation - optimized with useCallback
+  const handleCopyLink = useCallback(async () => {
     if (selectedConversation?.url) {
       try {
         await navigator.clipboard.writeText(selectedConversation.url);
         setCopySuccess(true);
         setTimeout(() => setCopySuccess(false), 2000);
       } catch (err) {
-        console.error('Failed to copy link:', err);
         // Fallback for older browsers
         const textArea = document.createElement('textarea');
         textArea.value = selectedConversation.url;
@@ -50,7 +51,7 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
         setTimeout(() => setCopySuccess(false), 2000);
       }
     }
-  };
+  }, [selectedConversation?.url]);
 
   // No mock chat data - only guest chats
 
@@ -139,27 +140,27 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
     }
   }, [selectedConversation]);
 
-  // Auto-scroll to bottom when new messages arrive
+  // Optimized auto-scroll to bottom when new messages arrive
+  const scrollToBottom = useCallback(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ 
+        behavior: isMobile ? 'auto' : 'smooth',
+        block: 'end'
+      });
+    }
+  }, [isMobile]);
+
+  const throttledScrollToBottom = useMemo(
+    () => createScrollHandler(scrollToBottom, 100),
+    [scrollToBottom, createScrollHandler]
+  );
+
   useEffect(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ 
-        behavior: 'smooth',
-        block: 'end'
-      });
-    }
-  }, [guestMessages]);
+    throttledScrollToBottom();
+  }, [guestMessages, throttledScrollToBottom]);
 
-  // Smooth scroll to bottom function
-  const scrollToBottom = () => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ 
-        behavior: 'smooth',
-        block: 'end'
-      });
-    }
-  };
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = useCallback(async () => {
     if (message.trim()) {
       if (selectedConversation?.isGuestChat && selectedConversation.guestChatId && user) {
         // Send message to guest chat
@@ -264,14 +265,14 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
         setMessage('');
       }
     }
-  };
+  }, [message, selectedConversation, user, scrollToBottom]);
 
-  const handleKeyPress = (e) => {
+  const handleKeyPress = useCallback((e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
-  };
+  }, [handleSendMessage]);
 
   if (!selectedConversation) {
     return (
@@ -660,4 +661,4 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
       </motion.div>
     </div>
   );
-}
+});

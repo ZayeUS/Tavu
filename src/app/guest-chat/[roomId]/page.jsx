@@ -36,18 +36,15 @@ export default function GuestChatPage() {
     
     // Auto-join if guest has joined this room before
     if (hasJoinedThisRoom && savedName && savedLanguage) {
-      console.log('Guest has joined this room before, auto-joining...');
       // We'll handle auto-join after user authentication
     }
   }, [params.roomId]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      console.log('Auth state changed:', firebaseUser);
       if (firebaseUser) {
         setUser(firebaseUser);
         // Fetch room data for any authenticated user (anonymous or regular)
-        console.log('User detected, fetching room data...');
         await fetchRoomData();
         
         // Check if guest should auto-join
@@ -56,7 +53,6 @@ export default function GuestChatPage() {
         const savedLanguage = localStorage.getItem('guestLanguage');
         
         if (hasJoinedThisRoom && savedName && savedLanguage) {
-          console.log('Auto-joining guest to chat...');
           try {
             await addGuestToChat(params.roomId, firebaseUser.uid);
             
@@ -72,7 +68,6 @@ export default function GuestChatPage() {
                   language: savedLanguage
                 })
               });
-              console.log('Successfully added guest language to room (auto-join)');
             } catch (langError) {
               console.error('Error adding language to room (auto-join):', langError);
             }
@@ -84,7 +79,6 @@ export default function GuestChatPage() {
         }
       } else {
         // No user, try to sign in anonymously
-        console.log('No user detected, signing in as guest...');
         try {
           await signInAsGuest();
         } catch (error) {
@@ -125,7 +119,6 @@ export default function GuestChatPage() {
   };
 
   const handleJoinChat = async () => {
-    console.log('Join chat clicked:', { guestName, selectedLanguage, user });
     
     if (guestName.trim() && selectedLanguage) {
       if (!user) {
@@ -141,7 +134,6 @@ export default function GuestChatPage() {
       localStorage.setItem('guestLanguage', selectedLanguage);
       localStorage.setItem(`joinedRoom_${params.roomId}`, 'true');
       
-      console.log('Adding guest to chat:', params.roomId, user.uid);
       try {
         // Add the guest to the chat in Firestore
         const result = await addGuestToChat(params.roomId, user.uid);
@@ -158,13 +150,11 @@ export default function GuestChatPage() {
               language: selectedLanguage
             })
           });
-          console.log('Successfully added guest language to room');
         } catch (langError) {
           console.error('Error adding language to room:', langError);
           // Don't fail the join process if language addition fails
         }
         
-        console.log('Successfully added guest to chat, showing chat...');
         setShowChat(true);
       } catch (error) {
         console.error('Error joining chat:', error);

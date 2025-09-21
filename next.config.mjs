@@ -13,6 +13,10 @@ const nextConfig = {
         serverComponentsExternalPackages: ['firebase-admin'],
         // Optimize bundle
         bundlePagesRouterDependencies: true,
+        // Additional mobile optimizations
+        optimizeServerReact: true,
+        // Enable React 18 features
+        reactStrictMode: true,
     },
     images: {
         formats: ['image/webp', 'image/avif'],
@@ -53,9 +57,35 @@ const nextConfig = {
                         chunks: 'all',
                         enforce: true,
                     },
+                    // Separate chunk for Firebase (large library)
+                    firebase: {
+                        test: /[\\/]node_modules[\\/](firebase|@firebase)[\\/]/,
+                        name: 'firebase',
+                        chunks: 'all',
+                        priority: 10,
+                    },
+                    // Separate chunk for Framer Motion
+                    framerMotion: {
+                        test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
+                        name: 'framer-motion',
+                        chunks: 'all',
+                        priority: 10,
+                    },
                 },
             };
+            
+            // Additional mobile optimizations
+            config.optimization.usedExports = true;
+            config.optimization.sideEffects = false;
         }
+        
+        // Mobile-specific optimizations
+        config.resolve.alias = {
+            ...config.resolve.alias,
+            // Use lighter alternatives for mobile
+            'framer-motion': dev ? 'framer-motion' : 'framer-motion/dist/framer-motion.min.js',
+        };
+        
         return config;
     },
 };

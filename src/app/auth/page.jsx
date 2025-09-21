@@ -84,7 +84,6 @@ export default function AuthPage() {
 
   const handleSignUp = async (e) => {
     e.preventDefault();
-    console.log('Sign up form submitted'); // Debug log
     setError('');
     setSuccess('');
     if (!password) {
@@ -92,10 +91,8 @@ export default function AuthPage() {
       return;
     }
     try {
-      console.log('Creating user with email:', email); // Debug log
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-      console.log('User created, calling API:', user.uid); // Debug log
       const response = await fetch('/api/auth/sign-up', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -115,7 +112,6 @@ export default function AuthPage() {
       useUserStore.setState({ user: userProfile, isLoading: false, authReady: true });
       setSuccess('Account created successfully!');
     } catch (error) {
-        console.error('Sign up error:', error); // Debug log
         if (error.code === 'auth/email-already-in-use') setError('This email is already in use.');
         else if (error.message.includes('backend')) setError(error.message);
         else setError('Failed to create an account. Please try again.');
@@ -124,17 +120,13 @@ export default function AuthPage() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    console.log('Login form submitted'); // Debug log
     setLoginError('');
     setIsLoggingIn(true);
     try {
-      console.log('Signing in with email:', loginEmail); // Debug log
       const userCredential = await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
-      console.log('User signed in, fetching user data:', userCredential.user.uid); // Debug log
       // Wait for user data to be fetched before hiding spinner
       await fetchUser(userCredential.user.uid);
     } catch (error) {
-        console.error('Login error:', error); // Debug log
         if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
             setLoginError('Invalid email or password.');
         } else {
@@ -724,7 +716,6 @@ export default function AuthPage() {
                           className="w-full h-11 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200" 
                           disabled={isLoggingIn}
                           onClick={(e) => {
-                            console.log('Login button clicked');
                             e.preventDefault();
                             handleLogin(e);
                           }}
@@ -991,7 +982,6 @@ export default function AuthPage() {
                           type="submit" 
                           className="w-full h-11 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200"
                           onClick={(e) => {
-                            console.log('Sign up button clicked');
                             e.preventDefault();
                             handleSignUp(e);
                           }}

@@ -179,10 +179,8 @@ export default function ConnectionsPage() {
 
   const startConversation = async (recipientId) => {
     try {
-      console.log('Starting conversation with recipientId:', recipientId);
       const token = await auth.currentUser.getIdToken();
       const requestBody = { recipientId: recipientId };
-      console.log('Request body:', requestBody);
       
       const response = await fetch('/api/conversations/create', {
         method: 'POST',
@@ -194,8 +192,6 @@ export default function ConnectionsPage() {
       });
 
       const data = await response.json();
-      console.log('Response status:', response.status);
-      console.log('Response data:', data);
 
       if (response.ok) {
         // Navigate to the conversation

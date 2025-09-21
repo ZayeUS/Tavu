@@ -10,7 +10,6 @@ let avatarCache = new Map();
 // Function to clear the cache, can be called from other components
 export const clearAvatarCache = () => {
   avatarCache.clear();
-  console.log('Avatar cache cleared');
 };
 
 export function SecureAvatar({ avatarKey, fallbackText, ...props }) {

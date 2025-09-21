@@ -62,7 +62,6 @@ export async function POST(req) {
     const { invitationId } = await req.json();
   
     // This is a placeholder for the email sending logic
-    console.log(`Resending invitation for ID: ${invitationId}`);
   
     return NextResponse.json({ message: 'Invitation resent successfully' });
   }

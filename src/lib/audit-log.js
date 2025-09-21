@@ -20,7 +20,6 @@ export async function createAuditLog({ actorId, actorEmail, organizationId, acti
     );
   } catch (error)
     {
-    console.error('Failed to create audit log:', error);
     // Depending on the application's requirements, you might want to re-throw the error
     // or handle it in a different way. For now, we'll just log it.
   } finally {

@@ -10,10 +10,8 @@ export async function POST(request) {
   try {
     const { message, fromLanguage, toLanguages } = await request.json();
 
-    console.log('Translation API called with:', { message, fromLanguage, toLanguages });
 
     if (!message || !fromLanguage || !toLanguages || !Array.isArray(toLanguages)) {
-      console.error('Invalid request parameters:', { message, fromLanguage, toLanguages });
       return NextResponse.json(
         { error: 'Message, fromLanguage, and toLanguages array are required' },
         { status: 400 }
@@ -22,7 +20,6 @@ export async function POST(request) {
 
     // If no translation needed (same language or empty array)
     if (toLanguages.length === 0 || toLanguages.every(lang => lang === fromLanguage)) {
-      console.log('No translation needed - same language or empty array');
       return NextResponse.json({
         success: true,
         translations: {}
@@ -62,7 +59,6 @@ export async function POST(request) {
           const translatedText = response.choices[0]?.message?.content?.trim();
           return { language: targetLanguage, translation: translatedText };
         } catch (error) {
-          console.error(`Translation error for ${targetLanguage}:`, error);
           return { language: targetLanguage, translation: message }; // Fallback to original
         }
       });
@@ -75,7 +71,6 @@ export async function POST(request) {
       translations[language] = translation;
     });
 
-    console.log('Translation completed:', translations);
 
     return NextResponse.json({
       success: true,
@@ -83,7 +78,6 @@ export async function POST(request) {
     });
 
   } catch (error) {
-    console.error('Translation API error:', error);
     return NextResponse.json(
       { error: 'Translation failed' },
       { status: 500 }

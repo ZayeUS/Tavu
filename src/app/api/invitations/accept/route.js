@@ -87,7 +87,6 @@ export async function POST(req) {
     if (firebaseUid) {
       try {
         await authAdmin.deleteUser(firebaseUid);
-        console.log(`Cleaned up Firebase user ${firebaseUid} after transaction failure.`);
       } catch (cleanupError) {
         console.error(`Failed to clean up Firebase user ${firebaseUid}:`, cleanupError);
       }

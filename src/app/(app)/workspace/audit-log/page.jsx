@@ -58,7 +58,6 @@ export default function AuditLogPage() {
         const data = await response.json();
         setLogs(data);
       } catch (error) {
-        console.error(error);
       } finally {
         setLoading(false);
       }

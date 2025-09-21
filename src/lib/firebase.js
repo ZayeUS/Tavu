@@ -150,14 +150,12 @@ export const addGuestToChat = async (chatId, guestUid) => {
       
       // Check if guest is already in the chat
       if (currentGuestUids.includes(guestUid)) {
-        console.log('Guest already in chat:', guestUid);
         return { success: true, alreadyJoined: true };
       }
       
       // Check participant limit (4 participants max including host)
       const totalParticipants = currentGuestUids.length + 1; // +1 for host
       if (totalParticipants >= 4) {
-        console.log('Chat is full - maximum 4 participants allowed');
         throw new Error('Chat is full. Maximum 4 participants allowed.');
       }
       
@@ -166,7 +164,6 @@ export const addGuestToChat = async (chatId, guestUid) => {
       await updateDoc(chatRef, {
         guestUids: updatedGuestUids
       });
-      console.log('Added guest to chat:', guestUid);
       return { success: true, participantCount: updatedGuestUids.length + 1 };
     } else {
       // If the chat document doesn't exist, create it
@@ -179,7 +176,6 @@ export const addGuestToChat = async (chatId, guestUid) => {
         createdAt: serverTimestamp(),
         isActive: true
       });
-      console.log('Created new chat document for guest:', guestUid);
       return { success: true, participantCount: 2 }; // host + 1 guest
     }
   } catch (error) {
@@ -257,9 +253,7 @@ export const sendGroupMessage = async (groupId, senderId, content, senderLanguag
     // Translate the message if there are target languages
     let translations = {};
     if (targetLanguagesArray.length > 0) {
-      console.log('Translating group message to languages:', targetLanguagesArray);
       translations = await translateMessage(content, senderLanguage, targetLanguagesArray);
-      console.log('Group message translation result:', translations);
     }
     
     const messageData = {

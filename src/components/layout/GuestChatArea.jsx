@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, MessageCircle, Users, Globe, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,11 +11,12 @@ import { sendGuestMessage, subscribeToGuestMessages, getChatParticipantCount, su
 import { getMessageForLanguage } from '@/lib/translation';
 import { LANGUAGE_NAMES } from '@/lib/languages';
 import { cn } from '@/lib/utils';
+import { usePerformanceOptimizations } from '@/hooks/use-performance-optimizations';
 import { toast } from 'sonner';
 
 // No mock messages - only real messages from Firebase
 
-export function GuestChatArea({ roomId, guestName, language, user }) {
+export const GuestChatArea = memo(function GuestChatArea({ roomId, guestName, language, user }) {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -24,16 +25,24 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
   const [isTranslating, setIsTranslating] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const { createScrollHandler, isMobile } = usePerformanceOptimizations();
 
   // Debug logging
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ 
+      behavior: isMobile ? "auto" : "smooth" 
+    });
+  }, [isMobile]);
+
+  const throttledScrollToBottom = useMemo(
+    () => createScrollHandler(scrollToBottom, 100),
+    [scrollToBottom, createScrollHandler]
+  );
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    throttledScrollToBottom();
+  }, [messages, throttledScrollToBottom]);
 
   useEffect(() => {
     // Focus on input when component mounts
@@ -82,7 +91,7 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
     return () => unsubscribe();
   }, [roomId]);
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = useCallback(async () => {
     if (!newMessage.trim() || !user) return;
 
     const messageContent = newMessage.trim();
@@ -138,14 +147,14 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
     } finally {
       setIsTranslating(false);
     }
-  };
+  }, [newMessage, user, roomId, guestName, language]);
 
-  const handleKeyPress = (e) => {
+  const handleKeyPress = useCallback((e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
-  };
+  }, [handleSendMessage]);
 
   const formatTime = (timestamp) => {
     if (timestamp instanceof Date) {
@@ -410,4 +419,4 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
       </motion.div>
     </div>
   );
-}
+});

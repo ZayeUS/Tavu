@@ -24,7 +24,6 @@ export const createChatDocumentAdmin = async (chatId, hostUid, chatName) => {
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       isActive: true
     });
-    console.log('Chat document created successfully:', chatId);
   } catch (error) {
     console.error('Error creating chat document:', error);
     throw error;
