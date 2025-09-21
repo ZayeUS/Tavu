@@ -16,15 +16,26 @@ export const getParticipantLanguages = (messages) => {
 
 // Get target languages for translation (all languages except sender's)
 export const getTargetLanguages = (senderLanguage, allLanguages) => {
-  return allLanguages.filter(lang => lang !== senderLanguage);
+  // Normalize language codes (e.g., 'en-US' -> 'en', 'es-MX' -> 'es')
+  const normalizeLanguage = (lang) => {
+    if (!lang) return lang;
+    return lang.split('-')[0].toLowerCase();
+  };
+  
+  const normalizedSenderLanguage = normalizeLanguage(senderLanguage);
+  
+  return allLanguages.filter(lang => {
+    const normalizedLang = normalizeLanguage(lang);
+    return normalizedLang !== normalizedSenderLanguage;
+  });
 };
 
 // Translate a message using the API
 export const translateMessage = async (message, fromLanguage, toLanguages) => {
-  console.log('translateMessage called with:', { message, fromLanguage, toLanguages });
-  
   try {
-    const response = await fetch('/api/translate', {
+    const apiUrl = typeof window !== 'undefined' ? '/api/translate' : `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/translate`;
+    
+    const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -38,12 +49,19 @@ export const translateMessage = async (message, fromLanguage, toLanguages) => {
 
     if (!response.ok) {
       console.error('Translation API failed with status:', response.status);
-      throw new Error('Translation API failed');
+      const errorText = await response.text();
+      console.error('Translation API error response:', errorText);
+      throw new Error(`Translation API failed: ${response.status}`);
     }
 
     const data = await response.json();
-    console.log('Translation API response:', data);
-    return data.translations;
+    
+    if (!data.success) {
+      console.error('Translation API returned error:', data.error);
+      return {};
+    }
+    
+    return data.translations || {};
   } catch (error) {
     console.error('Translation error:', error);
     // Return empty translations as fallback
@@ -53,17 +71,17 @@ export const translateMessage = async (message, fromLanguage, toLanguages) => {
 
 // Get the appropriate message content for a user's language
 export const getMessageForLanguage = (message, userLanguage) => {
-  console.log('getMessageForLanguage called with:', { 
-    messageId: message.id, 
-    originalLanguage: message.originalLanguage, 
-    userLanguage, 
-    hasTranslations: !!message.translations,
-    translations: message.translations 
-  });
+  // Normalize language codes for comparison
+  const normalizeLanguage = (lang) => {
+    if (!lang) return lang;
+    return lang.split('-')[0].toLowerCase();
+  };
+  
+  const normalizedOriginalLanguage = normalizeLanguage(message.originalLanguage);
+  const normalizedUserLanguage = normalizeLanguage(userLanguage);
   
   // If user's language matches original, return original
-  if (message.originalLanguage === userLanguage) {
-    console.log('Returning original content (same language)');
+  if (normalizedOriginalLanguage === normalizedUserLanguage) {
     return {
       content: message.content,
       isTranslated: false,
@@ -73,7 +91,6 @@ export const getMessageForLanguage = (message, userLanguage) => {
   
   // If translation exists for user's language, return it
   if (message.translations && message.translations[userLanguage]) {
-    console.log('Returning translated content:', message.translations[userLanguage]);
     return {
       content: message.translations[userLanguage],
       isTranslated: true,
@@ -81,8 +98,21 @@ export const getMessageForLanguage = (message, userLanguage) => {
     };
   }
   
+  // Try to find a translation with normalized language matching
+  if (message.translations) {
+    for (const [translationKey, translationContent] of Object.entries(message.translations)) {
+      const normalizedTranslationKey = normalizeLanguage(translationKey);
+      if (normalizedTranslationKey === normalizedUserLanguage) {
+        return {
+          content: translationContent,
+          isTranslated: true,
+          originalLanguage: message.originalLanguage
+        };
+      }
+    }
+  }
+  
   // Fallback to original content
-  console.log('Fallback to original content (no translation found)');
   return {
     content: message.content,
     isTranslated: false,

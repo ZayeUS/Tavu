@@ -26,14 +26,14 @@ const businessNavItems = [
 
 const menuVariants = {
   hidden: { x: '-100%' },
-  visible: { x: 0, transition: { duration: 0.3, ease: 'easeInOut' } },
-  exit: { x: '-100%', transition: { duration: 0.2, ease: 'easeInOut' } },
+  visible: { x: 0, transition: { duration: 0.2, ease: 'easeOut' } },
+  exit: { x: '-100%', transition: { duration: 0.15, ease: 'easeIn' } },
 };
 
 const overlayVariants = {
   hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.3, ease: 'easeInOut' } },
-  exit: { opacity: 0, transition: { duration: 0.2, ease: 'easeInOut' } },
+  visible: { opacity: 1, transition: { duration: 0.2, ease: 'easeOut' } },
+  exit: { opacity: 0, transition: { duration: 0.15, ease: 'easeIn' } },
 };
 
 export function MobileHeader() {

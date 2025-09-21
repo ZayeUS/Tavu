@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { ConnectionsSection } from './ConnectionsSection';
 import { CreateGroupDialog } from '@/components/dialogs/CreateGroupDialog';
 import { auth } from '@/lib/firebase';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 // No mock conversations - only temporary guest chats
 
@@ -25,6 +26,7 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
   const [loadingGroups, setLoadingGroups] = useState(true);
   const [showCreateGroupDialog, setShowCreateGroupDialog] = useState(false);
   const user = useUserStore(state => state.user);
+  const isMobile = useIsMobile();
 
   // Fetch guest chats and groups when user is available
   useEffect(() => {
@@ -89,30 +91,30 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
   return (
     <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg">
       {/* Header with Create Button */}
-      <div className="p-6 border-b border-border/30 space-y-4">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5">
-              <MessageCircle className="h-5 w-5 text-primary" />
+      <div className="p-4 border-b border-border/20 space-y-3">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-md bg-gradient-to-br from-primary/10 to-primary/5">
+              <MessageCircle className="h-4 w-4 text-primary" />
             </div>
-            <h2 className="font-bold text-xl text-foreground">Conversations</h2>
+            <h2 className="font-semibold text-lg text-foreground">Conversations</h2>
           </div>
           <div className="flex gap-2">
             <Button
               onClick={() => setShowCreateGroupDialog(true)}
               size="sm"
               variant="outline"
-              className="gap-2 hover:bg-blue-50 hover:border-blue-200 dark:hover:bg-blue-900/20 dark:hover:border-blue-800"
+              className="gap-1.5 text-xs hover:bg-blue-50 hover:border-blue-200 dark:hover:bg-blue-900/20 dark:hover:border-blue-800"
             >
-              <UserPlus className="h-4 w-4" />
+              <UserPlus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Group</span>
             </Button>
             <Button
               onClick={onCreateGuestChat}
               size="sm"
-              className="gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
+              className="gap-1.5 text-xs bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
             >
-              <MessageCircle className="h-4 w-4" />
+              <MessageCircle className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Guest Chat</span>
               <span className="sm:hidden">New</span>
             </Button>
@@ -120,48 +122,31 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
         </div>
         
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             placeholder="Search conversations..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-12 pr-12 h-11 bg-background/30 border-border/30 rounded-xl focus:bg-background/50 focus:border-primary/30 transition-all duration-200"
+            className="pl-10 pr-10 h-9 bg-background/20 border-border/20 rounded-lg focus:bg-background/30 focus:border-primary/20 transition-all duration-200 text-sm"
           />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0 hover:bg-muted/50"
-          >
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
         </div>
       </div>
 
       {/* Conversations List */}
       <div className="flex-1 overflow-y-auto p-4">
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* Personal Section */}
           <div>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 rounded-lg bg-primary/10">
-                <Users className="h-4 w-4 text-primary" />
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-1.5 rounded-md bg-primary/10">
+                <Users className="h-3.5 w-3.5 text-primary" />
               </div>
-              <h3 className="text-base font-semibold text-foreground">Personal</h3>
+              <h3 className="text-sm font-medium text-foreground">Personal</h3>
             </div>
             
             {/* Groups within Personal */}
             {filteredGroups.length > 0 && (
               <div className="ml-4">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-1 h-4 bg-gradient-to-b from-blue-500 to-blue-600 rounded-full"></div>
-                    <h4 className="text-sm font-medium text-muted-foreground">Groups</h4>
-                    <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-                      {filteredGroups.length}
-                    </Badge>
-                  </div>
-                  <div className="flex-1 h-px bg-border/30 ml-2"></div>
-                </div>
                 <PaginatedList
                   items={filteredGroups}
                   itemsPerPage={5}
@@ -199,16 +184,6 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
             {/* Guest Chats within Personal */}
             {filteredGuestChats.length > 0 && (
               <div className="ml-4">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-1 h-4 bg-gradient-to-b from-green-500 to-green-600 rounded-full"></div>
-                    <h4 className="text-sm font-medium text-muted-foreground">Guest Chats</h4>
-                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
-                      {filteredGuestChats.length}
-                    </Badge>
-                  </div>
-                  <div className="flex-1 h-px bg-border/30 ml-2"></div>
-                </div>
                 <PaginatedList
                   items={filteredGuestChats}
                   itemsPerPage={5}
@@ -246,11 +221,11 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
 
           {/* Connections Section */}
           <div>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 rounded-lg bg-purple-500/10">
-                <Users className="h-4 w-4 text-purple-600" />
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-1.5 rounded-md bg-purple-500/10">
+                <Users className="h-3.5 w-3.5 text-purple-600" />
               </div>
-              <h3 className="text-base font-semibold text-foreground">Connections</h3>
+              <h3 className="text-sm font-medium text-foreground">Connections</h3>
             </div>
             <div className="ml-4">
               <ConnectionsSection onStartConversation={onStartConversation} />
@@ -259,35 +234,25 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
 
           {/* Workspaces Section (Coming Soon) */}
           <div>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 rounded-lg bg-orange-500/10">
-                <Building2 className="h-4 w-4 text-orange-600" />
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-1.5 rounded-md bg-orange-500/10">
+                <Building2 className="h-3.5 w-3.5 text-orange-600" />
               </div>
-              <h3 className="text-base font-semibold text-foreground">Workspaces</h3>
+              <h3 className="text-sm font-medium text-foreground">Workspaces</h3>
             </div>
             
             <div className="ml-4">
               <motion.div
-                className="flex items-center gap-4 p-4 rounded-xl cursor-not-allowed opacity-60 transition-all duration-300 border border-border/20 bg-background/20"
-                whileHover={{ scale: 1.01 }}
+                className="flex items-center gap-2 p-2 rounded-md cursor-not-allowed opacity-50 transition-all duration-300 border border-border/10 bg-background/10"
+                whileHover={{ scale: 1.005 }}
                 transition={{ type: "spring", stiffness: 400, damping: 25 }}
               >
-                <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-lg">
-                  <Plus className="h-6 w-6 text-white" />
+                <div className="h-6 w-6 rounded-md bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
+                  <Plus className="h-3 w-3 text-white" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-semibold text-muted-foreground">
-                      Create a Workspace
-                    </span>
-                    <Badge variant="secondary" className="text-xs bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
-                      Coming Soon
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Organize team conversations and collaborate
-                  </p>
-                </div>
+                <span className="text-xs text-muted-foreground">
+                  Create Workspace
+                </span>
               </motion.div>
             </div>
           </div>
@@ -296,18 +261,22 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
           {(loadingGuestChats || loadingGroups) && (
             <div className="flex flex-col items-center justify-center h-64 text-center p-6">
               <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
+                initial={isMobile ? { opacity: 1 } : { scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
+                transition={isMobile ? { duration: 0 } : { duration: 0.5, ease: "easeOut" }}
                 className="text-muted-foreground"
               >
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  >
+                  {isMobile ? (
                     <MessageCircle className="h-8 w-8 text-primary/60" />
-                  </motion.div>
+                  ) : (
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    >
+                      <MessageCircle className="h-8 w-8 text-primary/60" />
+                    </motion.div>
+                  )}
                 </div>
                 <h3 className="text-lg font-medium mb-2 text-foreground">
                   Loading conversations...
@@ -323,9 +292,9 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
           {!loadingGuestChats && !loadingGroups && filteredGuestChats.length === 0 && filteredGroups.length === 0 && (
             <div className="flex flex-col items-center justify-center h-64 text-center p-6">
               <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
+                initial={isMobile ? { opacity: 1 } : { scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
+                transition={isMobile ? { duration: 0 } : { duration: 0.5, ease: "easeOut" }}
                 className="text-muted-foreground"
               >
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">

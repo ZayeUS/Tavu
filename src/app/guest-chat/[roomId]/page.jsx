@@ -22,6 +22,8 @@ export default function GuestChatPage() {
   const [selectedLanguage, setSelectedLanguage] = useState('en');
   const [showChat, setShowChat] = useState(false);
   const [roomData, setRoomData] = useState(null);
+  const [joinError, setJoinError] = useState('');
+  const [isJoining, setIsJoining] = useState(false);
 
   // Load saved guest preferences from localStorage
   useEffect(() => {
@@ -57,6 +59,24 @@ export default function GuestChatPage() {
           console.log('Auto-joining guest to chat...');
           try {
             await addGuestToChat(params.roomId, firebaseUser.uid);
+            
+            // Add the guest's language to the room
+            try {
+              await fetch('/api/guest-chat/add-language', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  roomId: params.roomId,
+                  language: savedLanguage
+                })
+              });
+              console.log('Successfully added guest language to room (auto-join)');
+            } catch (langError) {
+              console.error('Error adding language to room (auto-join):', langError);
+            }
+            
             setShowChat(true);
           } catch (error) {
             console.error('Error auto-joining chat:', error);
@@ -113,6 +133,9 @@ export default function GuestChatPage() {
         return;
       }
       
+      setIsJoining(true);
+      setJoinError('');
+      
       // Save guest preferences to localStorage for future visits
       localStorage.setItem('guestName', guestName.trim());
       localStorage.setItem('guestLanguage', selectedLanguage);
@@ -121,14 +144,38 @@ export default function GuestChatPage() {
       console.log('Adding guest to chat:', params.roomId, user.uid);
       try {
         // Add the guest to the chat in Firestore
-        await addGuestToChat(params.roomId, user.uid);
+        const result = await addGuestToChat(params.roomId, user.uid);
+        
+        // Add the guest's language to the room
+        try {
+          await fetch('/api/guest-chat/add-language', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              roomId: params.roomId,
+              language: selectedLanguage
+            })
+          });
+          console.log('Successfully added guest language to room');
+        } catch (langError) {
+          console.error('Error adding language to room:', langError);
+          // Don't fail the join process if language addition fails
+        }
+        
         console.log('Successfully added guest to chat, showing chat...');
         setShowChat(true);
       } catch (error) {
         console.error('Error joining chat:', error);
-        // Still show chat even if adding to guest list fails
-        console.log('Continuing to show chat despite error...');
-        setShowChat(true);
+        if (error.message.includes('Chat is full')) {
+          setJoinError('This chat is full. Maximum 4 participants allowed.');
+        } else {
+          setJoinError('Failed to join chat. Please try again.');
+        }
+        // Don't show chat if there's an error
+      } finally {
+        setIsJoining(false);
       }
     }
   };
@@ -304,17 +351,39 @@ export default function GuestChatPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}
+              className="space-y-3"
             >
               <Button
                 onClick={handleJoinChat}
-                disabled={!guestName.trim() || !selectedLanguage}
+                disabled={!guestName.trim() || !selectedLanguage || isJoining}
                 className="w-full gap-2"
                 size="lg"
               >
-                <Users className="w-4 h-4" />
-                Join Chat
-                <ArrowRight className="w-4 h-4" />
+                {isJoining ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                    Joining...
+                  </>
+                ) : (
+                  <>
+                    <Users className="w-4 h-4" />
+                    Join Chat
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </Button>
+              
+              {joinError && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg"
+                >
+                  <p className="text-sm text-red-600 dark:text-red-400 text-center">
+                    {joinError}
+                  </p>
+                </motion.div>
+              )}
             </motion.div>
 
             {/* Privacy Notice */}

@@ -47,6 +47,7 @@ CREATE TABLE guest_chat_rooms (
     name VARCHAR(255) NOT NULL,
     host_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     is_active BOOLEAN DEFAULT TRUE,
+    languages JSONB DEFAULT '[]'::jsonb, -- Array of language codes for all participants
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { Button } from './button';
@@ -16,7 +16,7 @@ export function Pagination({
 }) {
   const [isAnimating, setIsAnimating] = useState(false);
 
-  const handlePageChange = (page) => {
+  const handlePageChange = useCallback((page) => {
     if (page === currentPage || page < 1 || page > totalPages || isAnimating) return;
     
     setIsAnimating(true);
@@ -24,9 +24,9 @@ export function Pagination({
     
     // Reset animation state after transition
     setTimeout(() => setIsAnimating(false), 300);
-  };
+  }, [currentPage, totalPages, isAnimating, onPageChange]);
 
-  const getVisiblePages = () => {
+  const visiblePages = useMemo(() => {
     const delta = 2;
     const range = [];
     const rangeWithDots = [];
@@ -50,7 +50,7 @@ export function Pagination({
     }
 
     return rangeWithDots;
-  };
+  }, [currentPage, totalPages]);
 
   if (totalPages <= 1) return null;
 
@@ -81,7 +81,7 @@ export function Pagination({
 
         {/* Page Numbers */}
         <div className="flex items-center gap-1">
-          {getVisiblePages().map((page, index) => (
+          {visiblePages.map((page, index) => (
             <div key={index}>
               {page === '...' ? (
                 <div className="h-8 w-8 flex items-center justify-center">
@@ -122,7 +122,7 @@ export function Pagination({
   );
 }
 
-export function PaginatedList({ 
+export const PaginatedList = React.memo(function PaginatedList({ 
   items, 
   itemsPerPage = 5, 
   renderItem, 
@@ -132,10 +132,10 @@ export function PaginatedList({
 }) {
   const [currentPage, setCurrentPage] = useState(1);
   
-  const totalPages = Math.ceil(items.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentItems = items.slice(startIndex, endIndex);
+  const totalPages = useMemo(() => Math.ceil(items.length / itemsPerPage), [items.length, itemsPerPage]);
+  const startIndex = useMemo(() => (currentPage - 1) * itemsPerPage, [currentPage, itemsPerPage]);
+  const endIndex = useMemo(() => startIndex + itemsPerPage, [startIndex, itemsPerPage]);
+  const currentItems = useMemo(() => items.slice(startIndex, endIndex), [items, startIndex, endIndex]);
 
   // Reset to page 1 when items change
   React.useEffect(() => {
@@ -196,4 +196,4 @@ export function PaginatedList({
       )}
     </div>
   );
-}
+});

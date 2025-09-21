@@ -52,12 +52,28 @@ export async function POST(request) {
     const chatId = generateRoomId();
     const now = new Date();
 
+    // Get host user's preferred language
+    const hostUserResult = await pool.query(
+      'SELECT preferred_language FROM users WHERE id = $1',
+      [hostUserId]
+    );
+
+    if (hostUserResult.rows.length === 0) {
+      return NextResponse.json(
+        { error: 'Host user not found' },
+        { status: 404 }
+      );
+    }
+
+    const hostLanguage = hostUserResult.rows[0].preferred_language || 'en';
+    const initialLanguages = [hostLanguage];
+
     // Create the guest chat room in PostgreSQL for metadata
     const result = await pool.query(
-      `INSERT INTO guest_chat_rooms (id, name, host_user_id, created_at, is_active)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO guest_chat_rooms (id, name, host_user_id, languages, created_at, is_active)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
-      [chatId, name, hostUserId, now, true]
+      [chatId, name, hostUserId, JSON.stringify(initialLanguages), now, true]
     );
     const room = result.rows[0];
 
@@ -115,6 +131,7 @@ export async function GET(request) {
           name: room.name,
           hostName: room.host_name,
           hostEmail: room.host_email,
+          languages: room.languages || [],
           createdAt: room.created_at,
           isActive: room.is_active
         }
@@ -192,6 +209,11 @@ export async function PUT(request) {
     if (updates.isActive !== undefined) {
       updateFields.push(`is_active = $${paramCount++}`);
       values.push(updates.isActive);
+    }
+
+    if (updates.languages !== undefined) {
+      updateFields.push(`languages = $${paramCount++}`);
+      values.push(JSON.stringify(updates.languages));
     }
 
     if (updateFields.length === 0) {

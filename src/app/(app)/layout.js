@@ -9,12 +9,14 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { Toaster } from '@/components/ui/sonner';
 import { Separator } from '@/components/ui/separator';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function AppLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isLoading, authReady } = useUserStore();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const isMobile = useIsMobile();
   
   useEffect(() => {
     // We want to wait until the auth state is fully resolved before running any redirect logic.
@@ -113,10 +115,10 @@ export default function AppLayout({ children }) {
             <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
               <motion.div
                 key={pathname}
-                initial={{ opacity: 0, y: 20 }}
+                initial={isMobile ? { opacity: 1 } : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{
+                exit={isMobile ? { opacity: 1 } : { opacity: 0, y: -20 }}
+                transition={isMobile ? { duration: 0 } : {
                   type: "spring",
                   stiffness: 260,
                   damping: 20,

@@ -498,9 +498,17 @@ export function LandingPage() {
                 <span className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">$0</span>
                 <span className="text-muted-foreground ml-2">/month</span>
               </div>
-              <p className="text-muted-foreground mb-6 text-sm">
+              <p className="text-muted-foreground mb-4 text-sm">
                 Perfect for individuals and small teams getting started
               </p>
+              <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3 mb-6">
+                <p className="text-xs text-primary font-medium">
+                  🚀 Free pricing during MVP phase
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Get full access while we build and refine the platform
+                </p>
+              </div>
               
               <div className="space-y-3 text-left mb-8">
                 <div className="flex items-start space-x-3">

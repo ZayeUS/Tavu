@@ -7,10 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { sendGuestMessage, subscribeToGuestMessages } from '@/lib/firebase';
+import { sendGuestMessage, subscribeToGuestMessages, getChatParticipantCount, subscribeToChatParticipantCount } from '@/lib/firebase';
 import { getMessageForLanguage } from '@/lib/translation';
 import { LANGUAGE_NAMES } from '@/lib/languages';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 // No mock messages - only real messages from Firebase
 
@@ -19,6 +20,8 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
   const [newMessage, setNewMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [participantCount, setParticipantCount] = useState(0);
+  const [isTranslating, setIsTranslating] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -36,6 +39,25 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
     // Focus on input when component mounts
     inputRef.current?.focus();
   }, []);
+
+  // Subscribe to participant count
+  useEffect(() => {
+    let unsubscribe = null;
+    
+    if (roomId) {
+      unsubscribe = subscribeToChatParticipantCount(roomId, (count) => {
+        setParticipantCount(count);
+      });
+    } else {
+      setParticipantCount(0);
+    }
+
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, [roomId]);
 
   // Subscribe to real-time messages
   useEffect(() => {
@@ -65,17 +87,56 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
 
     const messageContent = newMessage.trim();
     setNewMessage('');
+    setIsTranslating(true);
 
     try {
+      // Fetch room languages for translation with better error handling
+      let roomLanguages = [];
+      try {
+        // Create a timeout controller for better browser compatibility
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        
+        const response = await fetch(`/api/guest-chat?roomId=${roomId}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (response.ok) {
+          const data = await response.json();
+          roomLanguages = data.room?.languages || [];
+        } else {
+          console.warn('Failed to fetch room languages, using fallback');
+        }
+      } catch (error) {
+        console.error('Error fetching room languages:', error);
+        // Continue without room languages - translation will still work with sender's language
+      }
+
       await sendGuestMessage(roomId, {
         senderType: 'guest',
         senderName: guestName,
         senderUid: user.uid,
         content: messageContent,
-        originalLanguage: language
-      });
+        originalLanguage: language,
+        userLanguage: language
+      }, roomLanguages);
     } catch (error) {
-      // You could add error handling UI here
+      console.error('Error sending message:', error);
+      // Restore the message if sending failed
+      setNewMessage(messageContent);
+      // Show user-friendly error message
+      toast.error('Failed to send message', {
+        description: 'Please check your connection and try again.',
+        duration: 4000,
+      });
+    } finally {
+      setIsTranslating(false);
     }
   };
 
@@ -128,9 +189,12 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
               <Globe className="w-3 h-3" />
               {getLanguageFlag(language)}
             </Badge>
-            <Badge variant="outline" className="gap-1">
+            <Badge 
+              variant={participantCount >= 4 ? "destructive" : participantCount >= 3 ? "default" : "outline"} 
+              className="gap-1"
+            >
               <Users className="w-3 h-3" />
-              2 online
+              {participantCount}/4
             </Badge>
           </div>
         </div>
@@ -169,6 +233,11 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
               const isGuest = message.type === 'guest';
               const isHost = message.type === 'host';
               
+              // Check if we should show sender name for host messages
+              const showSenderName = isHost && (
+                index === 0 || messages[index - 1].type !== 'host'
+              );
+              
               // Get the appropriate message content for the current user's language
               // Since this is GuestChatArea, the current user is always a guest
               const userLanguage = language; // Guest uses their selected language
@@ -194,13 +263,20 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
                   )}
                   
                   <div className="max-w-[70%] space-y-1">
+                    {/* Show sender name for host messages */}
+                    {showSenderName && (
+                      <p className="text-xs text-muted-foreground px-1">
+                        {message.sender}
+                      </p>
+                    )}
+                    
                     <div className={cn(
-                      "rounded-lg px-4 py-2",
+                      "rounded-lg px-4 py-2 chat-message",
                       isGuest 
                         ? "bg-primary text-primary-foreground" 
                         : "bg-muted"
                     )}>
-                      <p className="text-sm">{messageContent.content}</p>
+                      <p className="text-sm message-content">{messageContent.content}</p>
                       
                       {/* Translation indicator */}
                       {messageContent.isTranslated && (
@@ -297,10 +373,17 @@ export function GuestChatArea({ roomId, guestName, language, user }) {
             />
             <Button
               onClick={handleSendMessage}
-              disabled={!newMessage.trim() || isTyping || newMessage.length > 100}
+              disabled={!newMessage.trim() || isTyping || isTranslating || newMessage.length > 100}
               variant="outline"
             >
-              Send
+              {isTranslating ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-current/20 border-t-current rounded-full animate-spin mr-2" />
+                  Translating...
+                </>
+              ) : (
+                'Send'
+              )}
             </Button>
           </div>
           

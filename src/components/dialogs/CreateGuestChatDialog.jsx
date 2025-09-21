@@ -79,6 +79,15 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
         setTimeout(() => setCopySuccess(false), 2000);
       } catch (err) {
         console.error('Failed to copy link:', err);
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = createdRoom.url;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        setCopySuccess(true);
+        setTimeout(() => setCopySuccess(false), 2000);
       }
     }
   };
@@ -267,27 +276,62 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
                           readOnly
                           className="flex-1 text-xs"
                         />
-                        <Button
-                          onClick={handleCopyLink}
-                          variant="outline"
-                          size="sm"
-                          className={cn(
-                            "gap-2 transition-all duration-200",
-                            copySuccess && "bg-green-50 border-green-200 text-green-700 dark:bg-green-900/20 dark:border-green-800 dark:text-green-400"
-                          )}
+                        <motion.div
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
                         >
-                          {copySuccess ? (
-                            <>
-                              <Check className="w-3 h-3" />
-                              Copied!
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              Copy
-                            </>
-                          )}
-                        </Button>
+                          <Button
+                            onClick={handleCopyLink}
+                            variant="outline"
+                            size="sm"
+                            className={cn(
+                              "gap-2 transition-all duration-300 relative overflow-hidden",
+                              copySuccess && "bg-green-50 border-green-200 text-green-700 dark:bg-green-900/20 dark:border-green-800 dark:text-green-400"
+                            )}
+                          >
+                            <motion.div
+                              className="flex items-center gap-2"
+                              key={copySuccess ? 'success' : 'copy'}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -10 }}
+                              transition={{ duration: 0.2 }}
+                            >
+                              {copySuccess ? (
+                                <>
+                                  <motion.div
+                                    initial={{ scale: 0, rotate: -180 }}
+                                    animate={{ scale: 1, rotate: 0 }}
+                                    transition={{ 
+                                      type: "spring", 
+                                      stiffness: 500, 
+                                      damping: 25,
+                                      delay: 0.1 
+                                    }}
+                                  >
+                                    <Check className="w-3 h-3" />
+                                  </motion.div>
+                                  <span>Copied!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3" />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </motion.div>
+                            
+                            {/* Success ripple effect */}
+                            {copySuccess && (
+                              <motion.div
+                                className="absolute inset-0 bg-green-100 dark:bg-green-900/30 rounded-md"
+                                initial={{ scale: 0, opacity: 0.8 }}
+                                animate={{ scale: 1.2, opacity: 0 }}
+                                transition={{ duration: 0.6, ease: "easeOut" }}
+                              />
+                            )}
+                          </Button>
+                        </motion.div>
                       </div>
                     </div>
 

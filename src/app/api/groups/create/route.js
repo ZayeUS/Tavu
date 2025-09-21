@@ -70,6 +70,7 @@ export async function POST(request) {
               'full_name', u.full_name,
               'username', u.username,
               'profile_url', u.profile_url,
+              'preferred_language', u.preferred_language,
               'joined_at', gm.joined_at
             )
           ) as members

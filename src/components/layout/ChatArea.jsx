@@ -2,18 +2,20 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { CheckCircle, Globe, Copy, Share2, Users, ArrowLeft, MessageCircle } from 'lucide-react';
+import { CheckCircle, Globe, Copy, Share2, Users, ArrowLeft, MessageCircle, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import StatusIndicator from '@/components/ui/StatusIndicator';
 import { Badge } from '@/components/ui/badge';
-import { sendGuestMessage, subscribeToGuestMessages, sendGroupMessage, onGroupMessagesSnapshot } from '@/lib/firebase';
+import { sendGuestMessage, subscribeToGuestMessages, sendGroupMessage, onGroupMessagesSnapshot, getChatParticipantCount, subscribeToChatParticipantCount } from '@/lib/firebase';
 import useUserStore from '@/lib/stores/useUserStore';
 import { getMessageForLanguage } from '@/lib/translation';
 import { LANGUAGE_NAMES } from '@/lib/languages';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { toast } from 'sonner';
 
 // No mock chat data - only guest chats
 
@@ -21,11 +23,55 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
   const [message, setMessage] = useState('');
   const [guestMessages, setGuestMessages] = useState([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [participantCount, setParticipantCount] = useState(0);
+  const [copySuccess, setCopySuccess] = useState(false);
   const user = useUserStore(state => state.user);
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
+  const isMobile = useIsMobile();
+
+  // Copy link function with animation
+  const handleCopyLink = async () => {
+    if (selectedConversation?.url) {
+      try {
+        await navigator.clipboard.writeText(selectedConversation.url);
+        setCopySuccess(true);
+        setTimeout(() => setCopySuccess(false), 2000);
+      } catch (err) {
+        console.error('Failed to copy link:', err);
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = selectedConversation.url;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        setCopySuccess(true);
+        setTimeout(() => setCopySuccess(false), 2000);
+      }
+    }
+  };
 
   // No mock chat data - only guest chats
+
+  // Subscribe to participant count for guest chats
+  useEffect(() => {
+    let unsubscribe = null;
+    
+    if (selectedConversation?.isGuestChat && selectedConversation.guestChatId) {
+      unsubscribe = subscribeToChatParticipantCount(selectedConversation.guestChatId, (count) => {
+        setParticipantCount(count);
+      });
+    } else {
+      setParticipantCount(0);
+    }
+
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, [selectedConversation]);
 
   // Subscribe to messages when a conversation is selected
   useEffect(() => {
@@ -78,7 +124,9 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
           content: msg.content,
           timestamp: msg.createdAt?.toDate() || new Date(),
           senderId: msg.senderId,
-          sender: selectedConversation.groupData?.members?.find(m => m.id === msg.senderId)?.full_name || 'Unknown'
+          sender: selectedConversation.groupData?.members?.find(m => m.id === msg.senderId)?.full_name || 'Unknown',
+          originalLanguage: msg.originalLanguage || 'en',
+          translations: msg.translations || {}
         }));
         
         setGuestMessages(formattedMessages);
@@ -116,43 +164,100 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
       if (selectedConversation?.isGuestChat && selectedConversation.guestChatId && user) {
         // Send message to guest chat
         try {
+          // Fetch room languages for translation with better error handling
+          let roomLanguages = [];
+          try {
+            // Create a timeout controller for better browser compatibility
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+            
+            const response = await fetch(`/api/guest-chat?roomId=${selectedConversation.guestChatId}`, {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              signal: controller.signal
+            });
+            
+            clearTimeout(timeoutId);
+            
+            if (response.ok) {
+              const data = await response.json();
+              roomLanguages = data.room?.languages || [];
+            } else {
+              console.warn('Failed to fetch room languages, using fallback');
+            }
+          } catch (error) {
+            console.error('Error fetching room languages:', error);
+            // Continue without room languages - translation will still work with sender's language
+          }
+
           await sendGuestMessage(selectedConversation.guestChatId, {
             senderType: 'host',
             senderName: user.full_name || 'Host',
             senderUid: user.id,
             content: message.trim(),
-            originalLanguage: 'en'
-          });
+            originalLanguage: user.preferred_language || 'en',
+            userLanguage: user.preferred_language || 'en'
+          }, roomLanguages);
           setMessage('');
           // Smooth scroll to bottom after sending
           setTimeout(scrollToBottom, 100);
         } catch (error) {
+          console.error('Error sending guest chat message:', error);
+          toast.error('Failed to send message', {
+            description: 'Please check your connection and try again.',
+            duration: 4000,
+          });
         }
       } else if (selectedConversation?.isDirectChat && selectedConversation.conversationId && user) {
         // Handle direct conversation message
         try {
+          // For direct chats, we need to get both users' languages
+          const directChatLanguages = [
+            user.preferred_language || 'en',
+            selectedConversation.recipientLanguage || 'en'
+          ].filter((lang, index, arr) => arr.indexOf(lang) === index); // Remove duplicates
+
           await sendGuestMessage(selectedConversation.conversationId, {
             senderType: 'user',
             senderName: user.full_name || 'User',
             senderId: user.id,
             content: message.trim(),
-            originalLanguage: user.preferred_language || 'en'
-          });
+            originalLanguage: user.preferred_language || 'en',
+            userLanguage: user.preferred_language || 'en'
+          }, directChatLanguages);
           setMessage('');
           // Smooth scroll to bottom after sending
           setTimeout(scrollToBottom, 100);
         } catch (error) {
           console.error('Error sending direct message:', error);
+          toast.error('Failed to send message', {
+            description: 'Please check your connection and try again.',
+            duration: 4000,
+          });
         }
       } else if (selectedConversation?.isGroupChat && selectedConversation.groupId && user) {
-        // Handle group chat message
+        // Handle group chat message with automatic translation
         try {
-          await sendGroupMessage(selectedConversation.groupId, user.id, message.trim());
+          const senderLanguage = user.preferred_language || 'en';
+          const groupMembers = selectedConversation.groupData?.members || [];
+          await sendGroupMessage(
+            selectedConversation.groupId, 
+            user.id, 
+            message.trim(), 
+            senderLanguage, 
+            groupMembers
+          );
           setMessage('');
           // Smooth scroll to bottom after sending
           setTimeout(scrollToBottom, 100);
         } catch (error) {
           console.error('Error sending group message:', error);
+          toast.error('Failed to send message', {
+            description: 'Please check your connection and try again.',
+            duration: 4000,
+          });
         }
       } else {
         // Handle other conversation types
@@ -263,24 +368,82 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
             <h3 className="font-medium">
               {selectedConversation.name || `#${selectedConversation.id}`}
             </h3>
-            <p className="text-sm text-muted-foreground">
-              {selectedConversation.isGuestChat ? 'Guest Chat' : 
-               selectedConversation.isGroupChat ? 'Group Chat' :
-               selectedConversation.isDirectChat ? 'Direct Chat' : 'Unassigned'}
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-muted-foreground">
+                {selectedConversation.isGuestChat ? 'Guest Chat' : 
+                 selectedConversation.isGroupChat ? 'Group Chat' :
+                 selectedConversation.isDirectChat ? 'Direct Chat' : 'Unassigned'}
+              </p>
+              {selectedConversation.isGuestChat && participantCount > 0 && (
+                <Badge 
+                  variant={participantCount >= 4 ? "destructive" : participantCount >= 3 ? "default" : "secondary"} 
+                  className="text-xs"
+                >
+                  <Users className="w-3 h-3 mr-1" />
+                  {participantCount}/4
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {selectedConversation.isGuestChat && (
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="gap-2 hidden sm:flex"
-              onClick={() => navigator.clipboard.writeText(selectedConversation.url)}
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
-              <Copy className="h-4 w-4" />
-              Copy Link
-            </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className={cn(
+                  "gap-2 hidden sm:flex transition-all duration-300 relative overflow-hidden",
+                  copySuccess && "bg-green-50 border-green-200 text-green-700 dark:bg-green-900/20 dark:border-green-800 dark:text-green-400"
+                )}
+                onClick={handleCopyLink}
+              >
+                <motion.div
+                  className="flex items-center gap-2"
+                  key={copySuccess ? 'success' : 'copy'}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {copySuccess ? (
+                    <>
+                      <motion.div
+                        initial={{ scale: 0, rotate: -180 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ 
+                          type: "spring", 
+                          stiffness: 500, 
+                          damping: 25,
+                          delay: 0.1 
+                        }}
+                      >
+                        <Check className="h-4 w-4" />
+                      </motion.div>
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      <span>Copy Link</span>
+                    </>
+                  )}
+                </motion.div>
+                
+                {/* Success ripple effect */}
+                {copySuccess && (
+                  <motion.div
+                    className="absolute inset-0 bg-green-100 dark:bg-green-900/30 rounded-md"
+                    initial={{ scale: 0, opacity: 0.8 }}
+                    animate={{ scale: 1.2, opacity: 0 }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                  />
+                )}
+              </Button>
+            </motion.div>
           )}
         </div>
       </div>
@@ -310,8 +473,8 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                     ? msg.senderId === user?.id
                     : msg.type === 'host';
                   
-                  // For group chats, check if we should show sender name
-                  const showSenderName = selectedConversation.isGroupChat && !isCurrentUser && (
+                  // For group chats and guest chats, check if we should show sender name
+                  const showSenderName = (selectedConversation.isGroupChat || selectedConversation.isGuestChat) && !isCurrentUser && (
                     index === 0 || guestMessages[index - 1].senderId !== msg.senderId
                   );
                   
@@ -322,9 +485,9 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                   return (
                     <motion.div
                       key={msg.id}
-                      initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                      initial={isMobile ? { opacity: 1 } : { opacity: 0, y: 20, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ 
+                      transition={isMobile ? { duration: 0 } : { 
                         type: "spring",
                         stiffness: 300,
                         damping: 25,
@@ -353,7 +516,7 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                       )}
                       
                       <div className="max-w-[70%] space-y-1">
-                        {/* Show sender name for group chats */}
+                        {/* Show sender name for group chats and guest chats */}
                         {showSenderName && (
                           <p className="text-xs text-muted-foreground px-1">
                             {msg.sender}
@@ -362,15 +525,15 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
                         
                         <motion.div 
                           className={cn(
-                            "rounded-lg px-4 py-2",
+                            "rounded-lg px-4 py-2 chat-message",
                             isCurrentUser 
                               ? "bg-primary text-primary-foreground" 
                               : "bg-muted"
                           )}
-                          whileHover={{ scale: 1.02 }}
-                          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                          whileHover={isMobile ? {} : { scale: 1.02 }}
+                          transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 25 }}
                         >
-                          <p className="text-sm">{messageContent.content}</p>
+                          <p className="text-sm message-content">{messageContent.content}</p>
                           
                           {/* Translation indicator */}
                           {messageContent.isTranslated && (
@@ -450,14 +613,14 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
       {/* Message Input */}
       <motion.div 
         className="p-4 border-t border-border/50"
-        initial={{ opacity: 0, y: 20 }}
+        initial={isMobile ? { opacity: 1 } : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 25 }}
+        transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 25 }}
       >
         <div className="space-y-3">
           <motion.div
-            whileFocus={{ scale: 1.01 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            whileFocus={isMobile ? {} : { scale: 1.01 }}
+            transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 25 }}
           >
             <Input
               placeholder="Enter your message..."
@@ -479,9 +642,9 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
           {/* Send Button */}
           <div className="flex justify-end">
             <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              whileHover={isMobile ? {} : { scale: 1.05 }}
+              whileTap={isMobile ? {} : { scale: 0.95 }}
+              transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 25 }}
             >
               <Button 
                 onClick={handleSendMessage}
@@ -498,6 +661,3 @@ export function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat
     </div>
   );
 }
-
-
-//sdadsadsa

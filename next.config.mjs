@@ -2,9 +2,17 @@
 const nextConfig = {
     // Performance optimizations
     experimental: {
-        optimizePackageImports: ['lucide-react', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu'],
+        optimizePackageImports: ['lucide-react', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', 'framer-motion'],
         // Enable modern bundling
         esmExternals: true,
+        // Optimize for mobile performance
+        optimizeCss: true,
+        // Enable modern bundling for better mobile performance
+        modern: true,
+        // Enable server components
+        serverComponentsExternalPackages: ['firebase-admin'],
+        // Optimize bundle
+        bundlePagesRouterDependencies: true,
     },
     images: {
         formats: ['image/webp', 'image/avif'],

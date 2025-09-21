@@ -34,39 +34,30 @@ export const signInAsGuest = async () => {
 };
 
 // Guest Chat Functions
-export const sendGuestMessage = async (chatId, messageData) => {
+export const sendGuestMessage = async (chatId, messageData, roomLanguages = []) => {
   try {
-    // First, get existing messages to determine participant languages
     const messagesRef = collection(db, 'chats', chatId, 'messages');
-    const existingMessages = await getDocs(query(messagesRef, orderBy('createdAt', 'desc'), limit(50)));
     
-    const messages = existingMessages.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
-    
-    // Get all participant languages
-    const participantLanguages = getParticipantLanguages(messages);
+    // Use the languages from the room database instead of trying to determine from messages
+    const participantLanguages = roomLanguages.length > 0 ? roomLanguages : [messageData.originalLanguage || 'en'];
     
     // Add current sender's language if not already present
     if (messageData.originalLanguage && !participantLanguages.includes(messageData.originalLanguage)) {
       participantLanguages.push(messageData.originalLanguage);
     }
     
-    console.log('All participant languages (including current sender):', participantLanguages);
-    
-    // Get target languages for translation
+    // Get target languages for translation (all languages except sender's)
     const targetLanguages = getTargetLanguages(messageData.originalLanguage, participantLanguages);
-    console.log('Target languages for translation:', targetLanguages);
     
     // Translate the message if needed
     let translations = {};
     if (targetLanguages.length > 0) {
-      console.log('Translating message to languages:', targetLanguages);
-      translations = await translateMessage(messageData.content, messageData.originalLanguage, targetLanguages);
-      console.log('Translation result:', translations);
-    } else {
-      console.log('No translation needed - no target languages');
+      try {
+        translations = await translateMessage(messageData.content, messageData.originalLanguage, targetLanguages);
+      } catch (translationError) {
+        console.error('Translation failed:', translationError);
+        translations = {};
+      }
     }
     
     // Store message with translations
@@ -76,9 +67,7 @@ export const sendGuestMessage = async (chatId, messageData) => {
       createdAt: serverTimestamp()
     };
     
-    console.log('Storing message with translations:', messageToStore);
     const docRef = await addDoc(messagesRef, messageToStore);
-    console.log('Message stored with ID:', docRef.id);
     return docRef.id;
   } catch (error) {
     console.error('Error sending message:', error);
@@ -115,6 +104,41 @@ export const createChatDocument = async (chatId, hostUid, chatName) => {
   }
 };
 
+export const getChatParticipantCount = async (chatId) => {
+  try {
+    const chatRef = doc(db, 'chats', chatId);
+    const chatDoc = await getDoc(chatRef);
+    
+    if (chatDoc.exists()) {
+      const currentData = chatDoc.data();
+      const currentGuestUids = currentData.guestUids || [];
+      return currentGuestUids.length + 1; // +1 for host
+    }
+    return 0;
+  } catch (error) {
+    console.error('Error getting chat participant count:', error);
+    return 0;
+  }
+};
+
+export const subscribeToChatParticipantCount = (chatId, callback) => {
+  const chatRef = doc(db, 'chats', chatId);
+  
+  return onSnapshot(chatRef, (doc) => {
+    if (doc.exists()) {
+      const data = doc.data();
+      const currentGuestUids = data.guestUids || [];
+      const participantCount = currentGuestUids.length + 1; // +1 for host
+      callback(participantCount);
+    } else {
+      callback(0);
+    }
+  }, (error) => {
+    console.error('Error subscribing to participant count:', error);
+    callback(0);
+  });
+};
+
 export const addGuestToChat = async (chatId, guestUid) => {
   try {
     const chatRef = doc(db, 'chats', chatId);
@@ -124,17 +148,26 @@ export const addGuestToChat = async (chatId, guestUid) => {
       const currentData = chatDoc.data();
       const currentGuestUids = currentData.guestUids || [];
       
-      // Only add if not already in the list
-      if (!currentGuestUids.includes(guestUid)) {
-        const updatedGuestUids = [...currentGuestUids, guestUid];
-        
-        await updateDoc(chatRef, {
-          guestUids: updatedGuestUids
-        });
-        console.log('Added guest to chat:', guestUid);
-      } else {
+      // Check if guest is already in the chat
+      if (currentGuestUids.includes(guestUid)) {
         console.log('Guest already in chat:', guestUid);
+        return { success: true, alreadyJoined: true };
       }
+      
+      // Check participant limit (4 participants max including host)
+      const totalParticipants = currentGuestUids.length + 1; // +1 for host
+      if (totalParticipants >= 4) {
+        console.log('Chat is full - maximum 4 participants allowed');
+        throw new Error('Chat is full. Maximum 4 participants allowed.');
+      }
+      
+      const updatedGuestUids = [...currentGuestUids, guestUid];
+      
+      await updateDoc(chatRef, {
+        guestUids: updatedGuestUids
+      });
+      console.log('Added guest to chat:', guestUid);
+      return { success: true, participantCount: updatedGuestUids.length + 1 };
     } else {
       // If the chat document doesn't exist, create it
       // This can happen if the host's Firestore document creation failed
@@ -147,11 +180,11 @@ export const addGuestToChat = async (chatId, guestUid) => {
         isActive: true
       });
       console.log('Created new chat document for guest:', guestUid);
+      return { success: true, participantCount: 2 }; // host + 1 guest
     }
   } catch (error) {
     console.error('Error adding guest to chat:', error);
-    // Don't throw the error - let the guest continue to the chat
-    console.warn('Continuing to chat despite error adding guest to list');
+    throw error; // Re-throw to allow proper error handling
   }
 };
 
@@ -205,13 +238,35 @@ export const onUserStatusChanged = (userId, callback) => {
 };
 
 // --- GROUP MESSAGE FUNCTIONS ---
-// Send a message to a group chat
-export const sendGroupMessage = async (groupId, senderId, content) => {
+// Send a message to a group chat with automatic translation
+export const sendGroupMessage = async (groupId, senderId, content, senderLanguage = 'en', groupMembers = []) => {
   try {
     const messagesRef = collection(db, 'group-chats', groupId, 'messages');
+    
+    // Get all unique preferred languages from group members (excluding sender)
+    const targetLanguages = new Set();
+    groupMembers.forEach(member => {
+      if (member.id !== senderId && member.preferred_language && member.preferred_language !== senderLanguage) {
+        targetLanguages.add(member.preferred_language);
+      }
+    });
+    
+    // Convert to array for translation API
+    const targetLanguagesArray = Array.from(targetLanguages);
+    
+    // Translate the message if there are target languages
+    let translations = {};
+    if (targetLanguagesArray.length > 0) {
+      console.log('Translating group message to languages:', targetLanguagesArray);
+      translations = await translateMessage(content, senderLanguage, targetLanguagesArray);
+      console.log('Group message translation result:', translations);
+    }
+    
     const messageData = {
       senderId: senderId,
       content: content,
+      originalLanguage: senderLanguage,
+      translations: translations,
       createdAt: serverTimestamp()
     };
     
