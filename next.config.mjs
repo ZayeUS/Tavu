@@ -80,11 +80,8 @@ const nextConfig = {
         }
         
         // Mobile-specific optimizations
-        config.resolve.alias = {
-            ...config.resolve.alias,
-            // Use lighter alternatives for mobile
-            'framer-motion': dev ? 'framer-motion' : 'framer-motion/dist/framer-motion.min.js',
-        };
+        // Note: Removed framer-motion alias as it was causing build errors
+        // The package already has good tree-shaking and optimization
         
         return config;
     },
