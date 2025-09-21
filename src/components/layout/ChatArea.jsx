@@ -16,6 +16,9 @@ import { LANGUAGE_NAMES } from '@/lib/languages';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { usePerformanceOptimizations } from '@/hooks/use-performance-optimizations';
+import { MessageSkeleton, GuestChatSkeleton } from '@/components/ui/SkeletonLoaders';
+import { SwipeToReplyMessage } from '@/components/ui/TouchGestures';
+import { useOptimisticMessageSender } from '@/hooks/use-optimistic-ui';
 import { toast } from 'sonner';
 
 // No mock chat data - only guest chats
@@ -31,6 +34,11 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
   const messagesContainerRef = useRef(null);
   const isMobile = useIsMobile();
   const { createScrollHandler, performanceSettings } = usePerformanceOptimizations();
+  
+  // Optimistic message sending
+  const { sendMessage: optimisticSendMessage, isSending, pendingMessages } = useOptimisticMessageSender(
+    selectedConversation?.id
+  );
 
   // Copy link function with animation - optimized with useCallback
   const handleCopyLink = useCallback(async () => {
@@ -459,11 +467,8 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
           // Chat Messages (Guest or Direct)
           <div>
             {isLoadingMessages ? (
-              <div className="flex items-center justify-center h-32">
-                <div className="text-center">
-                  <div className="w-6 h-6 border-2 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-2"></div>
-                  <p className="text-sm text-muted-foreground">Loading messages...</p>
-                </div>
+              <div className="p-4">
+                <MessageSkeleton count={4} />
               </div>
             ) : guestMessages.length > 0 ? (
               <AnimatePresence>
@@ -484,21 +489,27 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                   const messageContent = getMessageForLanguage(msg, userLanguage);
                   
                   return (
-                    <motion.div
+                    <SwipeToReplyMessage
                       key={msg.id}
-                      initial={isMobile ? { opacity: 1 } : { opacity: 0, y: 20, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={isMobile ? { duration: 0 } : { 
-                        type: "spring",
-                        stiffness: 300,
-                        damping: 25,
-                        delay: index * 0.05
+                      onReply={() => {
+                        // Set the message as a reply
+                        setMessage(`Replying to: ${messageContent.content.substring(0, 50)}... `);
                       }}
-                      className={cn(
-                        "flex gap-3",
-                        isCurrentUser ? "justify-end" : "justify-start"
-                      )}
                     >
+                      <motion.div
+                        initial={isMobile ? { opacity: 1 } : { opacity: 0, y: 20, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={isMobile ? { duration: 0 } : { 
+                          type: "spring",
+                          stiffness: 300,
+                          damping: 25,
+                          delay: index * 0.05
+                        }}
+                        className={cn(
+                          "flex gap-3",
+                          isCurrentUser ? "justify-end" : "justify-start"
+                        )}
+                      >
                       {!isCurrentUser && (
                         <div className="flex flex-col items-center">
                           {showSenderName ? (
@@ -567,7 +578,8 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                           />
                         </div>
                       )}
-                    </motion.div>
+                      </motion.div>
+                    </SwipeToReplyMessage>
                   );
                 })}
                 {/* Scroll anchor */}

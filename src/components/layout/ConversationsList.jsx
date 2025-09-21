@@ -9,6 +9,8 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { PaginatedList } from '@/components/ui/Pagination';
 import { ConversationItem } from '@/components/ui/ConversationItem';
+import { ConversationSkeleton } from '@/components/ui/SkeletonLoaders';
+import { PullToRefreshContainer } from '@/components/ui/TouchGestures';
 import useUserStore from '@/lib/stores/useUserStore';
 import { cn } from '@/lib/utils';
 import { ConnectionsSection } from './ConnectionsSection';
@@ -133,7 +135,14 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
       </div>
 
       {/* Conversations List */}
-      <div className="flex-1 overflow-y-auto p-4">
+      <PullToRefreshContainer
+        onRefresh={async () => {
+          if (user?.id) {
+            await Promise.all([fetchGuestChats(), fetchGroups()]);
+          }
+        }}
+        className="flex-1 overflow-y-auto p-4"
+      >
         <div className="space-y-6">
           {/* Personal Section */}
           <div>
@@ -257,34 +266,32 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
             </div>
           </div>
 
-          {/* Loading State */}
+          {/* Loading State with Skeleton */}
           {(loadingGuestChats || loadingGroups) && (
-            <div className="flex flex-col items-center justify-center h-64 text-center p-6">
-              <motion.div
-                initial={isMobile ? { opacity: 1 } : { scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={isMobile ? { duration: 0 } : { duration: 0.5, ease: "easeOut" }}
-                className="text-muted-foreground"
-              >
-                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
-                  {isMobile ? (
-                    <MessageCircle className="h-8 w-8 text-primary/60" />
-                  ) : (
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                    >
-                      <MessageCircle className="h-8 w-8 text-primary/60" />
-                    </motion.div>
-                  )}
+            <div className="space-y-6">
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="p-1.5 rounded-md bg-green-500/10">
+                    <Globe className="h-3.5 w-3.5 text-green-600" />
+                  </div>
+                  <h3 className="text-sm font-medium text-foreground">Guest Chats</h3>
                 </div>
-                <h3 className="text-lg font-medium mb-2 text-foreground">
-                  Loading conversations...
-                </h3>
-                <p className="text-sm leading-relaxed">
-                  Please wait while we fetch your conversations.
-                </p>
-              </motion.div>
+                <div className="ml-4">
+                  <ConversationSkeleton count={3} />
+                </div>
+              </div>
+              
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="p-1.5 rounded-md bg-purple-500/10">
+                    <Users className="h-3.5 w-3.5 text-purple-600" />
+                  </div>
+                  <h3 className="text-sm font-medium text-foreground">Connections</h3>
+                </div>
+                <div className="ml-4">
+                  <ConversationSkeleton count={2} />
+                </div>
+              </div>
             </div>
           )}
 
@@ -334,7 +341,7 @@ export function ConversationsList({ selectedConversation, onSelectConversation, 
             </div>
           )}
         </div>
-      </div>
+      </PullToRefreshContainer>
 
       {/* Create Group Dialog */}
       <CreateGroupDialog

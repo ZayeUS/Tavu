@@ -23,6 +23,10 @@ import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { toast } from 'sonner';
 import { auth } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
+import { ConnectionSkeleton, UserSearchSkeleton } from '@/components/ui/SkeletonLoaders';
+import { Skeleton } from '@/components/ui/skeleton';
+import { OptimisticConnectionRequest } from '@/components/ui/OptimisticMessage';
+import { useOptimisticConnectionRequest } from '@/hooks/use-optimistic-ui';
 
 export default function ConnectionsPage() {
   const router = useRouter();
@@ -37,6 +41,9 @@ export default function ConnectionsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
   const [isLoadingConnections, setIsLoadingConnections] = useState(false);
+  
+  // Optimistic connection requests
+  const { sendConnectionRequest, isRequesting } = useOptimisticConnectionRequest();
 
   // Fetch connections on component mount
   useEffect(() => {
@@ -230,16 +237,20 @@ export default function ConnectionsPage() {
       {showActions && (
         <div className="flex gap-1 md:gap-2 flex-shrink-0">
           {actionType === 'search' && (
-            <Button
-              size="sm"
-              onClick={() => sendConnectionRequest(user.id)}
-              disabled={user.status === 'pending_sent'}
+            <OptimisticConnectionRequest
+              userId={user.id}
+              onSuccess={() => {
+                // Update local state optimistically
+                setConnections(prev => ({
+                  ...prev,
+                  pending_sent: [...prev.pending_sent, user]
+                }));
+              }}
+              onError={(error) => {
+                console.error('Connection request failed:', error);
+              }}
               className="gap-1 md:gap-2 text-xs md:text-sm px-2 md:px-3"
-            >
-              <UserPlus className="h-3 w-3 md:h-4 md:w-4" />
-              <span className="hidden sm:inline">{user.status === 'pending_sent' ? 'Request Sent' : 'Connect'}</span>
-              <span className="sm:hidden">{user.status === 'pending_sent' ? 'Sent' : 'Add'}</span>
-            </Button>
+            />
           )}
           {actionType === 'pending_received' && (
             <>
@@ -310,8 +321,16 @@ export default function ConnectionsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <LoadingState />
+      <div className="h-full overflow-hidden">
+        <div className="p-6 space-y-6">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-8 w-8 rounded-lg" />
+              <Skeleton className="h-6 w-32" />
+            </div>
+            <ConnectionSkeleton count={6} />
+          </div>
+        </div>
       </div>
     );
   }
@@ -535,19 +554,21 @@ export default function ConnectionsPage() {
                         Search Results {searchResults.length > 0 && `(${searchResults.length})`}
                       </h3>
                       
-                      {searchResults.length > 0 ? (
+                      {isSearching ? (
+                        <UserSearchSkeleton count={4} />
+                      ) : searchResults.length > 0 ? (
                         <div className="space-y-3 pb-4">
                           {searchResults.map((user) => (
                             <UserCard key={user.id} user={user} actionType="search" />
                           ))}
                         </div>
-                      ) : !isSearching ? (
+                      ) : (
                         <EmptyState
                           icon={Search}
                           title="No users found"
                           description="Try searching with a different name or username"
                         />
-                      ) : null}
+                      )}
                     </div>
                   )}
 

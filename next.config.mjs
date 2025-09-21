@@ -42,34 +42,54 @@ const nextConfig = {
     // Optimize bundle analysis
     webpack: (config, { dev, isServer }) => {
         if (!dev && !isServer) {
-            // Split chunks for better caching
+            // Aggressive code splitting for better performance
             config.optimization.splitChunks = {
                 chunks: 'all',
+                minSize: 20000,
+                maxSize: 244000,
                 cacheGroups: {
-                    vendor: {
-                        test: /[\\/]node_modules[\\/]/,
-                        name: 'vendors',
+                    // Framework chunks
+                    framework: {
+                        test: /[\\/]node_modules[\\/](react|react-dom|next)[\\/]/,
+                        name: 'framework',
                         chunks: 'all',
+                        priority: 40,
                     },
-                    common: {
-                        name: 'common',
-                        minChunks: 2,
+                    // UI library chunks
+                    ui: {
+                        test: /[\\/]node_modules[\\/](@radix-ui|lucide-react)[\\/]/,
+                        name: 'ui',
                         chunks: 'all',
-                        enforce: true,
+                        priority: 30,
                     },
-                    // Separate chunk for Firebase (large library)
+                    // Firebase chunks
                     firebase: {
                         test: /[\\/]node_modules[\\/](firebase|@firebase)[\\/]/,
                         name: 'firebase',
                         chunks: 'all',
-                        priority: 10,
+                        priority: 25,
                     },
-                    // Separate chunk for Framer Motion
+                    // Framer Motion chunk
                     framerMotion: {
                         test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
                         name: 'framer-motion',
                         chunks: 'all',
+                        priority: 20,
+                    },
+                    // Other vendor chunks
+                    vendor: {
+                        test: /[\\/]node_modules[\\/]/,
+                        name: 'vendors',
+                        chunks: 'all',
+                        priority: 15,
+                    },
+                    // Common chunks
+                    common: {
+                        name: 'common',
+                        minChunks: 2,
+                        chunks: 'all',
                         priority: 10,
+                        enforce: true,
                     },
                 },
             };

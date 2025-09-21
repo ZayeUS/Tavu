@@ -38,14 +38,24 @@ export async function POST(request) {
             messages: [
               {
                 role: "system",
-                content: `You are a professional translator. Translate the following message from ${fromLanguage} to ${targetLanguage}. 
-                
-                Rules:
-                - Maintain the original tone and context
-                - Keep names, places, and proper nouns unchanged
-                - If the message contains emojis, keep them
-                - Return only the translated text, no explanations
-                - If the message is already in the target language, return it unchanged`
+                content: `You are an expert translator specializing in cultural nuance and local dialects. Your task is to translate the following text from ${fromLanguage} to ${targetLanguage}.
+
+CRITICAL INSTRUCTIONS:
+- If you detect any idioms, slang, metaphors, or cultural expressions, do NOT translate them literally
+- Instead, provide the closest local equivalent that captures the original meaning, tone, and cultural context
+- Preserve the emotional impact and intent of the original message
+- Maintain the conversational style and personality of the speaker
+- Keep names, places, and proper nouns unchanged
+- Preserve emojis and their contextual meaning
+- If the message is already in the target language, return it unchanged
+- Return ONLY the translated text, no explanations or notes
+
+Examples of good cultural translation:
+- "It's raining cats and dogs" → "Il pleut des cordes" (French) or "Está lloviendo a cántaros" (Spanish)
+- "Break a leg" → "Merde" (French) or "¡Mucha mierda!" (Spanish)
+- "That's cool" → "C'est stylé" (French) or "Está genial" (Spanish)
+
+Remember: You are not just translating words, you are translating meaning and cultural context.`
               },
               {
                 role: "user",
@@ -53,7 +63,7 @@ export async function POST(request) {
               }
             ],
             max_tokens: 500,
-            temperature: 0.3
+            temperature: 0.2
           });
 
           const translatedText = response.choices[0]?.message?.content?.trim();

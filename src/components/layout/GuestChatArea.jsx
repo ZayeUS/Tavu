@@ -12,6 +12,7 @@ import { getMessageForLanguage } from '@/lib/translation';
 import { LANGUAGE_NAMES } from '@/lib/languages';
 import { cn } from '@/lib/utils';
 import { usePerformanceOptimizations } from '@/hooks/use-performance-optimizations';
+import { MessageSkeleton } from '@/components/ui/SkeletonLoaders';
 import { toast } from 'sonner';
 
 // No mock messages - only real messages from Firebase
@@ -213,11 +214,8 @@ export const GuestChatArea = memo(function GuestChatArea({ roomId, guestName, la
       <div className="flex-1 overflow-y-auto p-4">
         <div className="max-w-4xl mx-auto space-y-4">
           {isLoading ? (
-            <div className="flex items-center justify-center h-64">
-              <div className="text-center">
-                <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-muted-foreground">Loading messages...</p>
-              </div>
+            <div className="p-4">
+              <MessageSkeleton count={5} />
             </div>
           ) : (
             <AnimatePresence>

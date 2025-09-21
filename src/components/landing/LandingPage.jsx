@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LANGUAGES } from '@/lib/languages';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { InteractiveDemo } from '@/components/landing/InteractiveDemo';
 
 // Dynamically import below-the-fold components
 const HowItWorks = dynamic(() => import('./HowItWorks').then(mod => ({ default: mod.HowItWorks })), {
@@ -110,6 +111,9 @@ export function LandingPage() {
           title2="Understand the World."
         />
       </div>
+
+      {/* Interactive Demo Section */}
+      <InteractiveDemo />
 
       {/* Scrolling Languages Section */}
       <SectionWrapper>

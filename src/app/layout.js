@@ -14,6 +14,7 @@ const inter = Inter({
 });
 
 export const metadata = {
+  metadataBase: new URL('https://tavu.ai'),
   title: {
     default: "Tavu AI - Real-time Translation & Communication Platform",
     template: "%s | Tavu AI"
