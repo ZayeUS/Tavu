@@ -26,7 +26,6 @@ import { cn } from '@/lib/utils';
 import { ConnectionSkeleton, UserSearchSkeleton } from '@/components/ui/SkeletonLoaders';
 import { Skeleton } from '@/components/ui/skeleton';
 import { OptimisticConnectionRequest } from '@/components/ui/OptimisticMessage';
-import { useOptimisticConnectionRequest } from '@/hooks/use-optimistic-ui';
 
 export default function ConnectionsPage() {
   const router = useRouter();
@@ -42,8 +41,6 @@ export default function ConnectionsPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [isLoadingConnections, setIsLoadingConnections] = useState(false);
   
-  // Optimistic connection requests
-  const { sendConnectionRequest, isRequesting } = useOptimisticConnectionRequest();
 
   // Fetch connections on component mount
   useEffect(() => {
@@ -115,40 +112,6 @@ export default function ConnectionsPage() {
     }
   };
 
-  const sendConnectionRequest = async (recipientId) => {
-    try {
-      const token = await auth.currentUser.getIdToken();
-      const response = await fetch('/api/connections/request', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ recipient_id: recipientId })
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success('Connection request sent!');
-        // Update search results to show pending status
-        setSearchResults(prev => 
-          prev.map(user => 
-            user.id === recipientId 
-              ? { ...user, status: 'pending_sent' }
-              : user
-          )
-        );
-        // Refresh connections to show the new sent request in pending tab
-        fetchConnections();
-      } else {
-        toast.error(data.message || 'Failed to send connection request');
-      }
-    } catch (error) {
-      console.error('Error sending connection request:', error);
-      toast.error('Failed to send connection request');
-    }
-  };
 
   const respondToConnection = async (senderId, response) => {
     try {
@@ -240,14 +203,8 @@ export default function ConnectionsPage() {
             <OptimisticConnectionRequest
               userId={user.id}
               onSuccess={() => {
-                // Update local state optimistically
-                setConnections(prev => ({
-                  ...prev,
-                  pending_sent: [...prev.pending_sent, user]
-                }));
-              }}
-              onError={(error) => {
-                console.error('Connection request failed:', error);
+                // Refresh connections to show the new sent request
+                fetchConnections();
               }}
               className="gap-1 md:gap-2 text-xs md:text-sm px-2 md:px-3"
             />

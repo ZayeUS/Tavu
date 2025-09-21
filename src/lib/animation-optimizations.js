@@ -3,6 +3,7 @@
  * Prioritizes CSS animations for better performance and uses framer-motion efficiently
  */
 
+import { AnimatePresence } from 'framer-motion';
 import { usePerformanceOptimizations } from '@/hooks/use-performance-optimizations';
 
 /**

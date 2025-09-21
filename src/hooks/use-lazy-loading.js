@@ -150,8 +150,8 @@ export function useLazyComponent(importFunction, fallback = null) {
     setError(null);
 
     try {
-      const module = await importFunction();
-      setComponent(() => module.default || module);
+      const importedModule = await importFunction();
+      setComponent(() => importedModule.default || importedModule);
     } catch (err) {
       setError(err);
     } finally {
@@ -183,8 +183,8 @@ export function useLazyLoadingWithRetry(importFunction, maxRetries = 3) {
     setError(null);
 
     try {
-      const module = await importFunction();
-      setComponent(() => module.default || module);
+      const importedModule = await importFunction();
+      setComponent(() => importedModule.default || importedModule);
       setRetryCount(0);
     } catch (err) {
       if (retryCount < maxRetries) {
@@ -232,8 +232,8 @@ export function usePriorityLazyLoading(importFunction, priority = 'normal') {
       setIsLoading(true);
 
       try {
-        const module = await importFunction();
-        setComponent(() => module.default || module);
+        const importedModule = await importFunction();
+        setComponent(() => importedModule.default || importedModule);
       } catch (error) {
         console.error('Failed to load component:', error);
       } finally {
