@@ -3,6 +3,7 @@ import { motion } from "framer-motion"
 import { Home, Settings, Bell, User, Menu, X } from "lucide-react"
 import { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 
 const menuItems = [
   {
@@ -150,9 +151,19 @@ export function Navbar() {
           >
             <button 
               onClick={() => handleNavClick('/')}
-              className="text-xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
             >
-              Tavu AI
+              <Image
+                src="/TavuLogo.png"
+                alt="Tavu AI"
+                width={32}
+                height={32}
+                className="w-8 h-8"
+                priority
+              />
+              <span className="text-xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+                Tavu AI
+              </span>
             </button>
           </motion.div>
 

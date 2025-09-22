@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { Eye, EyeOff, CheckCircle, Loader2, Mail, Building, User, KeyRound, ChevronLeft } from "lucide-react";
 import { auth } from "@/lib/firebase"; 
@@ -520,6 +521,13 @@ export default function AuthPage() {
          <Link href="/">
            <Button variant="ghost" className="backdrop-blur-sm bg-background/80 border border-border/50 hover:bg-background/90">
              <ChevronLeft className="h-4 w-4 mr-2" />
+             <Image
+               src="/TavuLogo.png"
+               alt="Tavu AI"
+               width={20}
+               height={20}
+               className="w-5 h-5 mr-2"
+             />
              <span className="font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">Tavu AI</span>
            </Button>
          </Link>
@@ -565,7 +573,7 @@ export default function AuthPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: 'easeOut', delay: 0.1 }}
       >
-        <div className="relative w-full min-h-[800px] overflow-hidden">
+        <div className="relative w-full min-h-[900px] sm:min-h-[1000px] overflow-hidden">
           {/* Login Card */}
           <AnimatePresence mode="wait">
             {view === 'login' && (
@@ -581,7 +589,7 @@ export default function AuthPage() {
                 }}
                 className="absolute inset-0 w-full h-full"
               >
-            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[700px] sm:min-h-[800px] relative overflow-hidden flex flex-col">
+            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[800px] sm:min-h-[900px] relative overflow-hidden flex flex-col">
                 <motion.div 
                   variants={containerVariants} 
                   initial="initial" 
@@ -589,7 +597,17 @@ export default function AuthPage() {
                   layout
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 >
-                  <CardHeader className="text-center p-8 sm:p-10">
+                  <CardHeader className="text-center p-6 sm:p-8">
+                      <motion.div variants={itemVariants} className="mb-3">
+                        <Image
+                          src="/TavuLogo.png"
+                          alt="Tavu AI"
+                          width={48}
+                          height={48}
+                          className="w-10 h-10 sm:w-12 sm:h-12 mx-auto"
+                          priority
+                        />
+                      </motion.div>
                       <motion.div variants={itemVariants}>
                         <CardTitle className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">Sign In</CardTitle>
                       </motion.div>
@@ -597,7 +615,7 @@ export default function AuthPage() {
                         <CardDescription className="text-muted-foreground pt-2">Enter your credentials to access your account.</CardDescription>
                       </motion.div>
                   </CardHeader>
-                  <CardContent className="px-6 sm:px-8 pb-8 sm:pb-10 flex-1 flex flex-col justify-center">
+                  <CardContent className="px-4 sm:px-6 pb-6 sm:pb-8 flex-1 flex flex-col justify-center">
                     <motion.form onSubmit={handleLogin} noValidate className="space-y-8" variants={containerVariants} initial="initial" animate="animate">
                       {loginError && (
                       <motion.div variants={itemVariants}>
@@ -839,7 +857,7 @@ export default function AuthPage() {
                 }}
                 className="absolute inset-0 w-full h-full"
               >
-            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[700px] sm:min-h-[800px] relative overflow-hidden flex flex-col">
+            <Card className="rounded-2xl border border-border/50 shadow-2xl shadow-primary/10 backdrop-blur-sm bg-card/95 min-h-[800px] sm:min-h-[900px] relative overflow-hidden flex flex-col">
                 <motion.div 
                   variants={containerVariants} 
                   initial="initial" 
@@ -847,7 +865,17 @@ export default function AuthPage() {
                   layout
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 >
-                  <CardHeader className="text-center p-8 sm:p-10">
+                  <CardHeader className="text-center p-6 sm:p-8">
+                      <motion.div variants={itemVariants} className="mb-3">
+                        <Image
+                          src="/TavuLogo.png"
+                          alt="Tavu AI"
+                          width={48}
+                          height={48}
+                          className="w-10 h-10 sm:w-12 sm:h-12 mx-auto"
+                          priority
+                        />
+                      </motion.div>
                       <motion.div variants={itemVariants}>
                         <CardTitle className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">Create an Account</CardTitle>
                       </motion.div>
@@ -855,7 +883,7 @@ export default function AuthPage() {
                         <CardDescription className="text-muted-foreground pt-2">Enter your details to get started.</CardDescription>
                       </motion.div>
                   </CardHeader>
-                  <CardContent className="px-6 sm:px-8 pb-8 sm:pb-10 flex-1 flex flex-col justify-center">
+                  <CardContent className="px-4 sm:px-6 pb-6 sm:pb-8 flex-1 flex flex-col justify-center">
                     <motion.form onSubmit={handleSignUp} className="space-y-8" variants={containerVariants} initial="initial" animate="animate">
                       {error && (
                           <motion.div variants={itemVariants}>

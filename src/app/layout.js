@@ -55,7 +55,7 @@ export const metadata = {
     description: 'Break language barriers with Tavu AI\'s real-time translation platform. Connect with anyone, anywhere through seamless multilingual conversations.',
     images: [
       {
-        url: '/og-image.png',
+        url: '/TavuLogo.png',
         width: 1200,
         height: 630,
         alt: 'Tavu AI - Real-time Translation Platform',
@@ -66,7 +66,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'Tavu AI - Real-time Translation & Communication Platform',
     description: 'Break language barriers with real-time translation. Connect with anyone, anywhere.',
-    images: ['/og-image.png'],
+    images: ['/TavuLogo.png'],
     creator: '@tavuai',
   },
   verification: {
