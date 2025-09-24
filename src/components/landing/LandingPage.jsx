@@ -12,11 +12,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { InteractiveDemo } from '@/components/landing/InteractiveDemo';
 
 // Dynamically import below-the-fold components
-const HowItWorks = dynamic(() => import('./HowItWorks').then(mod => ({ default: mod.HowItWorks })), {
-  loading: () => <Skeleton className="h-96 w-full" />,
-  ssr: false
-});
-
 const Faq = dynamic(() => import('./Faq').then(mod => ({ default: mod.Faq })), {
   loading: () => <Skeleton className="h-96 w-full" />,
   ssr: false
@@ -245,11 +240,6 @@ export function LandingPage() {
         </motion.div>
       </SectionWrapper>
 
-      {/* How It Works Section */}
-      <div id="how-it-works">
-        <HowItWorks />
-      </div>
-
       {/* Business Benefits Section - Bento Grid */}
       <SectionWrapper id="business-benefits">
         <motion.div 
@@ -429,8 +419,6 @@ export function LandingPage() {
         </motion.div>
       </SectionWrapper>
 
-
-      
       {/* Pricing Section */}
       <SectionWrapper id="pricing" className="bg-gradient-to-br from-background via-secondary/20 to-background">
         <motion.div 
@@ -448,213 +436,318 @@ export function LandingPage() {
           </p>
         </motion.div>
         
+        {/* MVP Notice */}
         <motion.div 
-          className="grid lg:grid-cols-2 gap-6 max-w-5xl mx-auto"
+          className="text-center mb-8 max-w-4xl mx-auto"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
+          <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-xl p-4">
+            <p className="text-primary font-medium">
+              All features available for MVP
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Pricing Table */}
+        <motion.div 
+          className="max-w-6xl mx-auto"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
           variants={{
-            hidden: { opacity: 0 },
+            hidden: { opacity: 0, y: 30 },
             visible: {
               opacity: 1,
+              y: 0,
               transition: {
-                when: "beforeChildren",
-                staggerChildren: 0.3,
-                delayChildren: 0.1,
+                type: "spring",
+                stiffness: 300,
+                damping: 25,
               },
             },
           }}
         >
-          {/* Personal Plan */}
-          <motion.div 
-            className="bg-gradient-to-br from-card via-card/95 to-card/90 border border-border/50 rounded-2xl p-6 text-center relative group overflow-hidden backdrop-blur-sm"
-            variants={{
-              hidden: { opacity: 0, y: 50, scale: 0.95 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                transition: {
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 25,
-                },
-              },
-            }}
-            whileHover={{ 
-              y: -8,
-              scale: 1.02,
-              transition: { type: "spring", stiffness: 400, damping: 17 }
-            }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/50 to-primary/30 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            
-            <div className="relative z-10">
-              <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-primary/20 to-primary/10 rounded-xl mb-4 group-hover:scale-110 transition-transform duration-300">
-                <Users className="w-6 h-6 text-primary" />
-              </div>
-              
-              <h3 className="text-2xl font-bold mb-2 bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
-                Free Plan
-              </h3>
-              <div className="mb-3">
-                <span className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">$0</span>
-                <span className="text-muted-foreground ml-2">/month</span>
-              </div>
-              <p className="text-muted-foreground mb-4 text-sm">
-                Speak Your Language. Understand the World. For Free.
-              </p>
-              <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3 mb-6">
-                <p className="text-xs text-primary font-medium">
-                  All features open during our MVP phase
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Thank you for helping us refine the product
-                </p>
-              </div>
-              
-              <div className="space-y-3 text-left mb-6">
-                <h4 className="font-semibold text-sm text-foreground mb-2">What's Included:</h4>
-                <div className="flex items-start space-x-3">
-                  <Zap className="w-5 h-5 text-yellow-500 mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Real-Time Translation (lightning-fast, AI-powered)</span>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <Globe className="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">All 14 Languages Supported</span>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <MessageCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Live Chat (seamless one-on-one conversations)</span>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <Shield className="w-5 h-5 text-purple-500 mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Secure & Private (enterprise-grade security)</span>
-                </div>
-              </div>
-              
-              <div className="space-y-3 text-left mb-8 pt-4 border-t border-border/50">
-                <h4 className="font-semibold text-sm text-foreground mb-2">Plan Limitations:</h4>
-                <div className="flex items-start space-x-3">
-                  <span className="text-orange-500 mt-1 text-sm">•</span>
-                  <span className="text-muted-foreground text-sm">50 translated messages per day</span>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <span className="text-orange-500 mt-1 text-sm">•</span>
-                  <span className="text-muted-foreground text-sm">Messages capped at 150 characters</span>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <span className="text-orange-500 mt-1 text-sm">•</span>
-                  <span className="text-muted-foreground text-sm">5 Guest Chat sessions per month</span>
-                </div>
-              </div>
-              
-              <motion.div 
-                className="w-full"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button 
-                  size="lg" 
-                  className="w-full rounded-xl py-4 text-base font-semibold bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl hover:shadow-primary/25 transition-all duration-300"
-                >
-                  <Link href="/auth" className="flex items-center justify-center">
-                    Start Free Today
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </motion.div>
+          {/* Desktop Table */}
+          <div className="hidden lg:block">
+            <div className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl overflow-hidden">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border/50">
+                    <th className="text-left p-6 font-semibold text-foreground">Feature</th>
+                    <th className="text-center p-6 font-semibold text-foreground">
+                      <div className="space-y-1">
+                        <div>Free</div>
+                        <div className="text-sm text-muted-foreground font-normal">For casual use</div>
+                      </div>
+                    </th>
+                    <th className="text-center p-6 font-semibold text-foreground">
+                      <div className="space-y-1">
+                        <div>Tavu Pro</div>
+                        <div className="text-sm text-muted-foreground font-normal">For individuals without limits</div>
+                      </div>
+                    </th>
+                    <th className="text-center p-6 font-semibold text-foreground">
+                      <div className="space-y-1">
+                        <div>Tavu Business</div>
+                        <div className="text-sm text-muted-foreground font-normal">For collaborative teams</div>
+                      </div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-border/30">
+                    <td className="p-6 font-medium text-foreground">Messages/Day</td>
+                    <td className="p-6 text-center text-muted-foreground">50</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                  </tr>
+                  <tr className="border-b border-border/30">
+                    <td className="p-6 font-medium text-foreground">Message Length</td>
+                    <td className="p-6 text-center text-muted-foreground">150 characters</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                  </tr>
+                  <tr className="border-b border-border/30">
+                    <td className="p-6 font-medium text-foreground">Guest Chats</td>
+                    <td className="p-6 text-center text-muted-foreground">5 per month</td>
+                    <td className="p-6 text-center font-semibold text-foreground">25 per month</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                  </tr>
+                  <tr className="border-b border-border/30">
+                    <td className="p-6 font-medium text-foreground">Conversation History</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                  </tr>
+                  <tr className="border-b border-border/30">
+                    <td className="p-6 font-medium text-foreground">Guest Chat History</td>
+                    <td className="p-6 text-center text-muted-foreground">Resets every 30 days</td>
+                    <td className="p-6 text-center font-semibold text-foreground">1 year</td>
+                    <td className="p-6 text-center font-semibold text-foreground">Unlimited</td>
+                  </tr>
+                  <tr className="border-b border-border/30">
+                    <td className="p-6 font-medium text-foreground">Priority Support</td>
+                    <td className="p-6 text-center">
+                      <CheckCircle className="w-5 h-5 mx-auto text-green-500" />
+                    </td>
+                    <td className="p-6 text-center">
+                      <CheckCircle className="w-5 h-5 mx-auto text-green-500" />
+                    </td>
+                    <td className="p-6 text-center">
+                      <CheckCircle className="w-5 h-5 mx-auto text-green-500" />
+                    </td>
+                  </tr>
+                  <tr className="border-b border-border/30">
+                    <td className="p-6 font-medium text-foreground">Team Workspaces</td>
+                    <td className="p-6 text-center">
+                      <div className="w-5 h-5 mx-auto bg-red-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">×</span>
+                      </div>
+                    </td>
+                    <td className="p-6 text-center">
+                      <div className="w-5 h-5 mx-auto bg-red-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">×</span>
+                      </div>
+                    </td>
+                    <td className="p-6 text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <CheckCircle className="w-5 h-5 text-green-500" />
+                        <span className="text-xs text-muted-foreground">(Coming Soon)</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr className="border-b border-border/30">
+                    <td className="p-6 font-medium text-foreground">User Roles & Permissions</td>
+                    <td className="p-6 text-center">
+                      <div className="w-5 h-5 mx-auto bg-red-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">×</span>
+                      </div>
+                    </td>
+                    <td className="p-6 text-center">
+                      <div className="w-5 h-5 mx-auto bg-red-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">×</span>
+                      </div>
+                    </td>
+                    <td className="p-6 text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <CheckCircle className="w-5 h-5 text-green-500" />
+                        <span className="text-xs text-muted-foreground">(Coming Soon)</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="p-6 font-medium text-foreground">Centralized Billing</td>
+                    <td className="p-6 text-center">
+                      <div className="w-5 h-5 mx-auto bg-red-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">×</span>
+                      </div>
+                    </td>
+                    <td className="p-6 text-center">
+                      <div className="w-5 h-5 mx-auto bg-red-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">×</span>
+                      </div>
+                    </td>
+                    <td className="p-6 text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <CheckCircle className="w-5 h-5 text-green-500" />
+                        <span className="text-xs text-muted-foreground">(Coming Soon)</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Business Plan */}
-          <motion.div 
-            className="bg-gradient-to-br from-card via-card/95 to-card/90 border-2 border-primary/30 rounded-2xl p-6 text-center relative group overflow-hidden backdrop-blur-sm shadow-xl shadow-primary/10"
-            variants={{
-              hidden: { opacity: 0, y: 50, scale: 0.95 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                transition: {
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 25,
-                },
-              },
-            }}
-            whileHover={{ 
-              y: -8,
-              scale: 1.02,
-              transition: { type: "spring", stiffness: 400, damping: 17 }
-            }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-primary/5 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary/70" />
-            
-            <div className="relative z-10">
-              <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-primary/30 to-primary/20 rounded-xl mb-4 group-hover:scale-110 transition-transform duration-300">
-                <Shield className="w-6 h-6 text-primary" />
+          {/* Mobile Cards */}
+          <div className="lg:hidden space-y-6">
+            {/* Free Plan Mobile */}
+            <motion.div 
+              className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl p-6"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <div className="text-center mb-6">
+                <h3 className="text-2xl font-bold text-foreground mb-2">Free</h3>
+                <p className="text-muted-foreground text-sm">For casual use</p>
               </div>
-              
-              <h3 className="text-2xl font-bold mb-2 bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
-                Business
-              </h3>
-              <div className="mb-3">
-                <span className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">Soon</span>
-              </div>
-              <p className="text-muted-foreground mb-6 text-sm">
-                Advanced features for growing businesses and teams
-              </p>
-              
-              <div className="space-y-3 text-left mb-8">
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Everything in Personal, plus:</span>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Messages/Day</span>
+                  <span className="text-muted-foreground">50</span>
                 </div>
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Unlimited workspaces</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Message Length</span>
+                  <span className="text-muted-foreground">150 characters</span>
                 </div>
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Unlimited workspace members</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Guest Chats</span>
+                  <span className="text-muted-foreground">5 per month</span>
                 </div>
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Unlimited message history</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Conversation History</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
                 </div>
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Team audit logs & analytics</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Guest Chat History</span>
+                  <span className="text-muted-foreground">Resets every 30 days</span>
                 </div>
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Priority support & onboarding</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Priority Support</span>
+                  <CheckCircle className="w-5 h-5 text-green-500" />
                 </div>
               </div>
-              
-              <motion.div 
-                className="w-full"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button 
-                  size="lg" 
-                  className="w-full rounded-xl py-4 text-base font-semibold bg-gradient-to-r from-muted to-muted/80 text-muted-foreground cursor-not-allowed shadow-lg"
-                  disabled
-                >
-                  <div className="flex items-center justify-center">
-                    Notify Me When Available
-                    <ArrowRight className="ml-2 h-4 w-4" />
+            </motion.div>
+
+            {/* Pro Plan Mobile */}
+            <motion.div 
+              className="bg-card/50 backdrop-blur-sm border border-primary/30 rounded-2xl p-6"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <div className="text-center mb-6">
+                <h3 className="text-2xl font-bold text-foreground mb-2">Tavu Pro</h3>
+                <p className="text-muted-foreground text-sm">For individuals without limits</p>
+              </div>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Messages/Day</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Message Length</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Guest Chats</span>
+                  <span className="font-semibold text-foreground">25 per month</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Conversation History</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Guest Chat History</span>
+                  <span className="font-semibold text-foreground">1 year</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Priority Support</span>
+                  <CheckCircle className="w-5 h-5 text-green-500" />
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Business Plan Mobile */}
+            <motion.div 
+              className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl p-6"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <div className="text-center mb-6">
+                <h3 className="text-2xl font-bold text-foreground mb-2">Tavu Business</h3>
+                <p className="text-muted-foreground text-sm">For collaborative teams</p>
+              </div>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Messages/Day</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Message Length</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Guest Chats</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Conversation History</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Guest Chat History</span>
+                  <span className="font-semibold text-foreground">Unlimited</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Priority Support</span>
+                  <CheckCircle className="w-5 h-5 text-green-500" />
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Team Workspaces</span>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5 text-green-500" />
+                    <span className="text-xs text-muted-foreground">(Coming Soon)</span>
                   </div>
-                </Button>
-              </motion.div>
-            </div>
-          </motion.div>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">User Roles & Permissions</span>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5 text-green-500" />
+                    <span className="text-xs text-muted-foreground">(Coming Soon)</span>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-foreground">Centralized Billing</span>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5 text-green-500" />
+                    <span className="text-xs text-muted-foreground">(Coming Soon)</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </motion.div>
         
+
         {/* Additional Info */}
         <motion.div 
           className="text-center mt-16 max-w-3xl mx-auto"
