@@ -496,44 +496,57 @@ export function LandingPage() {
               </div>
               
               <h3 className="text-2xl font-bold mb-2 bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
-                Personal
+                Free Plan
               </h3>
               <div className="mb-3">
                 <span className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">$0</span>
                 <span className="text-muted-foreground ml-2">/month</span>
               </div>
               <p className="text-muted-foreground mb-4 text-sm">
-                Perfect for individuals and small teams getting started
+                Speak Your Language. Understand the World. For Free.
               </p>
               <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3 mb-6">
                 <p className="text-xs text-primary font-medium">
-                  🚀 Free pricing during MVP phase
+                  All features open during our MVP phase
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Get full access while we build and refine the platform
+                  Thank you for helping us refine the product
                 </p>
               </div>
               
-              <div className="space-y-3 text-left mb-8">
+              <div className="space-y-3 text-left mb-6">
+                <h4 className="font-semibold text-sm text-foreground mb-2">What's Included:</h4>
                 <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Unlimited personal & group chats</span>
+                  <Zap className="w-5 h-5 text-yellow-500 mt-0.5 flex-shrink-0" />
+                  <span className="text-foreground text-sm">Real-Time Translation (lightning-fast, AI-powered)</span>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Anonymous guest chat links</span>
+                  <Globe className="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <span className="text-foreground text-sm">All 14 Languages Supported</span>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">3 workspaces included</span>
+                  <MessageCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span className="text-foreground text-sm">Live Chat (seamless one-on-one conversations)</span>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">Up to 5 workspace members</span>
+                  <Shield className="w-5 h-5 text-purple-500 mt-0.5 flex-shrink-0" />
+                  <span className="text-foreground text-sm">Secure & Private (enterprise-grade security)</span>
+                </div>
+              </div>
+              
+              <div className="space-y-3 text-left mb-8 pt-4 border-t border-border/50">
+                <h4 className="font-semibold text-sm text-foreground mb-2">Plan Limitations:</h4>
+                <div className="flex items-start space-x-3">
+                  <span className="text-orange-500 mt-1 text-sm">•</span>
+                  <span className="text-muted-foreground text-sm">50 translated messages per day</span>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground text-sm">30-day message history</span>
+                  <span className="text-orange-500 mt-1 text-sm">•</span>
+                  <span className="text-muted-foreground text-sm">Messages capped at 150 characters</span>
+                </div>
+                <div className="flex items-start space-x-3">
+                  <span className="text-orange-500 mt-1 text-sm">•</span>
+                  <span className="text-muted-foreground text-sm">5 Guest Chat sessions per month</span>
                 </div>
               </div>
               
@@ -704,3 +717,4 @@ export function LandingPage() {
     </main>
   );
 }
+

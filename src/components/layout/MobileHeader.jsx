@@ -73,7 +73,10 @@ export function MobileHeader() {
   };
   
   return (
-    <header className="md:hidden flex items-center justify-end p-4 bg-background/50 backdrop-blur-sm shadow-sm h-16 relative z-[50]">
+    <header className="md:hidden flex items-center justify-between w-full px-4 py-4 bg-background/50 backdrop-blur-sm shadow-sm h-16 sticky top-0 z-[50]">
+      <div className="flex items-center">
+        <h1 className="text-lg font-semibold text-foreground">Tavu AI</h1>
+      </div>
       <div className="flex items-center">
         <Button variant="ghost" size="icon" onClick={() => setIsOpen(true)}>
           <Menu />
@@ -135,6 +138,15 @@ export function MobileHeader() {
 
               {/* Footer */}
               <div className="p-4 border-t border-border/30 bg-muted/20">
+                {/* Plan Information */}
+                <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3 mb-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span className="text-xs font-medium text-primary">Free Plan</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">All features open during MVP</p>
+                </div>
+                
                 {/* User Profile */}
                 <Link href="/profile" onClick={() => setIsOpen(false)} className="flex items-center p-3 text-sm font-medium rounded-xl hover:bg-accent/50 transition-all duration-200 mb-3">
                     <SecureAvatar

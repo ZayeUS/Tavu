@@ -59,7 +59,6 @@ export function ConversationItem({
           : "bg-background/30 border-border/20 hover:bg-background/50 hover:border-border/40 hover:shadow-sm"
       )}
       onClick={onClick}
-      whileHover={{ scale: 1.01 }}
       whileTap={{ scale: 0.99 }}
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
     >

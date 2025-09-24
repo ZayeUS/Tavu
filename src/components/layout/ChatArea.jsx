@@ -284,24 +284,15 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
 
   if (!selectedConversation) {
     return (
-      <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg">
-        <div className="flex-1 flex items-center justify-center p-8">
-          <div className="text-center text-muted-foreground max-w-md">
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="mb-6"
-            >
+      <div className="flex flex-col h-full w-full bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg">
+        <div className="flex-1 flex items-center justify-center p-8 w-full h-full">
+          <div className="text-center text-muted-foreground w-full max-w-md">
+            <div className="mb-6">
               <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
                 <MessageCircle className="w-12 h-12 text-primary/60" />
               </div>
-            </motion.div>
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-            >
+            </div>
+            <div>
               <h3 className="text-xl font-semibold mb-3 text-foreground">Welcome to Tavu</h3>
               <p className="text-sm leading-relaxed mb-6">
                 Select a conversation from the sidebar to start chatting, or create a new guest chat to begin.
@@ -316,7 +307,7 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                   New Chat
                 </Button>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

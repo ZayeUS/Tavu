@@ -109,9 +109,9 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
   }));
 
   return (
-    <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg">
+    <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm md:border md:border-border/50 md:rounded-xl shadow-lg overflow-hidden">
       {/* Header with Create Button */}
-      <div className="p-4 border-b border-border/20 space-y-3">
+      <div className="py-4 border-b border-border/20 space-y-3 px-4">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-md bg-gradient-to-br from-primary/10 to-primary/5">
@@ -150,9 +150,9 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
             await Promise.all([fetchGuestChats(), fetchGroups()]);
           }
         }}
-        className="flex-1 overflow-y-auto p-4 flex flex-col"
+        className="flex-1 overflow-y-auto flex flex-col"
       >
-        <div className="flex-1 space-y-6">
+        <div className="flex-1 space-y-6 px-4">
           {/* Personal Section */}
           <div>
             <div className="flex items-center gap-3 mb-4">
@@ -164,7 +164,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
             
             {/* Groups within Personal */}
             {filteredGroups.length > 0 && (
-              <div className="ml-4">
+              <div>
                 <PaginatedList
                   items={filteredGroups}
                   itemsPerPage={5}
@@ -201,7 +201,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
 
             {/* Guest Chats within Personal */}
             {filteredGuestChats.length > 0 && (
-              <div className="ml-4">
+              <div>
                 <PaginatedList
                   items={filteredGuestChats}
                   itemsPerPage={5}
@@ -256,7 +256,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
                 <span className="hidden sm:inline">Find</span>
               </Button>
             </div>
-            <div className="ml-4">
+            <div>
               <ConnectionsSection onStartConversation={onStartConversation} />
             </div>
           </div>
@@ -272,7 +272,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
                   </div>
                   <h3 className="text-sm font-medium text-foreground">Guest Chats</h3>
                 </div>
-                <div className="ml-4">
+                <div>
                   <ConversationSkeleton count={3} />
                 </div>
               </div>
@@ -284,7 +284,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
                   </div>
                   <h3 className="text-sm font-medium text-foreground">Connections</h3>
                 </div>
-                <div className="ml-4">
+                <div>
                   <ConversationSkeleton count={2} />
                 </div>
               </div>
@@ -294,12 +294,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
           {/* Empty State for Personal Section */}
           {!loadingGuestChats && !loadingGroups && filteredGuestChats.length === 0 && filteredGroups.length === 0 && (
             <div className="flex flex-col items-center justify-center h-64 text-center p-6">
-              <motion.div
-                initial={isMobile ? { opacity: 1 } : { scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={isMobile ? { duration: 0 } : { duration: 0.5, ease: "easeOut" }}
-                className="text-muted-foreground"
-              >
+              <div className="text-muted-foreground">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
                   <MessageCircle className="h-8 w-8 text-primary/60" />
                 </div>
@@ -324,34 +319,28 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
                     </Button>
                   </div>
                 )}
-              </motion.div>
+              </div>
             </div>
           )}
 
+          {/* Workspaces Coming Soon - Bottom Section */}
+          <div className="py-4 border-t border-border/20 px-4">
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border border-orange-200/50 dark:border-orange-800/50">
+              <div className="p-2 rounded-md bg-orange-500/10">
+                <Building2 className="h-4 w-4 text-orange-600" />
+              </div>
+              <div className="flex-1">
+                <h4 className="text-sm font-medium text-orange-900 dark:text-orange-100">
+                  Workspaces
+                </h4>
+                <p className="text-xs text-orange-700 dark:text-orange-300">
+                  Coming soon - Collaborate with teams
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </PullToRefreshContainer>
-
-      {/* Workspaces Coming Soon - Bottom Section */}
-      <div className="p-4 border-t border-border/20">
-        <motion.div
-          className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border border-orange-200/50 dark:border-orange-800/50"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <div className="p-2 rounded-md bg-orange-500/10">
-            <Building2 className="h-4 w-4 text-orange-600" />
-          </div>
-          <div className="flex-1">
-            <h4 className="text-sm font-medium text-orange-900 dark:text-orange-100">
-              Workspaces
-            </h4>
-            <p className="text-xs text-orange-700 dark:text-orange-300">
-              Coming soon - Collaborate with teams
-            </p>
-          </div>
-        </motion.div>
-      </div>
 
     </div>
   );

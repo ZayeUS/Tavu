@@ -87,7 +87,7 @@ export default function AppLayout({ children }) {
       
       {!user.isGuest && !user.isAnonymous && <Sidebar />}
       
-      <main className={`flex-1 flex flex-col ${user.isGuest || user.isAnonymous ? "w-full" : ""}`}>
+      <main className={`flex-1 flex flex-col w-full ${user.isGuest || user.isAnonymous ? "" : ""}`}>
         {/* Mobile Header - Show for all pages */}
         <MobileHeader />
         

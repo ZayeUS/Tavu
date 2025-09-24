@@ -115,6 +115,23 @@ export function Sidebar() {
           </nav>
         </div>
 
+      {/* Plan Information */}
+      <div className="flex-shrink-0 p-4 mx-2 mb-2">
+        {isSidebarCollapsed ? (
+          <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg px-4 py-2 flex items-center justify-center">
+            <span className="text-xs font-medium text-primary">Free</span>
+          </div>
+        ) : (
+          <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-2 h-2 bg-primary rounded-full"></div>
+              <span className="text-xs font-medium text-primary">Free Plan</span>
+            </div>
+            <p className="text-xs text-muted-foreground">All features open during MVP</p>
+          </div>
+        )}
+      </div>
+
       <div className="flex-shrink-0 flex border-t border-border/50 p-4 mx-2 mb-2">
         <div className="flex-shrink-0 w-full group">
           <div className="flex items-center">
@@ -126,20 +143,12 @@ export function Sidebar() {
                             fallbackText={user?.full_name?.charAt(0) || 'U'}
                             className="h-9 w-9"
                         />
-                        <AnimatePresence>
-                          {!isSidebarCollapsed && (
-                            <motion.div 
-                              className="ml-3"
-                              initial={{ opacity: 0, x: -20 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              exit={{ opacity: 0, x: -20 }}
-                              transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-                            >
-                                <p className="text-sm font-medium text-foreground">{user?.full_name}</p>
-                                <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground">View settings</p>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                        {!isSidebarCollapsed && (
+                          <div className="ml-3">
+                            <p className="text-sm font-medium text-foreground">{user?.full_name}</p>
+                            <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground">View settings</p>
+                          </div>
+                        )}
                     </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent 

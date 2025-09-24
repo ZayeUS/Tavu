@@ -135,7 +135,7 @@ export function Navbar() {
       transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
     >
       <motion.div
-        className="p-2 rounded-2xl bg-gradient-to-b from-background/80 to-background/40 backdrop-blur-lg border border-border/40 shadow-lg relative overflow-hidden"
+        className="p-2 rounded-2xl bg-gradient-to-b from-black/80 to-black/40 backdrop-blur-lg border border-white/10 shadow-lg relative overflow-hidden"
         initial="initial"
         whileHover="hover">
         <motion.div
@@ -161,7 +161,7 @@ export function Navbar() {
                 className="w-8 h-8"
                 priority
               />
-              <span className="text-xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+              <span className="text-xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
                 Tavu AI
               </span>
             </button>
@@ -186,24 +186,24 @@ export function Navbar() {
                     }} />
                   <motion.button
                     onClick={() => handleNavClick(item.href)}
-                    className="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-muted-foreground group-hover:text-foreground transition-colors rounded-xl"
+                    className="flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent text-white/60 group-hover:text-white transition-colors rounded-xl"
                     variants={itemVariants}
                     transition={sharedTransition}
                     style={{ transformStyle: "preserve-3d", transformOrigin: "center bottom" }}>
                     <span
-                      className={`transition-colors duration-300 group-hover:${item.iconColor} text-foreground`}>
+                      className={`transition-colors duration-300 group-hover:${item.iconColor} text-white/60`}>
                       {item.icon}
                     </span>
                     <span>{item.label}</span>
                   </motion.button>
                   <motion.button
                     onClick={() => handleNavClick(item.href)}
-                    className="flex items-center gap-2 px-4 py-2 absolute inset-0 z-10 bg-transparent text-muted-foreground group-hover:text-foreground transition-colors rounded-xl"
+                    className="flex items-center gap-2 px-4 py-2 absolute inset-0 z-10 bg-transparent text-white/60 group-hover:text-white transition-colors rounded-xl"
                     variants={backVariants}
                     transition={sharedTransition}
                     style={{ transformStyle: "preserve-3d", transformOrigin: "center top", rotateX: 90 }}>
                     <span
-                      className={`transition-colors duration-300 group-hover:${item.iconColor} text-foreground`}>
+                      className={`transition-colors duration-300 group-hover:${item.iconColor} text-white/60`}>
                       {item.icon}
                     </span>
                     <span>{item.label}</span>
@@ -287,7 +287,7 @@ export function Navbar() {
                 >
                   <button
                     onClick={() => handleNavClick(item.href)}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-muted/50 transition-colors text-left"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10 transition-colors text-left text-white/80"
                   >
                     <span className={item.iconColor}>{item.icon}</span>
                     <span>{item.label}</span>

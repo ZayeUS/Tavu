@@ -95,61 +95,16 @@ export default function ConversationsPage() {
 
   return (
     <div className="relative h-full overflow-hidden" style={{ transform: 'translateZ(0)' }}>
-      {/* Animated Background - Optimized for mobile */}
+      {/* Static Background */}
       <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: isMobile ? 0.5 : 2, ease: "easeOut" }}
-          className="absolute inset-0 bg-gradient-radial from-primary/10 via-primary/5 to-transparent"
-        />
-        
-        {/* Simplified floating orbs - disabled on mobile for performance */}
-        {!isMobile && (
-          <>
-            <motion.div
-              className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/8 rounded-full blur-3xl"
-              animate={{
-                scale: [1, 1.1, 1],
-                x: [0, 20, 0],
-                y: [0, -15, 0],
-              }}
-              transition={{
-                duration: 15,
-                ease: "easeInOut",
-                repeat: Infinity,
-              }}
-              style={{ willChange: 'transform' }}
-            />
-            
-            <motion.div
-              className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/6 rounded-full blur-3xl"
-              animate={{
-                scale: [1, 1.08, 1],
-                x: [0, -20, 0],
-                y: [0, 15, 0],
-              }}
-              transition={{
-                duration: 18,
-                ease: "easeInOut",
-                repeat: Infinity,
-                delay: 2,
-              }}
-              style={{ willChange: 'transform' }}
-            />
-          </>
-        )}
+        <div className="absolute inset-0 bg-gradient-radial from-primary/10 via-primary/5 to-transparent" />
       </div>
 
-
       {/* Main Content */}
-      <div className="relative z-10 flex h-full p-3 md:p-6 gap-3 md:gap-6" style={{ transform: 'translateZ(0)' }}>
+      <div className="relative z-10 flex h-full w-screen" style={{ transform: 'translateZ(0)' }}>
         {/* Conversations List - Floating Card */}
-        <motion.div 
-          className={`${selectedConversation ? 'hidden md:block md:w-72' : 'w-full md:w-72'} flex-shrink-0 transition-all duration-300`}
-          initial={isMobile ? { opacity: 1 } : { opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={isMobile ? { duration: 0 } : { duration: 0.5, delay: 0.2 }}
+        <div 
+          className={`${selectedConversation ? 'hidden md:block md:w-72' : 'w-full md:w-72'} flex-shrink-0 transition-all duration-200 md:ml-6 md:mr-6 md:mt-6 md:mb-6`}
         >
         <ConversationsList
           ref={conversationsListRef}
@@ -159,21 +114,18 @@ export default function ConversationsPage() {
           onStartConversation={handleStartConversation}
           refreshTrigger={refreshTrigger}
         />
-        </motion.div>
+        </div>
         
         {/* Chat Area - Floating Card */}
-        <motion.div 
-          className={`${selectedConversation ? 'flex-1' : 'hidden md:flex md:flex-1'} transition-all duration-300`}
-          initial={isMobile ? { opacity: 1 } : { opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={isMobile ? { duration: 0 } : { duration: 0.5, delay: 0.4 }}
+        <div 
+          className={`${selectedConversation ? 'flex-1' : 'hidden md:flex md:flex-1'} transition-all duration-200 h-full md:ml-6 md:mr-6 md:mt-6 md:mb-6`}
         >
           <ChatArea 
             selectedConversation={selectedConversation}
             onBackToList={() => setSelectedConversation(null)}
             onCreateGuestChat={handleNewChatClick}
           />
-        </motion.div>
+        </div>
       </div>
       
       {/* New Chat Dialog */}
