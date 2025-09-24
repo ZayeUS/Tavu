@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Users, X, Plus, Check } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
-import { UserSearch } from '@/components/ui/UserSearch';
+import { ConnectionSearch } from '@/components/ui/ConnectionSearch';
+import { AnimatedDialog } from '@/components/ui/AnimatedDialog';
 import { toast } from 'sonner';
 import { auth } from '@/lib/firebase';
 import { useAnimationVariants } from '@/lib/animation-utils';
@@ -84,16 +84,14 @@ export function CreateGroupDialog({ isOpen, onClose, onGroupCreated }) {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            Create New Group
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-4">
+    <AnimatedDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Create New Group"
+      icon={Users}
+      maxWidth="max-w-sm sm:max-w-md"
+    >
+      <div className="space-y-4">
           {/* Group Name Input */}
           <div className="space-y-2">
             <label className="text-sm font-medium">Group Name</label>
@@ -109,11 +107,13 @@ export function CreateGroupDialog({ isOpen, onClose, onGroupCreated }) {
           {/* Member Search */}
           <div className="space-y-2">
             <label className="text-sm font-medium">Add Members</label>
-            <UserSearch
+            <ConnectionSearch
               onUserSelect={handleUserSelect}
-              placeholder="Search for users to add..."
-              disabled={isCreating}
+              placeholder="Search your connections to add..."
             />
+            <p className="text-xs text-muted-foreground">
+              You can only add people you're already connected with to groups.
+            </p>
           </div>
 
           {/* Selected Members */}
@@ -192,7 +192,6 @@ export function CreateGroupDialog({ isOpen, onClose, onGroupCreated }) {
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+    </AnimatedDialog>
   );
 }

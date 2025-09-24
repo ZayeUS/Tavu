@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Copy, Share2, MessageCircle, Users, Globe, X, Link2, UserX, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Copy, MessageCircle, Link2, UserX, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { AnimatedDialog } from '@/components/ui/AnimatedDialog';
 import useUserStore from '@/lib/stores/useUserStore';
 import { createChatDocument } from '@/lib/firebase';
+import { copyToClipboardWithFeedback } from '@/lib/copy-utils';
 import { cn } from '@/lib/utils';
 
 export function CreateGuestChatDialog({ isOpen, onClose, onGuestChatCreated }) {
@@ -78,38 +79,19 @@ export function CreateGuestChatDialog({ isOpen, onClose, onGuestChatCreated }) {
 
   const handleCopyLink = async () => {
     if (createdRoom) {
-      try {
-        await navigator.clipboard.writeText(createdRoom.url);
-        setCopySuccess(true);
-        setTimeout(() => setCopySuccess(false), 2000);
-      } catch (err) {
-        console.error('Failed to copy link:', err);
-        // Fallback for older browsers
-        const textArea = document.createElement('textarea');
-        textArea.value = createdRoom.url;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-        setCopySuccess(true);
-        setTimeout(() => setCopySuccess(false), 2000);
-      }
+      await copyToClipboardWithFeedback(
+        createdRoom.url,
+        () => {
+          setCopySuccess(true);
+          setTimeout(() => setCopySuccess(false), 2000);
+        },
+        () => {
+          console.error('Failed to copy link');
+        }
+      );
     }
   };
 
-  const handleShare = async () => {
-    if (createdRoom && navigator.share) {
-      try {
-        await navigator.share({
-          title: `Join ${createdRoom.name} on TavuAl`,
-          text: `Join our family chat: ${createdRoom.name}`,
-          url: createdRoom.url
-        });
-      } catch (err) {
-        console.error('Failed to share:', err);
-      }
-    }
-  };
 
   const handleClose = () => {
     setChatName('');
@@ -118,51 +100,16 @@ export function CreateGuestChatDialog({ isOpen, onClose, onGuestChatCreated }) {
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-        onClick={handleClose}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="w-full max-w-md"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Card className="bg-background/95 backdrop-blur-sm border-border/50 shadow-2xl">
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                    <MessageCircle className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-lg">Create Guest Chat</CardTitle>
-                    <CardDescription>
-                      Invite family members without accounts
-                    </CardDescription>
-                  </div>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleClose}
-                  className="h-8 w-8 p-0"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            </CardHeader>
-
-            <CardContent className="space-y-6">
+    <AnimatedDialog
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Create Guest Chat"
+      description="Invite family members without accounts"
+      icon={MessageCircle}
+      maxWidth="max-w-sm sm:max-w-md"
+    >
+      <div className="space-y-4 sm:space-y-6">
               {!createdRoom ? (
                 <>
                   {/* Chat Name Input */}
@@ -195,7 +142,7 @@ export function CreateGuestChatDialog({ isOpen, onClose, onGuestChatCreated }) {
                         </li>
                         <li className="flex items-center gap-3">
                           <div className="bg-secondary p-2 rounded-full">
-                            <Share2 className="h-4 w-4" />
+                            <Copy className="h-4 w-4" />
                           </div>
                           <span>
                             <span className="font-semibold text-foreground">2. Share it with anyone.</span> Send the link to the person you want to chat with.
@@ -340,41 +287,20 @@ export function CreateGuestChatDialog({ isOpen, onClose, onGuestChatCreated }) {
                       </div>
                     </div>
 
-                    {/* Action Buttons */}
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={handleShare}
-                        variant="outline"
-                        className="flex-1 gap-2"
-                      >
-                        <Share2 className="w-4 h-4" />
-                        Share
-                      </Button>
-                      <Button
-                        onClick={() => window.open(createdRoom.url, '_blank')}
-                        className="flex-1 gap-2"
-                      >
-                        <MessageCircle className="w-4 h-4" />
-                        Open Chat
-                      </Button>
-                    </div>
                   </motion.div>
                 </>
               )}
 
-              {/* Privacy Notice */}
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="text-xs text-muted-foreground text-center"
-              >
-                Guest chats are private and secure. Only people with the link can join.
-              </motion.p>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+        {/* Privacy Notice */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="text-xs text-muted-foreground text-center"
+        >
+          Guest chats are private and secure. Only people with the link can join.
+        </motion.p>
+      </div>
+    </AnimatedDialog>
   );
 }

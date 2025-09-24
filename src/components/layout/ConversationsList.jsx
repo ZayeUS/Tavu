@@ -20,7 +20,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 
 // No mock conversations - only temporary guest chats
 
-export const ConversationsList = forwardRef(({ selectedConversation, onSelectConversation, onCreateGuestChat, onStartConversation }, ref) => {
+export const ConversationsList = forwardRef(({ selectedConversation, onSelectConversation, onCreateGuestChat, onStartConversation, refreshTrigger }, ref) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [guestChats, setGuestChats] = useState([]);
   const [groups, setGroups] = useState([]);
@@ -42,6 +42,14 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
     }
   }, [user?.id]);
 
+  // Respond to refresh trigger from parent
+  useEffect(() => {
+    if (refreshTrigger > 0 && user?.id) {
+      fetchGuestChats();
+      fetchGroups();
+    }
+  }, [refreshTrigger, user?.id]);
+
   const fetchGuestChats = async () => {
     setLoadingGuestChats(true);
     try {
@@ -51,6 +59,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
         setGuestChats(data.rooms || []);
       }
     } catch (error) {
+      console.error('Error fetching guest chats:', error);
     } finally {
       setLoadingGuestChats(false);
     }

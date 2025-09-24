@@ -38,17 +38,8 @@ export function Sidebar() {
   const isBusinessAccount = user?.organization_type === 'business';
   const navItems = isBusinessAccount ? businessNavItems : personalNavItems;
 
-  useEffect(() => {
-    const savedState = localStorage.getItem('sidebarCollapsed');
-    if (savedState !== null) {
-      setIsSidebarCollapsed(JSON.parse(savedState));
-    }
-  }, [setIsSidebarCollapsed]);
-  
   const handleToggleSidebar = () => {
-    const newState = !isSidebarCollapsed;
-    setIsSidebarCollapsed(newState);
-    localStorage.setItem('sidebarCollapsed', JSON.stringify(newState));
+    setIsSidebarCollapsed(!isSidebarCollapsed);
   };
   
   const handleLogout = async () => {

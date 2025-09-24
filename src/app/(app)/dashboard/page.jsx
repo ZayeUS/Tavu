@@ -2,10 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 import useUserStore from '@/lib/stores/useUserStore';
 import { ConversationsList } from '@/components/layout/ConversationsList';
 import { ChatArea } from '@/components/layout/ChatArea';
 import { CreateGuestChatDialog } from '@/components/dialogs/CreateGuestChatDialog';
+import { CreateGroupDialog } from '@/components/dialogs/CreateGroupDialog';
 import { NewChatDialog } from '@/components/dialogs/NewChatDialog';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -13,10 +15,11 @@ import { useIsMobile } from '@/hooks/use-mobile';
 
 
 export default function ConversationsPage() {
+  const router = useRouter();
   const user = useUserStore(state => state.user);
   const [selectedConversation, setSelectedConversation] = useState(null);
-  const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [showNewChatDialog, setShowNewChatDialog] = useState(false);
+  const [activeDialog, setActiveDialog] = useState(null); // 'new-chat', 'group', 'guest'
+  const [refreshTrigger, setRefreshTrigger] = useState(0); // Trigger for refreshing conversations
   const conversationsListRef = useRef(null);
   const isMobile = useIsMobile();
 
@@ -45,24 +48,41 @@ export default function ConversationsPage() {
   const handleGuestChatCreated = (guestChat) => {
     // Refresh the conversations list when a guest chat is created
     if (conversationsListRef && conversationsListRef.refreshConversations) {
-      conversationsListRef.refreshConversations();
+      // Add a small delay to ensure the database has been updated
+      setTimeout(() => {
+        conversationsListRef.refreshConversations();
+      }, 500);
+    } else {
+      // Fallback: trigger refresh via state change
+      setTimeout(() => {
+        setRefreshTrigger(prev => prev + 1);
+      }, 500);
     }
   };
 
-  const handleStartDirectChat = () => {
-    // For now, we'll just show a placeholder - this would open connections or user search
-    console.log('Start direct chat clicked');
-    // TODO: Implement direct chat functionality
-  };
 
   const handleCreateGroup = () => {
-    // For now, we'll just show a placeholder - this would open group creation
-    console.log('Create group clicked');
-    // TODO: Implement group creation functionality
+    setActiveDialog('group');
   };
 
   const handleNewChatClick = () => {
-    setShowNewChatDialog(true);
+    setActiveDialog('new-chat');
+  };
+
+  const handleGroupCreated = (group) => {
+    // Refresh the conversations list when a group is created
+    if (conversationsListRef && conversationsListRef.refreshConversations) {
+      // Add a small delay to ensure the database has been updated
+      setTimeout(() => {
+        conversationsListRef.refreshConversations();
+      }, 500);
+    } else {
+      // Fallback: trigger refresh via state change
+      setTimeout(() => {
+        setRefreshTrigger(prev => prev + 1);
+      }, 500);
+    }
+    setActiveDialog(null);
   };
 
   if (!user) {
@@ -137,6 +157,7 @@ export default function ConversationsPage() {
           onSelectConversation={handleSelectConversation}
           onCreateGuestChat={handleNewChatClick}
           onStartConversation={handleStartConversation}
+          refreshTrigger={refreshTrigger}
         />
         </motion.div>
         
@@ -155,23 +176,26 @@ export default function ConversationsPage() {
         </motion.div>
       </div>
       
-      {/* Create Guest Chat Dialog */}
-      <CreateGuestChatDialog
-        isOpen={showCreateDialog}
-        onClose={() => setShowCreateDialog(false)}
-        onGuestChatCreated={handleGuestChatCreated}
-      />
-
       {/* New Chat Dialog */}
       <NewChatDialog
-        isOpen={showNewChatDialog}
-        onClose={() => setShowNewChatDialog(false)}
-        onStartDirectChat={handleStartDirectChat}
+        isOpen={activeDialog === 'new-chat'}
+        onClose={() => setActiveDialog(null)}
         onCreateGroup={handleCreateGroup}
-        onCreateGuestChat={() => {
-          setShowNewChatDialog(false);
-          setShowCreateDialog(true);
-        }}
+        onCreateGuestChat={() => setActiveDialog('guest')}
+      />
+
+      {/* Create Group Dialog */}
+      <CreateGroupDialog
+        isOpen={activeDialog === 'group'}
+        onClose={() => setActiveDialog(null)}
+        onGroupCreated={handleGroupCreated}
+      />
+
+      {/* Create Guest Chat Dialog */}
+      <CreateGuestChatDialog
+        isOpen={activeDialog === 'guest'}
+        onClose={() => setActiveDialog(null)}
+        onGuestChatCreated={handleGuestChatCreated}
       />
     </div>
   );
