@@ -12,7 +12,7 @@ import useUserStore from '@/lib/stores/useUserStore';
 import { createChatDocument } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
 
-export function CreateGuestChatDialog({ isOpen, onClose }) {
+export function CreateGuestChatDialog({ isOpen, onClose, onGuestChatCreated }) {
   const [chatName, setChatName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [createdRoom, setCreatedRoom] = useState(null);
@@ -62,6 +62,11 @@ export function CreateGuestChatDialog({ isOpen, onClose }) {
       }
       
       setCreatedRoom(data.room);
+      
+      // Notify parent component that a guest chat was created
+      if (onGuestChatCreated) {
+        onGuestChatCreated(data.room);
+      }
     } catch (error) {
       console.error('Error creating room:', error);
       // You could add error handling UI here

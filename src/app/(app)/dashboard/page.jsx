@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import useUserStore from '@/lib/stores/useUserStore';
 import { ConversationsList } from '@/components/layout/ConversationsList';
 import { ChatArea } from '@/components/layout/ChatArea';
 import { CreateGuestChatDialog } from '@/components/dialogs/CreateGuestChatDialog';
+import { NewChatDialog } from '@/components/dialogs/NewChatDialog';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -15,6 +16,8 @@ export default function ConversationsPage() {
   const user = useUserStore(state => state.user);
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showNewChatDialog, setShowNewChatDialog] = useState(false);
+  const conversationsListRef = useRef(null);
   const isMobile = useIsMobile();
 
   const handleStartConversation = (conversation) => {
@@ -37,6 +40,29 @@ export default function ConversationsPage() {
   const handleSelectConversation = (conversation) => {
     // All conversations (including groups) should open in the chat area
     setSelectedConversation(conversation);
+  };
+
+  const handleGuestChatCreated = (guestChat) => {
+    // Refresh the conversations list when a guest chat is created
+    if (conversationsListRef && conversationsListRef.refreshConversations) {
+      conversationsListRef.refreshConversations();
+    }
+  };
+
+  const handleStartDirectChat = () => {
+    // For now, we'll just show a placeholder - this would open connections or user search
+    console.log('Start direct chat clicked');
+    // TODO: Implement direct chat functionality
+  };
+
+  const handleCreateGroup = () => {
+    // For now, we'll just show a placeholder - this would open group creation
+    console.log('Create group clicked');
+    // TODO: Implement group creation functionality
+  };
+
+  const handleNewChatClick = () => {
+    setShowNewChatDialog(true);
   };
 
   if (!user) {
@@ -106,9 +132,10 @@ export default function ConversationsPage() {
           transition={isMobile ? { duration: 0 } : { duration: 0.5, delay: 0.2 }}
         >
         <ConversationsList
+          ref={conversationsListRef}
           selectedConversation={selectedConversation}
           onSelectConversation={handleSelectConversation}
-          onCreateGuestChat={() => setShowCreateDialog(true)}
+          onCreateGuestChat={handleNewChatClick}
           onStartConversation={handleStartConversation}
         />
         </motion.div>
@@ -123,7 +150,7 @@ export default function ConversationsPage() {
           <ChatArea 
             selectedConversation={selectedConversation}
             onBackToList={() => setSelectedConversation(null)}
-            onCreateGuestChat={() => setShowCreateDialog(true)}
+            onCreateGuestChat={handleNewChatClick}
           />
         </motion.div>
       </div>
@@ -132,6 +159,19 @@ export default function ConversationsPage() {
       <CreateGuestChatDialog
         isOpen={showCreateDialog}
         onClose={() => setShowCreateDialog(false)}
+        onGuestChatCreated={handleGuestChatCreated}
+      />
+
+      {/* New Chat Dialog */}
+      <NewChatDialog
+        isOpen={showNewChatDialog}
+        onClose={() => setShowNewChatDialog(false)}
+        onStartDirectChat={handleStartDirectChat}
+        onCreateGroup={handleCreateGroup}
+        onCreateGuestChat={() => {
+          setShowNewChatDialog(false);
+          setShowCreateDialog(true);
+        }}
       />
     </div>
   );

@@ -89,7 +89,22 @@ ADD COLUMN username TEXT UNIQUE;
 
 -- Next, add the privacy setting column
 ALTER TABLE users
-ADD COLUMN is_discoverable BOOLEAN DEFAULT false;
+ADD COLUMN is_discoverable BOOLEAN DEFAULT true;
+
+-- =================================================================
+-- DISCOVERABLE USER INDEXES
+-- =================================================================
+
+-- Create index for discoverable users (for user discovery queries)
+CREATE INDEX idx_users_is_discoverable ON users(is_discoverable);
+
+-- Create composite index for discoverable users by organization (for org-based discovery)
+CREATE INDEX idx_users_discoverable_org ON users(is_discoverable, organization_id) 
+WHERE is_discoverable = true;
+
+-- Create composite index for discoverable users by language (for language-based discovery)
+CREATE INDEX idx_users_discoverable_language ON users(is_discoverable, preferred_language) 
+WHERE is_discoverable = true;
 
 -- Create a table to manage user connections.
 CREATE TABLE connections (
@@ -142,3 +157,26 @@ CREATE TABLE "group_members" (
   "joined_at" TIMESTAMPTZ DEFAULT NOW(),
   PRIMARY KEY ("group_id", "user_id") -- Ensures a user can only be in a group once
 );
+
+-- First, add the new username column
+ALTER TABLE users
+ADD COLUMN username TEXT UNIQUE;
+
+-- Next, add the privacy setting column
+ALTER TABLE users
+ADD COLUMN is_discoverable BOOLEAN DEFAULT true;
+
+-- =================================================================
+-- DISCOVERABLE USER INDEXES
+-- =================================================================
+
+-- Create index for discoverable users (for user discovery queries)
+CREATE INDEX idx_users_is_discoverable ON users(is_discoverable);
+
+-- Create composite index for discoverable users by organization (for org-based discovery)
+CREATE INDEX idx_users_discoverable_org ON users(is_discoverable, organization_id) 
+WHERE is_discoverable = true;
+
+-- Create composite index for discoverable users by language (for language-based discovery)
+CREATE INDEX idx_users_discoverable_language ON users(is_discoverable, preferred_language) 
+WHERE is_discoverable = true;

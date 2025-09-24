@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { authAdmin } from '@/lib/firebase-admin';
+import { render } from '@react-email/render';
+import WelcomeEmail from '@/emails/WelcomeEmail';
+import { transporter } from '@/lib/email';
 
 // Helper function to manage transactions
 async function withTransaction(dbClient, callback) {
@@ -76,10 +79,24 @@ export async function POST(req) {
       // 4. Delete invitation
       await txClient.query('DELETE FROM invitations WHERE token = $1', [token]);
 
-      return { message: 'Invitation accepted successfully' };
+      return { message: 'Invitation accepted successfully', email, fullName };
     });
 
-    return NextResponse.json(result, { status: 200 });
+    // Send welcome email (outside the transaction)
+    try {
+      const userEmailHtml = await render(<WelcomeEmail fullName={result.fullName} />);
+      await transporter.sendMail({
+        from: `"Tavu AI" <${process.env.SMTP2GO_EMAIL}>`,
+        to: result.email,
+        subject: 'Welcome to Tavu AI!',
+        html: userEmailHtml,
+      });
+    } catch (emailError) {
+      console.error('Welcome Email Sending Error:', emailError);
+      // Non-critical error, so we just log it.
+    }
+
+    return NextResponse.json({ message: 'Invitation accepted successfully' }, { status: 200 });
 
   } catch (error) {
     console.error('Accept Invitation Error:', error);

@@ -22,7 +22,13 @@ export const WelcomeEmail = ({ fullName }) => (
     <Body style={main}>
       <Container style={container}>
         <Section style={{ textAlign: "center", marginBottom: "20px" }}>
-            {/* You can replace this with your actual logo URL */}
+            <Img
+              src={`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/TavuLogo.png`}
+              width="120"
+              height="40"
+              alt="Tavu AI Logo"
+              style={logo}
+            />
             <Heading style={h1}>Welcome to Tavu AI</Heading>
         </Section>
         <Heading style={h2}>Welcome Aboard, {fullName}!</Heading>
@@ -108,4 +114,9 @@ const footer = {
     color: "#8898aa",
     fontSize: "12px",
     lineHeight: "16px",
+};
+
+const logo = {
+    margin: "0 auto 16px",
+    display: "block",
 };

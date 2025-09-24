@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
+import { render } from '@react-email/render';
+import WelcomeEmail from '@/emails/WelcomeEmail';
+import { transporter } from '@/lib/email';
 
 async function withTransaction(dbClient, callback) {
   try {
@@ -41,6 +44,21 @@ export async function POST(req) {
       const userQuery = 'INSERT INTO users (id, email, full_name, organization_id, role, onboarding_completed) VALUES ($1, $2, $3, $4, $5, $6)';
       await txClient.query(userQuery, [uid, email, fullName, organizationId, 'admin', true]);
     });
+
+    // Send welcome email (outside the transaction)
+    try {
+      const displayName = fullName || email.split('@')[0];
+      const userEmailHtml = await render(<WelcomeEmail fullName={displayName} />);
+      await transporter.sendMail({
+        from: `"Tavu AI" <${process.env.SMTP2GO_EMAIL}>`,
+        to: email,
+        subject: 'Welcome to Tavu AI!',
+        html: userEmailHtml,
+      });
+    } catch (emailError) {
+      console.error('Welcome Email Sending Error:', emailError);
+      // Non-critical error, so we just log it.
+    }
 
     return NextResponse.json({ message: 'User and organization created successfully' }, { status: 201 });
   } catch (error) {

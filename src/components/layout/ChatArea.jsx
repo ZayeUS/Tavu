@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { CheckCircle, Globe, Copy, Share2, Users, ArrowLeft, MessageCircle, Check } from 'lucide-react';
+import { CheckCircle, Globe, Copy, Share2, Users, ArrowLeft, MessageCircle, Check, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -308,13 +308,12 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Button
-                  variant="outline"
                   size="sm"
-                  className="gap-2"
+                  className="gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 rounded-full px-6"
                   onClick={onCreateGuestChat}
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  Create Guest Chat
+                  <Plus className="w-4 h-4" />
+                  New Chat
                 </Button>
               </div>
             </motion.div>
