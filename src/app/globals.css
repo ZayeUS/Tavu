@@ -68,6 +68,10 @@ html, body {
   /* Mobile touch optimizations */
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
+}
+
+/* Disable text selection on interactive elements where it doesn't make sense */
+button, .icon, svg, img, [role="button"], .no-select {
   -webkit-user-select: none;
   -khtml-user-select: none;
   -moz-user-select: none;
@@ -75,8 +79,8 @@ html, body {
   user-select: none;
 }
 
-/* Allow text selection in input fields and content areas */
-input, textarea, [contenteditable], .chat-message, .message-content {
+/* Allow text selection in content areas */
+input, textarea, [contenteditable], .chat-message, .message-content, p, span, div:not([role="button"]):not(.no-select) {
   -webkit-user-select: text;
   -khtml-user-select: text;
   -moz-user-select: text;
@@ -235,8 +239,13 @@ input, textarea, [contenteditable], .chat-message, .message-content {
 
 /* Custom Text Selection */
 ::selection {
-  background-color: hsl(var(--primary) / 0.7);
-  color: hsl(var(--primary-foreground));
+  background-color: #3b82f6;
+  color: white;
+}
+
+::-moz-selection {
+  background-color: #3b82f6;
+  color: white;
 }
 
 
