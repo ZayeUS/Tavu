@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion"
-import { Home, Settings, Bell, User, Menu, X, Globe } from "lucide-react"
+import { Home, Settings, Bell, User, Menu, X, Globe, Mail } from "lucide-react"
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -33,6 +33,13 @@ const menuItems = [
     href: "#pricing",
     gradient: "radial-gradient(circle, rgba(239,68,68,0.15) 0%, rgba(220,38,38,0.06) 50%, rgba(185,28,28,0) 100%)",
     iconColor: "text-red-500",
+  },
+  {
+    icon: <Mail className="h-5 w-5" />,
+    label: "Contact",
+    href: "#contact",
+    gradient: "radial-gradient(circle, rgba(168,85,247,0.15) 0%, rgba(147,51,234,0.06) 50%, rgba(126,34,206,0) 100%)",
+    iconColor: "text-purple-500",
   },
 ]
 

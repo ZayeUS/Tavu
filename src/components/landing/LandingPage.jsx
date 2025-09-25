@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { LANGUAGES } from '@/lib/languages';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { InteractiveDemo } from '@/components/landing/InteractiveDemo';
+import { ContactUs } from '@/components/landing/ContactUs';
 
 // Dynamically import below-the-fold components
 const Faq = dynamic(() => import('./Faq').then(mod => ({ default: mod.Faq })), {
@@ -768,6 +769,9 @@ export function LandingPage() {
 
       {/* FAQ Section */}
       <Faq />
+
+      {/* Contact Us Section */}
+      <ContactUs />
 
       {/* Final CTA Section */}
       <SectionWrapper>

@@ -11,7 +11,7 @@ const faqs = [
   },
   {
     question: 'Which languages are supported?',
-    answer: 'Tavu AI supports over 100 languages including English, Spanish, French, German, Japanese, Korean, Chinese, Arabic, Hindi, Portuguese, and many more. We\'re constantly adding new languages based on user needs.',
+    answer: 'Tavu AI supports 14 languages including English, Spanish, French, German, Japanese, Korean, Chinese, Arabic, Hindi, Portuguese, and more. We\'re constantly adding new languages based on user needs.',
   },
   {
     question: 'Can I use this for real-time voice chat?',
