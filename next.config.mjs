@@ -7,17 +7,13 @@ const nextConfig = {
         esmExternals: true,
         // Optimize for mobile performance
         optimizeCss: true,
-        // Enable modern bundling for better mobile performance
-        modern: true,
-        // Enable server components
-        serverComponentsExternalPackages: ['firebase-admin'],
-        // Optimize bundle
-        bundlePagesRouterDependencies: true,
         // Additional mobile optimizations
         optimizeServerReact: true,
-        // Enable React 18 features
-        reactStrictMode: true,
     },
+    // Move serverComponentsExternalPackages to root level (no longer experimental)
+    serverExternalPackages: ['firebase-admin'],
+    // Move reactStrictMode to root level (no longer experimental)
+    reactStrictMode: true,
     images: {
         formats: ['image/webp', 'image/avif'],
         // Enable image optimization

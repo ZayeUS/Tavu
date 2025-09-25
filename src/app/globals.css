@@ -222,10 +222,6 @@ input, textarea, [contenteditable], .chat-message, .message-content, p, span, di
   }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
 ::-webkit-scrollbar-track {
   background: hsl(var(--background));
 }

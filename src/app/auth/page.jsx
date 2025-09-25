@@ -731,7 +731,7 @@ export default function AuthPage() {
                       >
                         <Button 
                           type="submit" 
-                          className="w-full h-11 text-base font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200" 
+                          className="w-full h-9 px-6 py-2 text-sm font-medium rounded-lg bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-200" 
                           disabled={isLoggingIn}
                           onClick={(e) => {
                             e.preventDefault();

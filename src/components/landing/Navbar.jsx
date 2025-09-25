@@ -223,7 +223,7 @@ export function Navbar() {
             >
               <Link href="/auth">
                 <motion.button
-                  className="hidden md:flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                  className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-200"
                   whileHover={{ 
                     scale: 1.05,
                     boxShadow: "0 10px 25px rgba(59, 130, 246, 0.3)"
@@ -304,7 +304,7 @@ export function Navbar() {
               >
                 <Link href="/auth" onClick={() => setIsMobileMenuOpen(false)}>
                   <motion.button
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white font-medium shadow-lg"
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white text-sm font-medium shadow-lg"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     transition={{ type: "spring", stiffness: 400, damping: 25 }}
