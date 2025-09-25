@@ -36,6 +36,14 @@ export const useUserStore = create(
                 fetchPromises.delete(uid);
                 return get().fetchUser(uid, retries - 1);
               }
+              
+              // For 404 errors, throw a specific error that can be caught by AuthStateProvider
+              if (response.status === 404) {
+                const error = new Error('User not found in database');
+                error.statusCode = 404;
+                throw error;
+              }
+              
               throw new Error('Failed to fetch user data');
             }
 

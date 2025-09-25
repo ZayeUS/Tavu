@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, manageUserPresence } from '@/lib/firebase';
 import useUserStore from '@/lib/stores/useUserStore';
+import { 
+  getFailedAttempts, 
+  incrementFailedAttempts, 
+  clearFailedAttempts, 
+  shouldLogoutUser 
+} from '@/lib/auth-attempts';
 
 export default function AuthStateProvider({ children }) {
   const { fetchUser, clearUser, setAuthReady } = useUserStore();
@@ -30,14 +36,46 @@ export default function AuthStateProvider({ children }) {
           useUserStore.getState().setUser(guestUser);
         } else {
           // THIS IS A FULL APPLICATION USER
-          // 1. This is the existing logic
-          // 2. Fetch their full profile from PostgreSQL database
-          // 3. Store their complete profile (name, email, role, etc.) in Zustand
-          // 4. Grant them access to the main application dashboard and features
-          await fetchUser(user.uid);
+          // 1. Check if user should be logged out due to failed attempts
+          if (shouldLogoutUser(user.uid)) {
+            console.warn(`User ${user.uid} has exceeded maximum failed attempts. Logging out.`);
+            await signOut(auth);
+            clearFailedAttempts(user.uid);
+            return;
+          }
           
-          // Start managing presence for authenticated users
-          manageUserPresence(user.uid);
+          // 2. Try to fetch their full profile from PostgreSQL database
+          try {
+            await fetchUser(user.uid);
+            
+            // If successful, clear any failed attempts
+            clearFailedAttempts(user.uid);
+            
+            // Start managing presence for authenticated users
+            manageUserPresence(user.uid);
+          } catch (error) {
+            // If user doesn't exist in database, increment failed attempts
+            if (error.message?.includes('User not found') || error.statusCode === 404) {
+              const attempts = incrementFailedAttempts(user.uid);
+              console.warn(`User ${user.uid} not found in database. Attempt ${attempts.count}/${3}`);
+              
+              // If this is the 3rd failed attempt, logout the user
+              if (attempts.count >= 3) {
+                console.warn(`User ${user.uid} has exceeded maximum failed attempts. Logging out.`);
+                await signOut(auth);
+                clearFailedAttempts(user.uid);
+                return;
+              }
+              
+              // For failed attempts, don't clear user state yet - let them try again
+              // The user will be logged out automatically on the 3rd attempt
+              return;
+            }
+            
+            // For other errors, still clear the user state
+            clearUser();
+            throw error;
+          }
         }
       } else {
         // NO USER IS LOGGED IN
