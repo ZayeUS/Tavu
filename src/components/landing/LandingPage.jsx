@@ -17,6 +17,7 @@ const Faq = dynamic(() => import('./Faq').then(mod => ({ default: mod.Faq })), {
   ssr: false
 });
 
+
 const SectionWrapper = ({ children, className, id, ...props }) => (
   <motion.section
     id={id}
@@ -111,7 +112,7 @@ export function LandingPage() {
       <InteractiveDemo />
 
       {/* Scrolling Languages Section */}
-      <SectionWrapper>
+      <SectionWrapper id="languages">
         <motion.div 
           className="text-center max-w-4xl mx-auto mb-16"
           initial={{ opacity: 0, y: 30 }}

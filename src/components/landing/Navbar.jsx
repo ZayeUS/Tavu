@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion"
-import { Home, Settings, Bell, User, Menu, X } from "lucide-react"
+import { Home, Settings, Bell, User, Menu, X, Globe } from "lucide-react"
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -21,9 +21,9 @@ const menuItems = [
     iconColor: "text-orange-500",
   },
   {
-    icon: <Settings className="h-5 w-5" />,
-    label: "How It Works",
-    href: "#how-it-works",
+    icon: <Globe className="h-5 w-5" />,
+    label: "Languages",
+    href: "#languages",
     gradient: "radial-gradient(circle, rgba(34,197,94,0.15) 0%, rgba(22,163,74,0.06) 50%, rgba(21,128,61,0) 100%)",
     iconColor: "text-green-500",
   },
