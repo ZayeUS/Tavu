@@ -284,7 +284,7 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
 
   if (!selectedConversation) {
     return (
-      <div className="flex flex-col h-full w-full bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg">
+      <div className="flex flex-col h-full w-full bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg" style={{ minHeight: '100%' }}>
         <div className="flex-1 flex items-center justify-center p-8 w-full h-full">
           <div className="text-center text-muted-foreground w-full max-w-md">
             <div className="mb-6">
@@ -315,7 +315,7 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
   }
 
   return (
-    <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg">
+    <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg" style={{ minHeight: '100%' }}>
       {/* Chat Header */}
       <div className="flex items-center justify-between p-4 border-b border-border/50">
         <div className="flex items-center gap-3">
@@ -620,30 +620,29 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
         animate={{ opacity: 1, y: 0 }}
         transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 25 }}
       >
-        <div className="space-y-3">
+        <div className="space-y-1">
           <motion.div
             whileFocus={isMobile ? {} : { scale: 1.01 }}
             transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 25 }}
+            className="flex gap-3 items-end"
           >
-            <Input
+            <textarea
               placeholder="Enter your message..."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyPress={handleKeyPress}
-              className="w-full transition-all duration-200"
+              className="flex-1 min-h-[40px] max-h-[120px] px-3 py-2 text-sm bg-background/50 border border-border/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all duration-200 resize-none"
               maxLength={100}
+              rows={1}
+              style={{
+                height: 'auto',
+                overflow: 'hidden'
+              }}
+              onInput={(e) => {
+                e.target.style.height = 'auto';
+                e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
+              }}
             />
-          </motion.div>
-          
-          {/* Character count */}
-          <div className="flex justify-end">
-            <span className={`text-xs ${message.length > 90 ? "text-orange-500" : message.length > 100 ? "text-red-500" : "text-muted-foreground"}`}>
-              {message.length}/100
-            </span>
-          </div>
-          
-          {/* Send Button */}
-          <div className="flex justify-end">
             <motion.div
               whileHover={isMobile ? {} : { scale: 1.05 }}
               whileTap={isMobile ? {} : { scale: 0.95 }}
@@ -653,11 +652,18 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                 onClick={handleSendMessage}
                 disabled={!message.trim() || message.length > 100}
                 variant="outline"
-                className="transition-all duration-200"
+                className="transition-all duration-200 h-10 px-4"
               >
                 Send
               </Button>
             </motion.div>
+          </motion.div>
+          
+          {/* Character count */}
+          <div className="flex justify-end -mt-1">
+            <span className={`text-xs ${message.length > 90 ? "text-orange-500" : message.length > 100 ? "text-red-500" : "text-muted-foreground"}`}>
+              {message.length}/100
+            </span>
           </div>
         </div>
       </motion.div>

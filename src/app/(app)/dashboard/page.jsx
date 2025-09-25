@@ -101,10 +101,11 @@ export default function ConversationsPage() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 flex h-full w-screen" style={{ transform: 'translateZ(0)' }}>
+      <div className="relative z-10 flex h-full w-full" style={{ transform: 'translateZ(0)' }}>
         {/* Conversations List - Floating Card */}
         <div 
-          className={`${selectedConversation ? 'hidden md:block md:w-72' : 'w-full md:w-72'} flex-shrink-0 transition-all duration-200 md:ml-6 md:mr-6 md:mt-6 md:mb-6`}
+          className={`${selectedConversation ? 'hidden md:block md:w-72' : 'w-full md:w-72'} flex-shrink-0 md:ml-6 md:mr-6 md:mt-6 md:mb-6`}
+          style={{ minHeight: '100%' }}
         >
         <ConversationsList
           ref={conversationsListRef}
@@ -118,7 +119,8 @@ export default function ConversationsPage() {
         
         {/* Chat Area - Floating Card */}
         <div 
-          className={`${selectedConversation ? 'flex-1' : 'hidden md:flex md:flex-1'} transition-all duration-200 h-full md:ml-6 md:mr-6 md:mt-6 md:mb-6`}
+          className={`${selectedConversation ? 'flex-1' : 'hidden md:flex md:flex-1'} h-full md:ml-6 md:mr-6 md:mt-6 md:mb-6`}
+          style={{ minHeight: '100%' }}
         >
           <ChatArea 
             selectedConversation={selectedConversation}

@@ -3,7 +3,7 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { Search, MoreHorizontal, CheckCircle, MessageCircle, Users, Globe, Plus, Building2, UserPlus } from 'lucide-react';
+import { Search, MoreHorizontal, CheckCircle, MessageCircle, Users, Globe, Plus, Building2, UserPlus, MessageSquare } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { ConnectionsSection } from './ConnectionsSection';
 import { auth } from '@/lib/firebase';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { FeedbackDialog } from '@/components/dialogs/FeedbackDialog';
 
 // No mock conversations - only temporary guest chats
 
@@ -26,6 +27,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
   const [groups, setGroups] = useState([]);
   const [loadingGuestChats, setLoadingGuestChats] = useState(true);
   const [loadingGroups, setLoadingGroups] = useState(true);
+  const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   const user = useUserStore(state => state.user);
   const isMobile = useIsMobile();
   const router = useRouter();
@@ -109,7 +111,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
   }));
 
   return (
-    <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm md:border md:border-border/50 md:rounded-xl shadow-lg overflow-hidden">
+    <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm md:border md:border-border/50 md:rounded-xl shadow-lg overflow-hidden" style={{ minHeight: '100%' }}>
       {/* Header with Create Button */}
       <div className="py-4 border-b border-border/20 space-y-3 px-4">
         <div className="flex flex-col gap-3">
@@ -323,6 +325,27 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
             </div>
           )}
 
+          {/* Give Feedback Section */}
+          <div className="py-4 border-t border-border/20 px-4">
+            <Button
+              onClick={() => setShowFeedbackDialog(true)}
+              variant="outline"
+              className="w-full gap-2 h-12 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200/50 dark:border-blue-800/50 hover:from-blue-100 hover:to-blue-200 dark:hover:from-blue-800/30 dark:hover:to-blue-700/30 transition-all duration-200"
+            >
+              <div className="p-1.5 rounded-md bg-blue-500/10">
+                <MessageSquare className="h-4 w-4 text-blue-600" />
+              </div>
+              <div className="flex-1 text-left">
+                <div className="text-sm font-medium text-blue-900 dark:text-blue-100">
+                  Give Feedback
+                </div>
+                <div className="text-xs text-blue-700 dark:text-blue-300">
+                  Help us improve our MVP
+                </div>
+              </div>
+            </Button>
+          </div>
+
           {/* Workspaces Coming Soon - Bottom Section */}
           <div className="py-4 border-t border-border/20 px-4">
             <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border border-orange-200/50 dark:border-orange-800/50">
@@ -342,6 +365,11 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
         </div>
       </PullToRefreshContainer>
 
+      {/* Feedback Dialog */}
+      <FeedbackDialog
+        isOpen={showFeedbackDialog}
+        onClose={() => setShowFeedbackDialog(false)}
+      />
     </div>
   );
 });
