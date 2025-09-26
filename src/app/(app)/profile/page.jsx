@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
 import { motion } from 'framer-motion';
-import { Sun, Moon, Loader2, AtSign, Eye, EyeOff, Check, X } from 'lucide-react';
+import { Sun, Moon, Loader2, AtSign, Eye, EyeOff, Check, X, Copy, Code, Globe } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import { Button } from '@/components/ui/button';
@@ -45,11 +45,23 @@ export default function ProfilePage() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
 
+  // SDK state
+  const [sdkToken, setSdkToken] = useState('');
+  const [isLoadingToken, setIsLoadingToken] = useState(false);
+  const [tokenError, setTokenError] = useState(null);
+
   useEffect(() => {
     if (user) {
       setFullName(user.full_name || '');
       setUsername(user.username || '');
       setIsDiscoverable(user.is_discoverable || false);
+    }
+  }, [user]);
+
+  // Fetch SDK token when component mounts
+  useEffect(() => {
+    if (user) {
+      fetchSdkToken();
     }
   }, [user]);
 
@@ -320,6 +332,51 @@ export default function ProfilePage() {
           error: (err) => err.message,
           finally: () => setIsSavingPassword(false)
       });
+  };
+
+  const fetchSdkToken = async () => {
+    setIsLoadingToken(true);
+    setTokenError(null);
+    
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const response = await fetch('/api/sdk/generate-token', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate SDK token');
+      }
+      
+      const data = await response.json();
+      setSdkToken(data.token);
+    } catch (error) {
+      console.error('Error fetching SDK token:', error);
+      setTokenError(error.message);
+    } finally {
+      setIsLoadingToken(false);
+    }
+  };
+
+  const copyToClipboard = async () => {
+    const codeSnippet = `<script src="https://cdn.tavu.ai/sdk/v1/tavu.js" defer></script>
+<script>
+  window.TAVU_CONFIG = {
+    token: "${sdkToken}" 
+  }
+</script>`;
+    
+    try {
+      await navigator.clipboard.writeText(codeSnippet);
+      toast.success('Code snippet copied to clipboard!');
+    } catch (error) {
+      console.error('Failed to copy to clipboard:', error);
+      toast.error('Failed to copy to clipboard');
+    }
   };
 
   if (isLoading || !user) {
@@ -718,6 +775,93 @@ export default function ProfilePage() {
                       </div>
                     </div>
                   </motion.div>
+
+                  {/* SDK Section - Hidden during testing */}
+                  {false && (
+                    <motion.div variants={itemVariants}>
+                      <div className="space-y-4">
+                        <div>
+                          <h3 className="text-lg font-semibold">Website Translator SDK (Testing)</h3>
+                          <p className="text-sm text-muted-foreground">Generate a personalized JavaScript snippet to add translation capabilities to your website.</p>
+                        </div>
+                        <div className="space-y-4">
+                          {isLoadingToken ? (
+                            <div className="flex items-center justify-center p-8 border border-border/50 rounded-lg">
+                              <Loader2 className="h-6 w-6 animate-spin text-primary mr-2" />
+                              <span className="text-muted-foreground">Generating your SDK token...</span>
+                            </div>
+                          ) : tokenError ? (
+                            <div className="p-4 border border-red-200 bg-red-50 dark:bg-red-950 dark:border-red-800 rounded-lg">
+                              <p className="text-red-600 dark:text-red-400 text-sm">{tokenError}</p>
+                              <Button 
+                                onClick={fetchSdkToken} 
+                                variant="outline" 
+                                size="sm" 
+                                className="mt-2"
+                              >
+                                Try Again
+                              </Button>
+                            </div>
+                          ) : sdkToken ? (
+                            <div className="space-y-3">
+                              <div className="p-4 border border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800 rounded-lg">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <Globe className="h-4 w-4 text-green-600 dark:text-green-400" />
+                                  <span className="text-green-600 dark:text-green-400 text-sm font-medium">SDK Token Generated</span>
+                                </div>
+                                <p className="text-green-600 dark:text-green-400 text-xs">
+                                  Your personalized translation token is ready. Copy the code snippet below to your website.
+                                </p>
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="sdk-code">JavaScript Code Snippet</Label>
+                                <div className="relative">
+                                  <textarea
+                                    id="sdk-code"
+                                    readOnly
+                                    value={`<script src="https://cdn.tavu.ai/sdk/v1/tavu.js" defer></script>
+<script>
+  window.TAVU_CONFIG = {
+    token: "${sdkToken}" 
+  }
+</script>`}
+                                    className="w-full h-32 p-3 text-xs font-mono bg-muted border border-border/50 rounded-lg resize-none"
+                                  />
+                                  <motion.div
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                  >
+                                    <Button
+                                      onClick={copyToClipboard}
+                                      size="sm"
+                                      className="absolute top-2 right-2"
+                                    >
+                                      <Copy className="h-4 w-4 mr-1" />
+                                      Copy
+                                    </Button>
+                                  </motion.div>
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                  Paste this code before the closing &lt;/body&gt; tag on your website to enable translation.
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="p-4 border border-border/50 rounded-lg text-center">
+                              <Code className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                              <p className="text-muted-foreground text-sm">Click to generate your SDK token</p>
+                              <Button 
+                                onClick={fetchSdkToken} 
+                                className="mt-2"
+                              >
+                                Generate SDK Token
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
                 </div>
               </motion.div>
             </div>

@@ -142,6 +142,37 @@ export default function RootLayout({ children }) {
             <Toaster richColors />
         </ThemeProvider>
         <Analytics />
+        
+        {/* Tavu Translation SDK - Only load on homepage */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              // Only load SDK on public pages (not authenticated pages)
+              const publicPaths = ['/', '/privacy-policy', '/terms-of-service', '/auth'];
+              const isPublicPage = publicPaths.some(path => window.location.pathname === path || window.location.pathname.startsWith(path + '/'));
+              const isAuthenticatedPage = window.location.pathname.startsWith('/dashboard') || 
+                                        window.location.pathname.startsWith('/chat') || 
+                                        window.location.pathname.startsWith('/profile') || 
+                                        window.location.pathname.startsWith('/billing') || 
+                                        window.location.pathname.startsWith('/connections') || 
+                                        window.location.pathname.startsWith('/workspace') ||
+                                        window.location.pathname.startsWith('/onboarding');
+              
+              if (isPublicPage && !isAuthenticatedPage) {
+                const script = document.createElement('script');
+                script.src = '${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/sdk/v1/tavu.js';
+                script.defer = true;
+                document.head.appendChild(script);
+                
+                // Configure SDK
+                window.TAVU_CONFIG = {
+                  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJvSWlSQWRPNDhyV1I2bEJMa3lYeG9qenR5eHYyIiwidHlwZSI6InNkayIsImlhdCI6MTc1ODkxMTU3NSwiZXhwIjoxNzkwNDY5MTc1LCJhdWQiOiJ0YXZ1LXdlYnNpdGUtdHJhbnNsYXRvciIsImlzcyI6InRhdnUtc2RrIn0.z0YmeGSClONz7iXL76dqXH2_yyWD_NhH0tu5KCryyGU",
+                  autoTranslate: false
+                };
+              }
+            `
+          }}
+        />
       </body>
     </html>
   );

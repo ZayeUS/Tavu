@@ -62,9 +62,10 @@ export async function translateWithCulturalContext({
  * Build cultural translation prompt based on context and tone
  */
 function buildCulturalTranslationPrompt(fromLanguage, toLanguage, context, tone) {
-  const basePrompt = `You are an expert translator specializing in cultural nuance and local dialects. Your task is to translate the following text from ${fromLanguage} to ${targetLanguage}.
+  const basePrompt = `You are an expert translator specializing in cultural nuance and local dialects. Your task is to translate the following text from ${fromLanguage} to ${toLanguage}.
 
 CRITICAL INSTRUCTIONS:
+- Translate EVERY word accurately - do not skip or ignore any text
 - If you detect any idioms, slang, metaphors, or cultural expressions, do NOT translate them literally
 - Instead, provide the closest local equivalent that captures the original meaning, tone, and cultural context
 - Preserve the emotional impact and intent of the original message
@@ -72,6 +73,8 @@ CRITICAL INSTRUCTIONS:
 - Keep names, places, and proper nouns unchanged
 - Preserve emojis and their contextual meaning
 - If the message is already in the target language, return it unchanged
+- Pay special attention to call-to-action phrases like "Ready to Connect", "Get Started", "Learn More" - translate these completely
+- Translate button text, headings, and UI elements fully and accurately
 - Return ONLY the translated text, no explanations or notes`;
 
   // Add context-specific instructions
@@ -129,10 +132,13 @@ TECHNICAL CONTEXT:
 
     'general': `
 GENERAL CONTEXT:
-- Use natural, everyday language
+- Use natural, everyday language appropriate for website content
 - Maintain the original tone and style
 - Preserve the message's intent and personality
-- Use appropriate local expressions`
+- Use appropriate local expressions
+- For website content: translate all headings, buttons, navigation items, and call-to-action text completely
+- Ensure marketing copy, product descriptions, and feature lists are fully translated
+- Pay attention to incomplete phrases and translate them as complete thoughts`
   };
 
   return contextMap[context] || contextMap['general'];
@@ -186,7 +192,11 @@ Examples of good cultural translation (English → French):
 - "Break a leg" → "Merde" or "Bonne chance"
 - "That's cool" → "C'est stylé" or "C'est génial"
 - "I'm feeling under the weather" → "Je ne me sens pas bien"
-- "It's a piece of cake" → "C'est du gâteau"`,
+- "It's a piece of cake" → "C'est du gâteau"
+- "Ready to Connect" → "Prêt à se connecter"
+- "Get Started" → "Commencer"
+- "Learn More" → "En savoir plus"
+- "Try for Free" → "Essayer gratuitement"`,
 
     'en-es': `
 Examples of good cultural translation (English → Spanish):
@@ -194,7 +204,11 @@ Examples of good cultural translation (English → Spanish):
 - "Break a leg" → "¡Mucha mierda!" or "¡Buena suerte!"
 - "That's cool" → "Está genial" or "Qué chévere"
 - "I'm feeling under the weather" → "No me siento bien"
-- "It's a piece of cake" → "Es pan comido"`,
+- "It's a piece of cake" → "Es pan comido"
+- "Ready to Connect" → "Listo para conectar"
+- "Get Started" → "Comenzar"
+- "Learn More" → "Saber más"
+- "Try for Free" → "Probar gratis"`,
 
     'en-de': `
 Examples of good cultural translation (English → German):
@@ -202,13 +216,21 @@ Examples of good cultural translation (English → German):
 - "Break a leg" → "Hals- und Beinbruch"
 - "That's cool" → "Das ist cool" or "Das ist geil"
 - "I'm feeling under the weather" → "Ich fühle mich nicht gut"
-- "It's a piece of cake" → "Das ist ein Kinderspiel"`,
+- "It's a piece of cake" → "Das ist ein Kinderspiel"
+- "Ready to Connect" → "Bereit zu verbinden"
+- "Get Started" → "Loslegen"
+- "Learn More" → "Mehr erfahren"
+- "Try for Free" → "Kostenlos testen"`,
 
     'en-pt': `
 Examples of good cultural translation (English → Portuguese):
 - "It's raining cats and dogs" → "Está chovendo canivete"
 - "Break a leg" → "Quebrar a perna" or "Boa sorte"
 - "That's cool" → "Isso é legal" or "Que massa"
+- "Ready to Connect" → "Pronto para conectar"
+- "Get Started" → "Começar"
+- "Learn More" → "Saber mais"
+- "Try for Free" → "Experimentar grátis"
 - "I'm feeling under the weather" → "Não estou me sentindo bem"
 - "It's a piece of cake" → "É moleza"`,
 
