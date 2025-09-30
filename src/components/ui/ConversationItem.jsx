@@ -59,8 +59,8 @@ export function ConversationItem({
           : "bg-background/30 border-border/20 hover:bg-background/50 hover:border-border/40 hover:shadow-sm"
       )}
       onClick={onClick}
-      whileTap={{ scale: 0.99 }}
-      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ duration: 0.1 }}
     >
       {/* Avatar/Icon */}
       <div className="relative flex-shrink-0">
@@ -145,9 +145,8 @@ export function CompactConversationItem({
           : "hover:bg-background/50"
       )}
       onClick={onClick}
-      whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+      transition={{ duration: 0.1 }}
     >
       {/* Compact Avatar */}
       <div className={cn(

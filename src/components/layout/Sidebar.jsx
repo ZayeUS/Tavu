@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings, Menu, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -69,7 +70,7 @@ export function Sidebar() {
       initial={false}
       animate={{ width: isSidebarCollapsed ? '5rem' : '16rem' }}
       transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-      className="relative hidden md:flex flex-col h-screen bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl shadow-lg m-2 mr-0 transition-all duration-200 hover:shadow-xl"
+      className="relative hidden md:flex flex-col h-screen bg-background m-2 mr-0"
     >
         <div className="flex-1 flex flex-col pt-6 pb-6 overflow-y-auto px-1">
             <div className="flex items-center flex-shrink-0 px-4">
@@ -82,7 +83,20 @@ export function Sidebar() {
                 >
                     <Menu className="h-6 w-6" />
                 </Button>
-
+                
+                {!isSidebarCollapsed && (
+                  <div className="flex items-center gap-2">
+                    <div className="relative w-6 h-6">
+                      <Image
+                        src="/TavuLogo.png"
+                        alt="Tavu Logo"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                    <span className="font-semibold text-lg">Tavu</span>
+                  </div>
+                )}
             </div>
             <nav className="mt-5 flex-1 px-2 space-y-1">
             {navItems.map((item) => (

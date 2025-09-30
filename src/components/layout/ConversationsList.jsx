@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
-import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Search, MoreHorizontal, CheckCircle, MessageCircle, Users, Globe, Plus, Building2, UserPlus, MessageSquare } from 'lucide-react';
 import { Input } from '@/components/ui/input';

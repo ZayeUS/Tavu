@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { CheckCircle, Globe, Copy, Share2, Users, ArrowLeft, MessageCircle, Check, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -387,59 +387,26 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
         </div>
         <div className="flex items-center gap-2">
           {selectedConversation.isGuestChat && (
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <Button 
-                variant="outline" 
-                size="sm" 
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                variant="outline"
+                size="sm"
                 className={cn(
-                  "gap-2 hidden sm:flex transition-all duration-300 relative overflow-hidden",
+                  "gap-2 hidden sm:flex transition-all duration-200",
                   copySuccess && "bg-green-50 border-green-200 text-green-700 dark:bg-green-900/20 dark:border-green-800 dark:text-green-400"
                 )}
                 onClick={handleCopyLink}
               >
-                <motion.div
-                  className="flex items-center gap-2"
-                  key={copySuccess ? 'success' : 'copy'}
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {copySuccess ? (
-                    <>
-                      <motion.div
-                        initial={{ scale: 0, rotate: -180 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{ 
-                          type: "spring", 
-                          stiffness: 500, 
-                          damping: 25,
-                          delay: 0.1 
-                        }}
-                      >
-                        <Check className="h-4 w-4" />
-                      </motion.div>
-                      <span>Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      <span>Copy Link</span>
-                    </>
-                  )}
-                </motion.div>
-                
-                {/* Success ripple effect */}
-                {copySuccess && (
-                  <motion.div
-                    className="absolute inset-0 bg-green-100 dark:bg-green-900/30 rounded-md"
-                    initial={{ scale: 0, opacity: 0.8 }}
-                    animate={{ scale: 1.2, opacity: 0 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                  />
+                {copySuccess ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" />
+                    <span>Copy Link</span>
+                  </>
                 )}
               </Button>
             </motion.div>
@@ -461,23 +428,23 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                 <MessageSkeleton count={4} />
               </div>
             ) : guestMessages.length > 0 ? (
-              <AnimatePresence>
+              <>
                 {guestMessages.map((msg, index) => {
-                  const isCurrentUser = selectedConversation.isDirectChat 
-                    ? msg.senderId === user?.id 
+                  const isCurrentUser = selectedConversation.isDirectChat
+                    ? msg.senderId === user?.id
                     : selectedConversation.isGroupChat
                     ? msg.senderId === user?.id
                     : msg.type === 'host';
-                  
+
                   // For group chats and guest chats, check if we should show sender name
                   const showSenderName = (selectedConversation.isGroupChat || selectedConversation.isGuestChat) && !isCurrentUser && (
                     index === 0 || guestMessages[index - 1].senderId !== msg.senderId
                   );
-                  
+
                   // Get the appropriate message content for the current user's language
                   const userLanguage = user?.preferred_language || 'en';
                   const messageContent = getMessageForLanguage(msg, userLanguage);
-                  
+
                   return (
                     <SwipeToReplyMessage
                       key={msg.id}
@@ -486,15 +453,7 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                         setMessage(`Replying to: ${messageContent.content.substring(0, 50)}... `);
                       }}
                     >
-                      <motion.div
-                        initial={isMobile ? { opacity: 1 } : { opacity: 0, y: 20, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={isMobile ? { duration: 0 } : { 
-                          type: "spring",
-                          stiffness: 300,
-                          damping: 25,
-                          delay: index * 0.05
-                        }}
+                      <div
                         className={cn(
                           "flex gap-3",
                           isCurrentUser ? "justify-end" : "justify-start"
@@ -504,8 +463,8 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                         <div className="flex flex-col items-center">
                           {showSenderName ? (
                             <SecureAvatar
-                              avatarKey={selectedConversation.isGroupChat ? 
-                                selectedConversation.groupData?.members?.find(m => m.id === msg.senderId)?.profile_url : 
+                              avatarKey={selectedConversation.isGroupChat ?
+                                selectedConversation.groupData?.members?.find(m => m.id === msg.senderId)?.profile_url :
                                 undefined
                               }
                               fallbackText={msg.sender}
@@ -516,7 +475,7 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                           )}
                         </div>
                       )}
-                      
+
                       <div className="max-w-[70%] space-y-1">
                         {/* Show sender name for group chats and guest chats */}
                         {showSenderName && (
@@ -524,19 +483,17 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                             {msg.sender}
                           </p>
                         )}
-                        
-                        <motion.div 
+
+                        <div
                           className={cn(
                             "rounded-lg px-4 py-2 chat-message",
-                            isCurrentUser 
-                              ? "bg-primary text-primary-foreground" 
+                            isCurrentUser
+                              ? "bg-primary text-primary-foreground"
                               : "bg-muted"
                           )}
-                          whileHover={isMobile ? {} : { scale: 1.02 }}
-                          transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 25 }}
                         >
                           <p className="text-sm message-content">{messageContent.content}</p>
-                          
+
                           {/* Translation indicator */}
                           {messageContent.isTranslated && (
                             <div className="mt-1 text-xs opacity-70">
@@ -545,8 +502,8 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                               </span>
                             </div>
                           )}
-                        </motion.div>
-                        
+                        </div>
+
                         <div className={cn(
                           "text-xs",
                           isCurrentUser ? "text-right" : "text-left"
@@ -558,7 +515,7 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                           </span>
                         </div>
                       </div>
-                      
+
                       {isCurrentUser && (
                         <div className="flex flex-col items-center">
                           <SecureAvatar
@@ -568,13 +525,13 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                           />
                         </div>
                       )}
-                      </motion.div>
+                      </div>
                     </SwipeToReplyMessage>
                   );
                 })}
                 {/* Scroll anchor */}
                 <div ref={messagesEndRef} />
-              </AnimatePresence>
+              </>
             ) : (
               <div className="flex items-center justify-center h-32">
                 <div className="text-center text-muted-foreground">
@@ -614,18 +571,9 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
       </div>
 
       {/* Message Input */}
-      <motion.div 
-        className="p-4 border-t border-border/50"
-        initial={isMobile ? { opacity: 1 } : { opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 25 }}
-      >
+      <div className="p-4 border-t border-border/50">
         <div className="space-y-1">
-          <motion.div
-            whileFocus={isMobile ? {} : { scale: 1.01 }}
-            transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 25 }}
-            className="flex gap-3 items-end"
-          >
+          <div className="flex gap-3 items-end">
             <textarea
               placeholder="Enter your message..."
               value={message}
@@ -643,12 +591,8 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                 e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
               }}
             />
-            <motion.div
-              whileHover={isMobile ? {} : { scale: 1.05 }}
-              whileTap={isMobile ? {} : { scale: 0.95 }}
-              transition={isMobile ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 25 }}
-            >
-              <Button 
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button
                 onClick={handleSendMessage}
                 disabled={!message.trim() || message.length > 100}
                 variant="outline"
@@ -657,7 +601,7 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
                 Send
               </Button>
             </motion.div>
-          </motion.div>
+          </div>
           
           {/* Character count */}
           <div className="flex justify-end -mt-1">
@@ -666,7 +610,7 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
             </span>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 });
