@@ -127,6 +127,17 @@ export default function RootLayout({ children }) {
             })
           }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              // Force dark mode on landing page
+              if (window.location.pathname === '/') {
+                document.documentElement.classList.add('dark');
+                document.documentElement.style.colorScheme = 'dark';
+              }
+            `
+          }}
+        />
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <NextTopLoader color="#3b82f6" />
