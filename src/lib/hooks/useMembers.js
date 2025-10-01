@@ -1,6 +1,7 @@
 import useSWR from 'swr';
 import { auth } from '@/lib/firebase';
 import { swrConfigs } from '@/lib/swr-config';
+import useUserStore from '@/lib/stores/useUserStore';
 
 const fetcher = async (url) => {
   const user = auth.currentUser;
@@ -24,11 +25,18 @@ const fetcher = async (url) => {
 };
 
 export function useMembers() {
-  const { data, error, mutate } = useSWR('/api/workspace/members', fetcher, swrConfigs.static);
+  const activeWorkspaceId = useUserStore(state => state.activeWorkspaceId);
+
+  // The key for SWR will now include the workspace ID, so it refetches when the user switches workspaces.
+  const { data, error, mutate } = useSWR(
+    activeWorkspaceId ? `/api/workspace/members?organizationId=${activeWorkspaceId}` : null,
+    fetcher,
+    swrConfigs.static
+  );
 
   return {
     members: data || [],
-    isLoading: !error && !data,
+    isLoading: !error && !data && !!activeWorkspaceId,
     isError: error,
     mutate,
   };

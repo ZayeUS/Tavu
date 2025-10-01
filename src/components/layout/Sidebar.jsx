@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings, Menu, UserPlus } from 'lucide-react';
+import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings, Menu, UserPlus, Building2, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
@@ -33,11 +33,20 @@ const businessNavItems = [
 export function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isSidebarCollapsed, setIsSidebarCollapsed } = useUserStore();
+  const { user, isSidebarCollapsed, setIsSidebarCollapsed, activeWorkspaceId, setActiveWorkspaceId } = useUserStore();
   
-  // Determine if user has business account
-  const isBusinessAccount = user?.organization_type === 'business';
+  // Get user's organizations and active workspace
+  const organizations = user?.organizations || [];
+  const activeWorkspace = organizations.find(org => org.id === activeWorkspaceId) || organizations[0];
+
+  // Determine if current active workspace is business
+  const isBusinessAccount = activeWorkspace?.type === 'business';
   const navItems = isBusinessAccount ? businessNavItems : personalNavItems;
+
+  // Handle workspace switching
+  const handleWorkspaceChange = (workspaceId) => {
+    setActiveWorkspaceId(workspaceId);
+  };
 
   const handleToggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -98,6 +107,50 @@ export function Sidebar() {
                   </div>
                 )}
             </div>
+
+            {/* Workspace Selector */}
+            {organizations.length > 1 && (
+              <div className="mt-4 px-4">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={`w-full justify-between h-9 px-3 text-sm font-medium ${
+                        isSidebarCollapsed ? 'px-2' : ''
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <Building2 className="h-4 w-4 flex-shrink-0" />
+                        {!isSidebarCollapsed && (
+                          <span className="truncate">
+                            {activeWorkspace?.name || 'Select Workspace'}
+                          </span>
+                        )}
+                      </div>
+                      {!isSidebarCollapsed && <ChevronDown className="h-4 w-4 flex-shrink-0" />}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-[--radix-dropdown-menu-trigger-width] min-w-56">
+                    {organizations.map((org) => (
+                      <DropdownMenuItem
+                        key={org.id}
+                        onClick={() => handleWorkspaceChange(org.id)}
+                        className={activeWorkspaceId === org.id ? 'bg-accent' : ''}
+                      >
+                        <Building2 className="mr-2 h-4 w-4" />
+                        <div className="flex flex-col">
+                          <span className="font-medium">{org.name}</span>
+                          <span className="text-xs text-muted-foreground capitalize">
+                            {org.type} • {org.role}
+                          </span>
+                        </div>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            )}
+
             <nav className="mt-5 flex-1 px-2 space-y-1">
             {navItems.map((item) => (
               <SidebarTooltip key={item.label} label={item.label}>
@@ -133,13 +186,17 @@ export function Sidebar() {
       <div className="flex-shrink-0 p-4 mx-2 mb-2">
         {isSidebarCollapsed ? (
           <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg px-4 py-2 flex items-center justify-center">
-            <span className="text-xs font-medium text-primary">Free</span>
+            <span className="text-xs font-medium text-primary capitalize">
+              {activeWorkspace?.plan || 'Free'}
+            </span>
           </div>
         ) : (
           <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg p-3">
             <div className="flex items-center gap-2 mb-1">
               <div className="w-2 h-2 bg-primary rounded-full"></div>
-              <span className="text-xs font-medium text-primary">Free Plan</span>
+              <span className="text-xs font-medium text-primary capitalize">
+                {activeWorkspace?.plan || 'Free'} Plan
+              </span>
             </div>
             <p className="text-xs text-muted-foreground">All features open during MVP</p>
           </div>

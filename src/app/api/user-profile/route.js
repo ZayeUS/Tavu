@@ -12,10 +12,19 @@ export async function GET(req) {
   try {
     const client = await pool.connect();
     const result = await client.query(
-      `SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, u.profile_url, u.is_discoverable, u.username, u.preferred_language, o.plan, o.name AS organization_name
+      `SELECT u.id, u.email, u.full_name, u.onboarding_completed, u.profile_url, u.is_discoverable, u.username, u.preferred_language,
+              json_agg(json_build_object(
+                'id', o.id,
+                'name', o.name,
+                'plan', o.plan,
+                'type', o.type,
+                'role', om.role
+              )) as organizations
        FROM users u
-       LEFT JOIN organizations o ON u.organization_id = o.id
-       WHERE u.id = $1`,
+       LEFT JOIN organization_members om ON u.id = om.user_id
+       LEFT JOIN organizations o ON om.organization_id = o.id
+       WHERE u.id = $1
+       GROUP BY u.id, u.email, u.full_name, u.onboarding_completed, u.profile_url, u.is_discoverable, u.username, u.preferred_language`,
       [uid]
     );
     client.release();

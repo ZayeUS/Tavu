@@ -41,8 +41,12 @@ export async function POST(req) {
       const orgResult = await txClient.query(orgQuery, [orgName]);
       const organizationId = orgResult.rows[0].id;
 
-      const userQuery = 'INSERT INTO users (id, email, full_name, organization_id, role, onboarding_completed) VALUES ($1, $2, $3, $4, $5, $6)';
-      await txClient.query(userQuery, [uid, email, fullName, organizationId, 'admin', true]);
+      const userQuery = 'INSERT INTO users (id, email, full_name, onboarding_completed) VALUES ($1, $2, $3, $4)';
+      await txClient.query(userQuery, [uid, email, fullName, true]);
+
+      // Add user to organization as admin
+      const memberQuery = 'INSERT INTO organization_members (user_id, organization_id, role) VALUES ($1, $2, $3)';
+      await txClient.query(memberQuery, [uid, organizationId, 'admin']);
     });
 
     // Send welcome email (outside the transaction)

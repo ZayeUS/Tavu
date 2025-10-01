@@ -12,6 +12,7 @@ export const useUserStore = create(
       isLoading: true,
       authReady: false,
       isSidebarCollapsed: false,
+      activeWorkspaceId: null,
       fetchUser: (uid, retries = 3) => {
         if (!uid) {
           set({ user: null, isLoading: false });
@@ -69,10 +70,14 @@ export const useUserStore = create(
       setAuthReady: (authReady) => set({ authReady }),
       setIsLoading: (isLoading) => set({ isLoading }),
       setIsSidebarCollapsed: (isSidebarCollapsed) => set({ isSidebarCollapsed }),
+      setActiveWorkspaceId: (activeWorkspaceId) => set({ activeWorkspaceId }),
     }),
     {
       name: 'user-storage',
-      partialize: (state) => ({ isSidebarCollapsed: state.isSidebarCollapsed }),
+      partialize: (state) => ({
+        isSidebarCollapsed: state.isSidebarCollapsed,
+        activeWorkspaceId: state.activeWorkspaceId
+      }),
     }
   )
 );

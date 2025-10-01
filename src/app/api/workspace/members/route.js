@@ -34,21 +34,37 @@ export async function GET(req) {
     if (auth.error) {
         return NextResponse.json({ message: auth.error }, { status: auth.status });
     }
-    
+
+    // You'll need a way for the user to specify which workspace's members they want to see.
+    // This could come from a query param, or a header.
+    const { searchParams } = new URL(req.url);
+    const organizationId = searchParams.get('organizationId');
+
+    if (!organizationId) {
+        return NextResponse.json({ message: 'Organization ID is required' }, { status: 400 });
+    }
+
     const { uid } = auth;
     const client = await pool.connect();
-    
+
     try {
-        // First, get the current user's organization_id
-        const userQuery = await client.query('SELECT organization_id FROM users WHERE id = $1', [uid]);
-        if (userQuery.rows.length === 0) {
-            return NextResponse.json({ message: 'User not found' }, { status: 404 });
+        // First, verify the current user is actually a member of this organization.
+        const membershipQuery = await client.query(
+            'SELECT 1 FROM organization_members WHERE user_id = $1 AND organization_id = $2',
+            [uid, organizationId]
+        );
+        if (membershipQuery.rows.length === 0) {
+            return NextResponse.json({ message: 'You are not a member of this workspace' }, { status: 403 });
         }
-        const { organization_id } = userQuery.rows[0];
 
         // Then, fetch all members of that organization
-        const membersQuery = 'SELECT full_name, email, role FROM users WHERE organization_id = $1';
-        const { rows } = await client.query(membersQuery, [organization_id]);
+        const membersQuery = `
+            SELECT u.full_name, u.email, om.role
+            FROM users u
+            JOIN organization_members om ON u.id = om.user_id
+            WHERE om.organization_id = $1
+        `;
+        const { rows } = await client.query(membersQuery, [organizationId]);
 
         return NextResponse.json(rows);
     } catch (error) {

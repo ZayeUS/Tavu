@@ -12,7 +12,7 @@ import {
 } from '@/lib/auth-attempts';
 
 export default function AuthStateProvider({ children }) {
-  const { fetchUser, clearUser, setAuthReady } = useUserStore();
+  const { fetchUser, clearUser, setAuthReady, setActiveWorkspaceId } = useUserStore();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -47,10 +47,22 @@ export default function AuthStateProvider({ children }) {
           // 2. Try to fetch their full profile from PostgreSQL database
           try {
             await fetchUser(user.uid);
-            
+
+            // Set default active workspace if user has organizations and none is set
+            const userData = useUserStore.getState().user;
+            if (userData?.organizations && userData.organizations.length > 0) {
+              const currentActiveId = useUserStore.getState().activeWorkspaceId;
+              const hasCurrentWorkspace = userData.organizations.some(org => org.id === currentActiveId);
+
+              if (!currentActiveId || !hasCurrentWorkspace) {
+                // Set the first organization as active workspace
+                setActiveWorkspaceId(userData.organizations[0].id);
+              }
+            }
+
             // If successful, clear any failed attempts
             clearFailedAttempts(user.uid);
-            
+
             // Start managing presence for authenticated users
             manageUserPresence(user.uid);
           } catch (error) {

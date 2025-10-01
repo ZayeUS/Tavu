@@ -70,13 +70,19 @@ export async function POST(req) {
         throw authError; // For other auth errors
       }
 
-      // 3. Create user in your database
+      // 3. Create user in your database (without organization_id)
       await txClient.query(
-        'INSERT INTO users (id, email, full_name, organization_id, role, onboarding_completed) VALUES ($1, $2, $3, $4, $5, TRUE)',
-        [firebaseUid, email, fullName, organization_id, role]
+        'INSERT INTO users (id, email, full_name, onboarding_completed) VALUES ($1, $2, $3, TRUE)',
+        [firebaseUid, email, fullName]
       );
 
-      // 4. Delete invitation
+      // 4. Add user to organization_members table
+      await txClient.query(
+        'INSERT INTO organization_members (user_id, organization_id, role) VALUES ($1, $2, $3)',
+        [firebaseUid, organization_id, role]
+      );
+
+      // 5. Delete invitation
       await txClient.query('DELETE FROM invitations WHERE token = $1', [token]);
 
       return { message: 'Invitation accepted successfully', email, fullName };

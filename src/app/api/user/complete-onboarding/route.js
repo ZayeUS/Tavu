@@ -92,10 +92,19 @@ export async function POST(req) {
     
     // Fetch the updated user profile to return to the client
     const profileQuery = `
-      SELECT u.id, u.email, u.full_name, u.username, u.is_discoverable, u.role, u.organization_id, u.onboarding_completed, u.profile_url, u.preferred_language, o.plan, o.name AS organization_name, o.type AS organization_type
+      SELECT u.id, u.email, u.full_name, u.username, u.is_discoverable, u.onboarding_completed, u.profile_url, u.preferred_language,
+             json_agg(json_build_object(
+               'id', o.id,
+               'name', o.name,
+               'plan', o.plan,
+               'type', o.type,
+               'role', om.role
+             )) as organizations
       FROM users u
-      LEFT JOIN organizations o ON u.organization_id = o.id
+      LEFT JOIN organization_members om ON u.id = om.user_id
+      LEFT JOIN organizations o ON om.organization_id = o.id
       WHERE u.id = $1
+      GROUP BY u.id, u.email, u.full_name, u.username, u.is_discoverable, u.onboarding_completed, u.profile_url, u.preferred_language
     `;
     const profileResult = await client.query(profileQuery, [uid]);
     const userProfile = profileResult.rows[0];

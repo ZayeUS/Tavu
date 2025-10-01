@@ -39,15 +39,20 @@ export async function POST(req) {
       const orgResult = await txClient.query(orgQuery, [organizationName, accountType]);
       const organizationId = orgResult.rows[0].id;
 
-      const userQuery = 'INSERT INTO users (id, email, organization_id, role) VALUES ($1, $2, $3, $4)';
-      await txClient.query(userQuery, [uid, email, organizationId, 'admin']);
+      const userQuery = 'INSERT INTO users (id, email) VALUES ($1, $2)';
+      await txClient.query(userQuery, [uid, email]);
+
+      // Add user to organization as admin
+      const memberQuery = 'INSERT INTO organization_members (user_id, organization_id, role) VALUES ($1, $2, $3)';
+      await txClient.query(memberQuery, [uid, organizationId, 'admin']);
     });
     
     // After successful creation, fetch the full user profile to return
     const profileQuery = `
-      SELECT u.id, u.email, u.full_name, u.role, u.organization_id, u.onboarding_completed, u.profile_url, u.preferred_language, o.plan, o.name AS organization_name, o.type AS organization_type
+      SELECT u.id, u.email, u.full_name, u.onboarding_completed, u.profile_url, u.preferred_language, om.role, o.plan, o.name AS organization_name, o.type AS organization_type, o.id AS organization_id
       FROM users u
-      LEFT JOIN organizations o ON u.organization_id = o.id
+      LEFT JOIN organization_members om ON u.id = om.user_id
+      LEFT JOIN organizations o ON om.organization_id = o.id
       WHERE u.id = $1
     `;
     const profileResult = await client.query(profileQuery, [uid]);

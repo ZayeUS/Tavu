@@ -180,3 +180,19 @@ WHERE is_discoverable = true;
 -- Create composite index for discoverable users by language (for language-based discovery)
 CREATE INDEX idx_users_discoverable_language ON users(is_discoverable, preferred_language) 
 WHERE is_discoverable = true;
+
+
+-- 1. ALTER the existing users table to remove the direct link to an organization.
+ALTER TABLE users DROP COLUMN organization_id;
+
+-- 2. CREATE a new table to manage the many-to-many relationship.
+CREATE TABLE organization_members (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    role user_role NOT NULL DEFAULT 'member',
+    PRIMARY KEY (user_id, organization_id) -- Ensures a user can join a workspace only once.
+);
+
+-- 3. CREATE indexes on the new table for faster queries.
+CREATE INDEX idx_organization_members_user_id ON organization_members(user_id);
+CREATE INDEX idx_organization_members_organization_id ON organization_members(organization_id);
