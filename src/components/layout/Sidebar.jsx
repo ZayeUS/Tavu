@@ -18,7 +18,6 @@ import { useRouter } from 'next/navigation';
 
 const personalNavItems = [
   { href: '/dashboard', icon: Home, label: 'Conversations' },
-  { href: '/workspaces', icon: Building2, label: 'Workspaces' },
   { href: '/connections', icon: UserPlus, label: 'Connections' },
 ];
 
@@ -104,48 +103,7 @@ export function Sidebar() {
                 )}
             </div>
 
-            {/* Workspace Selector */}
-            {organizations.length > 1 && (
-              <div className="mt-4 px-4">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={`w-full justify-between h-9 px-3 text-sm font-medium ${
-                        isSidebarCollapsed ? 'px-2' : ''
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <Building2 className="h-4 w-4 flex-shrink-0" />
-                        {!isSidebarCollapsed && (
-                          <span className="truncate">
-                            {activeWorkspace?.name || 'Select Workspace'}
-                          </span>
-                        )}
-                      </div>
-                      {!isSidebarCollapsed && <ChevronDown className="h-4 w-4 flex-shrink-0" />}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-[--radix-dropdown-menu-trigger-width] min-w-56">
-                    {organizations.map((org) => (
-                      <DropdownMenuItem
-                        key={org.id}
-                        onClick={() => handleWorkspaceChange(org.id)}
-                        className={activeWorkspaceId === org.id ? 'bg-accent' : ''}
-                      >
-                        <Building2 className="mr-2 h-4 w-4" />
-                        <div className="flex flex-col">
-                          <span className="font-medium">{org.name}</span>
-                          <span className="text-xs text-muted-foreground capitalize">
-                            {org.type} • {org.role}
-                          </span>
-                        </div>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
+            {/* Workspace Selector - Hidden for now */}
 
             <nav className="mt-5 flex-1 px-2 space-y-1">
             {navItems.map((item) => (
