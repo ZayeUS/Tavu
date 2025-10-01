@@ -36,9 +36,10 @@ export async function POST(req) {
     }
 
     await withTransaction(client, async (txClient) => {
-      const orgName = fullName ? `${fullName}'s Organization` : `${email.split('@')[0]}'s Organization`;
-      const orgQuery = 'INSERT INTO organizations (name) VALUES ($1) RETURNING id';
-      const orgResult = await txClient.query(orgQuery, [orgName]);
+      // All users get a personal workspace by default
+      const orgName = fullName ? `${fullName}'s Personal` : `${email.split('@')[0]}'s Personal`;
+      const orgQuery = 'INSERT INTO organizations (name, type) VALUES ($1, $2) RETURNING id';
+      const orgResult = await txClient.query(orgQuery, [orgName, 'personal']);
       const organizationId = orgResult.rows[0].id;
 
       const userQuery = 'INSERT INTO users (id, email, full_name, onboarding_completed) VALUES ($1, $2, $3, $4)';

@@ -82,7 +82,30 @@ export async function POST(req) {
         [firebaseUid, organization_id, role]
       );
 
-      // 5. Delete invitation
+      // 5. Add user to general chat if it's a business workspace
+      const orgTypeResult = await txClient.query(
+        'SELECT type FROM organizations WHERE id = $1',
+        [organization_id]
+      );
+      
+      if (orgTypeResult.rows.length > 0 && orgTypeResult.rows[0].type === 'business') {
+        // Find the general chat for this organization (look for workspace name pattern)
+        const generalChatResult = await txClient.query(
+          'SELECT id FROM groups WHERE created_by IN (SELECT user_id FROM organization_members WHERE organization_id = $1) AND name LIKE $2',
+          [organization_id, '%-%']
+        );
+        
+        if (generalChatResult.rows.length > 0) {
+          const generalChatId = generalChatResult.rows[0].id;
+          // Add the new member to the general chat
+          await txClient.query(
+            'INSERT INTO group_members (group_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+            [generalChatId, firebaseUid]
+          );
+        }
+      }
+
+      // 6. Delete invitation
       await txClient.query('DELETE FROM invitations WHERE token = $1', [token]);
 
       return { message: 'Invitation accepted successfully', email, fullName };

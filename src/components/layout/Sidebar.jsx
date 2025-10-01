@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { Home, Users, Briefcase, User, LogOut, ChevronLeft, ChevronRight, Settings, Menu, UserPlus, Building2, ChevronDown } from 'lucide-react';
+import { Home, User, LogOut, ChevronLeft, ChevronRight, Settings, Menu, UserPlus, Building2, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
@@ -18,23 +18,19 @@ import { useRouter } from 'next/navigation';
 
 const personalNavItems = [
   { href: '/dashboard', icon: Home, label: 'Conversations' },
+  { href: '/workspaces', icon: Building2, label: 'Workspaces' },
   { href: '/connections', icon: UserPlus, label: 'Connections' },
-  { href: '/profile', icon: User, label: 'Profile' },
 ];
 
 const businessNavItems = [
   { href: '/dashboard', icon: Home, label: 'Conversations' },
-  { href: '/connections', icon: UserPlus, label: 'Connections' },
-  { href: '/workspace', icon: Users, label: 'Business' },
-  { href: '/billing', icon: Briefcase, label: 'Billing' },
-  { href: '/profile', icon: User, label: 'Profile' },
 ];
 
 export function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isSidebarCollapsed, setIsSidebarCollapsed, activeWorkspaceId, setActiveWorkspaceId } = useUserStore();
-  
+
   // Get user's organizations and active workspace
   const organizations = user?.organizations || [];
   const activeWorkspace = organizations.find(org => org.id === activeWorkspaceId) || organizations[0];
@@ -233,14 +229,6 @@ export function Sidebar() {
                           <span>Profile</span>
                       </Link>
                     </DropdownMenuItem>
-                    {isBusinessAccount && (
-                      <DropdownMenuItem asChild>
-                          <Link href="/workspace/settings">
-                            <Settings className="mr-2 h-4 w-4" />
-                            <span>Business Settings</span>
-                          </Link>
-                      </DropdownMenuItem>
-                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
                         <LogOut className="mr-2 h-4 w-4" />

@@ -13,7 +13,7 @@ import { toast } from 'sonner';
 import { auth } from '@/lib/firebase';
 import { useAnimationVariants } from '@/lib/animation-utils';
 
-export function CreateGroupDialog({ isOpen, onClose, onGroupCreated }) {
+export function CreateGroupDialog({ isOpen, onClose, onGroupCreated, activeWorkspaceId }) {
   const [groupName, setGroupName] = useState('');
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [isCreating, setIsCreating] = useState(false);
@@ -62,7 +62,8 @@ export function CreateGroupDialog({ isOpen, onClose, onGroupCreated }) {
         },
         body: JSON.stringify({
           name: groupName.trim(),
-          memberIds: selectedMembers.map(member => member.id)
+          memberIds: selectedMembers.map(member => member.id),
+          organizationId: activeWorkspaceId
         })
       });
 
@@ -145,7 +146,7 @@ export function CreateGroupDialog({ isOpen, onClose, onGroupCreated }) {
                         {member.full_name}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        @{member.username}
+                        @{member.username || 'no-username'}
                       </p>
                     </div>
                     <Button

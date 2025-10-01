@@ -15,12 +15,12 @@ export async function POST(request) {
     const userId = decodedToken.uid;
 
     // Parse request body
-    const { name, memberIds } = await request.json();
+    const { name, memberIds, organizationId } = await request.json();
 
     // Validate input
-    if (!name || !Array.isArray(memberIds)) {
+    if (!name || !Array.isArray(memberIds) || !organizationId) {
       return NextResponse.json(
-        { error: 'Group name and member IDs are required' },
+        { error: 'Group name, member IDs, and organization ID are required' },
         { status: 400 }
       );
     }
@@ -41,10 +41,23 @@ export async function POST(request) {
     try {
       await client.query('BEGIN');
 
+      // Verify user is a member of the organization
+      const membershipCheck = await client.query(
+        'SELECT 1 FROM organization_members WHERE user_id = $1 AND organization_id = $2',
+        [userId, organizationId]
+      );
+
+      if (membershipCheck.rows.length === 0) {
+        return NextResponse.json(
+          { error: 'You are not a member of this workspace' },
+          { status: 403 }
+        );
+      }
+
       // Create the group
       const groupResult = await client.query(
-        'INSERT INTO groups (name, created_by) VALUES ($1, $2) RETURNING *',
-        [name, userId]
+        'INSERT INTO groups (name, created_by, organization_id) VALUES ($1, $2, $3) RETURNING *',
+        [name, userId, organizationId]
       );
       const group = groupResult.rows[0];
 

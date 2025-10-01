@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 
 // No mock chat data - only guest chats
 
-export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat }) {
+export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToList, onCreateGuestChat, isBusinessWorkspace }) {
   const [message, setMessage] = useState('');
   const [guestMessages, setGuestMessages] = useState([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
@@ -295,18 +295,23 @@ export const ChatArea = memo(function ChatArea({ selectedConversation, onBackToL
             <div>
               <h3 className="text-xl font-semibold mb-3 text-foreground">Welcome to Tavu</h3>
               <p className="text-sm leading-relaxed mb-6">
-                Select a conversation from the sidebar to start chatting, or create a new guest chat to begin.
+                {isBusinessWorkspace 
+                  ? 'Select a conversation from the sidebar to start chatting with your team.'
+                  : 'Select a conversation from the sidebar to start chatting, or create a new guest chat to begin.'
+                }
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Button
-                  size="sm"
-                  className="gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 rounded-full px-6"
-                  onClick={onCreateGuestChat}
-                >
-                  <Plus className="w-4 h-4" />
-                  New Chat
-                </Button>
-              </div>
+              {!isBusinessWorkspace && (
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button
+                    size="sm"
+                    className="gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 rounded-full px-6"
+                    onClick={onCreateGuestChat}
+                  >
+                    <Plus className="w-4 h-4" />
+                    New Chat
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>

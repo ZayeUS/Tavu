@@ -21,7 +21,7 @@ async function withTransaction(dbClient, callback) {
 }
 
 export async function POST(req) {
-  const { uid, email, accountType = 'personal' } = await req.json();
+  const { uid, email } = await req.json();
 
   if (!uid || !email) {
     return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
@@ -30,13 +30,12 @@ export async function POST(req) {
   const client = await pool.connect();
 
   try {
-    const organizationName = accountType === 'business' 
-      ? `${email.split('@')[0]}'s Business` 
-      : `${email.split('@')[0]}'s Personal`;
-    
+    // All users get a personal workspace by default
+    const organizationName = `${email.split('@')[0]}'s Personal`;
+
     await withTransaction(client, async (txClient) => {
       const orgQuery = 'INSERT INTO organizations (name, type) VALUES ($1, $2) RETURNING id';
-      const orgResult = await txClient.query(orgQuery, [organizationName, accountType]);
+      const orgResult = await txClient.query(orgQuery, [organizationName, 'personal']);
       const organizationId = orgResult.rows[0].id;
 
       const userQuery = 'INSERT INTO users (id, email) VALUES ($1, $2)';

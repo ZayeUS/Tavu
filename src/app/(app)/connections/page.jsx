@@ -189,7 +189,7 @@ export default function ConnectionsPage() {
             {user.username}
           </Badge>
         </div>
-        <p className="text-xs md:text-sm text-muted-foreground truncate">@{user.username}</p>
+        <p className="text-xs md:text-sm text-muted-foreground truncate">@{user.username || 'no-username'}</p>
       </div>
       {showActions && (
         <div className="flex gap-1 md:gap-2 flex-shrink-0">

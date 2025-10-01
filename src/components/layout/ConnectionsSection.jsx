@@ -4,29 +4,28 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Users, 
-  MessageCircle, 
-  Loader2,
-  AtSign
+  Loader2
 } from 'lucide-react';
 import { useAnimationVariants } from '@/lib/animation-utils';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { PaginatedList } from '@/components/ui/Pagination';
-import { ConversationItem } from '@/components/ui/ConversationItem';
 import { SecureAvatar } from '@/components/ui/SecureAvatar';
 import StatusIndicator from '@/components/ui/StatusIndicator';
 import { toast } from 'sonner';
 import { auth } from '@/lib/firebase';
 
-export function ConnectionsSection({ onStartConversation }) {
+export function ConnectionsSection({ isBusinessWorkspace, activeWorkspaceId }) {
   const [connections, setConnections] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const { getVariants, getTransition, getHover, getTap, shouldAnimate } = useAnimationVariants();
 
-  // Fetch connections on component mount
+  // Fetch connections or team members on component mount
   useEffect(() => {
-    fetchConnections();
-  }, []);
+    if (isBusinessWorkspace) {
+      fetchTeamMembers();
+    } else {
+      fetchConnections();
+    }
+  }, [isBusinessWorkspace, activeWorkspaceId]);
 
   const fetchConnections = async () => {
     try {
@@ -51,30 +50,29 @@ export function ConnectionsSection({ onStartConversation }) {
     }
   };
 
-  const startConversation = async (recipientId) => {
+  const fetchTeamMembers = async () => {
     try {
       const token = await auth.currentUser.getIdToken();
-      const response = await fetch('/api/conversations/create', {
-        method: 'POST',
+      const response = await fetch(`/api/workspace/members?organizationId=${activeWorkspaceId}`, {
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ recipientId: recipientId })
+        }
       });
 
-      const data = await response.json();
-
       if (response.ok) {
-        onStartConversation(data.conversation);
+        const data = await response.json();
+        setConnections(data || []);
       } else {
-        toast.error(data.message || 'Failed to start conversation');
+        toast.error('Failed to fetch team members');
       }
     } catch (error) {
-      console.error('Error starting conversation:', error);
-      toast.error('Failed to start conversation');
+      console.error('Error fetching team members:', error);
+      toast.error('Failed to fetch team members');
+    } finally {
+      setIsLoading(false);
     }
   };
+
 
   const UserCard = ({ user }) => (
     <motion.div
@@ -108,23 +106,8 @@ export function ConnectionsSection({ onStartConversation }) {
         <div className="flex items-center gap-2 mb-1">
           <h3 className="font-semibold truncate text-sm text-foreground">{user.full_name}</h3>
         </div>
-        <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
+        <p className="text-xs text-muted-foreground truncate">@{user.username || 'no-username'}</p>
       </div>
-      <motion.div
-        whileHover={getHover({ scale: 1.05 })}
-        whileTap={getTap({ scale: 0.95 })}
-        transition={getTransition({ type: "spring", stiffness: 400, damping: 25 })}
-      >
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => startConversation(user.id)}
-          className="gap-2 text-xs px-4 py-2 transition-all duration-200 hover:bg-primary hover:text-primary-foreground"
-        >
-          <MessageCircle className="h-3 w-3" />
-          Chat
-        </Button>
-      </motion.div>
     </motion.div>
   );
 
@@ -150,8 +133,15 @@ export function ConnectionsSection({ onStartConversation }) {
       <div className="w-16 h-16 bg-gradient-to-br from-purple-500/10 to-purple-600/10 backdrop-blur-sm border border-purple-200/20 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
         <Users className="h-8 w-8 text-purple-600" />
       </div>
-      <h3 className="font-semibold mb-2 text-sm text-foreground">No connections yet</h3>
-      <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">Connect with people to start conversations and build your network</p>
+      <h3 className="font-semibold mb-2 text-sm text-foreground">
+        {isBusinessWorkspace ? 'No team members yet' : 'No connections yet'}
+      </h3>
+      <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
+        {isBusinessWorkspace 
+          ? 'Invite team members to start collaborating in this workspace'
+          : 'Connect with people to start conversations and build your network'
+        }
+      </p>
     </motion.div>
   );
 
@@ -166,18 +156,9 @@ export function ConnectionsSection({ onStartConversation }) {
           items={connections}
           itemsPerPage={5}
           renderItem={(user, index) => (
-            <ConversationItem
+            <UserCard
               key={user.id}
-              conversation={{
-                id: user.id,
-                name: user.full_name,
-                subtitle: `@${user.username}`,
-                isActive: true
-              }}
-              isSelected={false}
-              onClick={() => startConversation(user.id)}
-              type="connection"
-              className="h-20"
+              user={user}
             />
           )}
           emptyMessage="No connections found"

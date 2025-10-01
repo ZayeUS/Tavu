@@ -20,12 +20,14 @@ import { FeedbackDialog } from '@/components/dialogs/FeedbackDialog';
 
 // No mock conversations - only temporary guest chats
 
-export const ConversationsList = forwardRef(({ selectedConversation, onSelectConversation, onCreateGuestChat, onStartConversation, refreshTrigger }, ref) => {
+export const ConversationsList = forwardRef(({ selectedConversation, onSelectConversation, onCreateGuestChat, refreshTrigger, activeWorkspaceId, isBusinessWorkspace, activeWorkspace, setActiveWorkspaceId }, ref) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [guestChats, setGuestChats] = useState([]);
   const [groups, setGroups] = useState([]);
+  const [generalChat, setGeneralChat] = useState(null);
   const [loadingGuestChats, setLoadingGuestChats] = useState(true);
   const [loadingGroups, setLoadingGroups] = useState(true);
+  const [loadingGeneralChat, setLoadingGeneralChat] = useState(false);
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   const user = useUserStore(state => state.user);
   const isMobile = useIsMobile();
@@ -36,20 +38,27 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
     if (user?.id) {
       fetchGuestChats();
       fetchGroups();
+      if (activeWorkspaceId && isBusinessWorkspace) {
+        fetchGeneralChat();
+      }
     } else {
       // If no user, stop loading
       setLoadingGuestChats(false);
       setLoadingGroups(false);
+      setLoadingGeneralChat(false);
     }
-  }, [user?.id]);
+  }, [user?.id, activeWorkspaceId, isBusinessWorkspace]);
 
   // Respond to refresh trigger from parent
   useEffect(() => {
     if (refreshTrigger > 0 && user?.id) {
       fetchGuestChats();
       fetchGroups();
+      if (activeWorkspaceId && isBusinessWorkspace) {
+        fetchGeneralChat();
+      }
     }
-  }, [refreshTrigger, user?.id]);
+  }, [refreshTrigger, user?.id, activeWorkspaceId, isBusinessWorkspace]);
 
   const fetchGuestChats = async () => {
     setLoadingGuestChats(true);
@@ -70,7 +79,8 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
     setLoadingGroups(true);
     try {
       const token = await auth.currentUser.getIdToken();
-      const response = await fetch('/api/groups', {
+      // Fetch groups from all workspaces so users can see and switch to groups from different workspaces
+      const response = await fetch('/api/groups?allWorkspaces=true', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -86,25 +96,79 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
     }
   };
 
+  const fetchGeneralChat = async () => {
+    setLoadingGeneralChat(true);
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const response = await fetch('/api/workspace/general-chat', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setGeneralChat(data.group);
+      }
+    } catch (error) {
+      console.error('Error fetching general chat:', error);
+    } finally {
+      setLoadingGeneralChat(false);
+    }
+  };
+
   // No mock conversations to filter
 
   const filteredGuestChats = guestChats.filter(chat =>
     chat.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredGroups = groups.filter(group =>
-    group.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredGroups = groups.filter(group => {
+    // Filter by search query
+    const matchesSearch = group.name.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    // Filter out general chat from current workspace (it's displayed separately)
+    const isGeneralChat = group.name.includes('-') && group.name.match(/^.+-\w+$/);
+    const isCurrentWorkspaceGeneralChat = isGeneralChat && group.organization_id === activeWorkspaceId;
+    
+    return matchesSearch && !isCurrentWorkspaceGeneralChat;
+  });
 
   const handleGroupCreated = (newGroup) => {
     setGroups(prev => [newGroup, ...prev]);
+  };
+
+  const handleGroupSelect = (group) => {
+    // Check if the group belongs to a different workspace
+    if (group.organization_id && group.organization_id !== activeWorkspaceId) {
+      // Switch to the group's workspace first
+      setActiveWorkspaceId(group.organization_id);
+      // The conversation will be selected after the workspace switch completes
+      // We'll handle this in a useEffect that watches for workspace changes
+    }
+    
+    // Select the conversation
+    onSelectConversation({
+      id: `group-${group.id}`,
+      name: group.name,
+      message: `${group.members.length} members`,
+      timestamp: new Date(group.created_at).toLocaleDateString(),
+      avatar: 'GC',
+      isUnread: false,
+      isGroupChat: true,
+      groupId: group.id,
+      groupData: group
+    });
   };
 
   // Expose refresh function to parent component
   useImperativeHandle(ref, () => ({
     refreshConversations: async () => {
       if (user?.id) {
-        await Promise.all([fetchGuestChats(), fetchGroups()]);
+        const promises = [fetchGuestChats(), fetchGroups()];
+        if (activeWorkspaceId && isBusinessWorkspace) {
+          promises.push(fetchGeneralChat());
+        }
+        await Promise.all(promises);
       }
     }
   }));
@@ -120,17 +184,19 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
             </div>
             <h2 className="font-semibold text-lg text-foreground">Conversations</h2>
           </div>
-          <div className="flex gap-2">
-            <Button
-              onClick={onCreateGuestChat}
-              size="sm"
-              className="gap-1.5 text-xs bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 rounded-full px-4"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">New Chat</span>
-              <span className="sm:hidden">New</span>
-            </Button>
-          </div>
+          {!isBusinessWorkspace && (
+            <div className="flex gap-2">
+              <Button
+                onClick={onCreateGuestChat}
+                size="sm"
+                className="gap-1.5 text-xs bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 rounded-full px-4"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">New Chat</span>
+                <span className="sm:hidden">New</span>
+              </Button>
+            </div>
+          )}
         </div>
         
         <div className="relative">
@@ -148,7 +214,11 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
       <PullToRefreshContainer
         onRefresh={async () => {
           if (user?.id) {
-            await Promise.all([fetchGuestChats(), fetchGroups()]);
+            const promises = [fetchGuestChats(), fetchGroups()];
+            if (activeWorkspaceId && isBusinessWorkspace) {
+              promises.push(fetchGeneralChat());
+            }
+            await Promise.all(promises);
           }
         }}
         className="flex-1 overflow-y-auto flex flex-col"
@@ -160,8 +230,40 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
               <div className="p-1.5 rounded-md bg-primary/10">
                 <Users className="h-3.5 w-3.5 text-primary" />
               </div>
-              <h3 className="text-sm font-medium text-foreground">Personal</h3>
+              <h3 className="text-sm font-medium text-foreground">
+                {isBusinessWorkspace ? 'Team Chats' : 'Personal'}
+              </h3>
             </div>
+            
+            {/* General Chat for Business Workspaces */}
+            {isBusinessWorkspace && generalChat && (
+              <div className="mb-4">
+                <ConversationItem
+                  key={`general-${generalChat.id}`}
+                  conversation={{
+                    id: `general-${generalChat.id}`,
+                    name: generalChat.name,
+                    subtitle: `${generalChat.members.length} members`,
+                    timestamp: new Date(generalChat.created_at).toLocaleDateString(),
+                    isActive: true
+                  }}
+                  isSelected={selectedConversation?.id === `general-${generalChat.id}`}
+                  onClick={() => onSelectConversation({
+                    id: `general-${generalChat.id}`,
+                    name: generalChat.name,
+                    message: `${generalChat.members.length} members`,
+                    timestamp: new Date(generalChat.created_at).toLocaleDateString(),
+                    avatar: 'GC',
+                    isUnread: false,
+                    isGroupChat: true,
+                    groupId: generalChat.id,
+                    groupData: generalChat
+                  })}
+                  type="group"
+                  className="h-20 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200/50 dark:border-blue-800/50"
+                />
+              </div>
+            )}
             
             {/* Groups within Personal */}
             {filteredGroups.length > 0 && (
@@ -180,17 +282,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
                         isActive: true
                       }}
                       isSelected={selectedConversation?.id === `group-${group.id}`}
-                      onClick={() => onSelectConversation({
-                        id: `group-${group.id}`,
-                        name: group.name,
-                        message: `${group.members.length} members`,
-                        timestamp: new Date(group.created_at).toLocaleDateString(),
-                        avatar: 'GC',
-                        isUnread: false,
-                        isGroupChat: true,
-                        groupId: group.id,
-                        groupData: group
-                      })}
+                      onClick={() => handleGroupSelect(group)}
                       type="group"
                       className="h-20"
                     />
@@ -238,33 +330,40 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
             )}
           </div>
 
-          {/* Connections Section */}
+          {/* Connections/Team Section */}
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="p-1.5 rounded-md bg-purple-500/10">
                   <Users className="h-3.5 w-3.5 text-purple-600" />
                 </div>
-                <h3 className="text-sm font-medium text-foreground">Connections</h3>
+                <h3 className="text-sm font-medium text-foreground">
+                  {isBusinessWorkspace ? 'Team Members' : 'Connections'}
+                </h3>
               </div>
-              <Button
-                size="sm"
-                variant="outline"
-                className="gap-1.5 text-xs hover:bg-purple-50 hover:border-purple-200 dark:hover:bg-purple-900/20 dark:hover:border-purple-800"
-                onClick={() => router.push('/connections')}
-              >
-                <Users className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Find</span>
-              </Button>
+              {!isBusinessWorkspace && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5 text-xs hover:bg-purple-50 hover:border-purple-200 dark:hover:bg-purple-900/20 dark:hover:border-purple-800"
+                  onClick={() => router.push('/connections')}
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Find</span>
+                </Button>
+              )}
             </div>
             <div>
-              <ConnectionsSection onStartConversation={onStartConversation} />
+              <ConnectionsSection 
+                isBusinessWorkspace={isBusinessWorkspace}
+                activeWorkspaceId={activeWorkspaceId}
+              />
             </div>
           </div>
 
 
           {/* Loading State with Skeleton */}
-          {(loadingGuestChats || loadingGroups) && (
+          {(loadingGuestChats || loadingGroups || loadingGeneralChat) && (
             <div className="space-y-6">
               <div>
                 <div className="flex items-center gap-3 mb-4">
@@ -293,7 +392,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
           )}
 
           {/* Empty State for Personal Section */}
-          {!loadingGuestChats && !loadingGroups && filteredGuestChats.length === 0 && filteredGroups.length === 0 && (
+          {!loadingGuestChats && !loadingGroups && !loadingGeneralChat && filteredGuestChats.length === 0 && filteredGroups.length === 0 && (!isBusinessWorkspace || !generalChat) && (
             <div className="flex flex-col items-center justify-center h-64 text-center p-6">
               <div className="text-muted-foreground">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
@@ -308,7 +407,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
                     : 'Create your first conversation to start connecting with people.'
                   }
                 </p>
-                {!searchQuery && (
+                {!searchQuery && !isBusinessWorkspace && (
                   <div className="flex gap-2">
                     <Button
                       onClick={onCreateGuestChat}
@@ -345,22 +444,6 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
             </Button>
           </div>
 
-          {/* Workspaces Coming Soon - Bottom Section */}
-          <div className="py-4 border-t border-border/20 px-4">
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border border-orange-200/50 dark:border-orange-800/50">
-              <div className="p-2 rounded-md bg-orange-500/10">
-                <Building2 className="h-4 w-4 text-orange-600" />
-              </div>
-              <div className="flex-1">
-                <h4 className="text-sm font-medium text-orange-900 dark:text-orange-100">
-                  Workspaces
-                </h4>
-                <p className="text-xs text-orange-700 dark:text-orange-300">
-                  Coming soon - Collaborate with teams
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </PullToRefreshContainer>
 

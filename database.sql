@@ -57,6 +57,7 @@ CREATE TABLE guest_chat_rooms (
 
 -- Table for Audit Logs to track significant actions within an organization.
 CREATE TYPE audit_log_action AS ENUM (
+    'organization.created',
     'organization.name.updated',
     'user.invited',
     'user.role.updated',
@@ -196,3 +197,12 @@ CREATE TABLE organization_members (
 -- 3. CREATE indexes on the new table for faster queries.
 CREATE INDEX idx_organization_members_user_id ON organization_members(user_id);
 CREATE INDEX idx_organization_members_organization_id ON organization_members(organization_id);
+
+ALTER TABLE groups
+ADD COLUMN organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE;
+
+ALTER TABLE guest_chat_rooms
+ADD COLUMN organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE;
+
+CREATE INDEX idx_groups_organization_id ON groups(organization_id);
+CREATE INDEX idx_guest_chat_rooms_organization_id ON guest_chat_rooms(organization_id);

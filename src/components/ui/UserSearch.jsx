@@ -203,7 +203,7 @@ export function UserSearch({ onUserSelect, placeholder = "Search for users...", 
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        @{user.username}
+                        @{user.username || 'no-username'}
                       </p>
                     </div>
                   </motion.div>

@@ -17,28 +17,19 @@ import { useIsMobile } from '@/hooks/use-mobile';
 export default function ConversationsPage() {
   const router = useRouter();
   const user = useUserStore(state => state.user);
+  const activeWorkspaceId = useUserStore(state => state.activeWorkspaceId);
+  const setActiveWorkspaceId = useUserStore(state => state.setActiveWorkspaceId);
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [activeDialog, setActiveDialog] = useState(null); // 'new-chat', 'group', 'guest'
   const [refreshTrigger, setRefreshTrigger] = useState(0); // Trigger for refreshing conversations
   const conversationsListRef = useRef(null);
   const isMobile = useIsMobile();
 
-  const handleStartConversation = (conversation) => {
-    // Set the conversation to open in the chat area
-    setSelectedConversation({
-      id: conversation.id,
-      name: conversation.participants?.recipientUser?.name || 'Direct Chat',
-      message: 'Start a conversation...',
-      timestamp: 'Now',
-      avatar: 'DC',
-      isUnread: false,
-      isDirectChat: true,
-      conversationId: conversation.id,
-      url: conversation.url,
-      recipientProfileUrl: conversation.participants?.recipientUser?.profile_url,
-      recipientName: conversation.participants?.recipientUser?.name
-    });
-  };
+  // Get active workspace info
+  const organizations = user?.organizations || [];
+  const activeWorkspace = organizations.find(org => org.id === activeWorkspaceId) || organizations[0];
+  const isBusinessWorkspace = activeWorkspace?.type === 'business';
+
 
   const handleSelectConversation = (conversation) => {
     // All conversations (including groups) should open in the chat area
@@ -112,8 +103,11 @@ export default function ConversationsPage() {
           selectedConversation={selectedConversation}
           onSelectConversation={handleSelectConversation}
           onCreateGuestChat={handleNewChatClick}
-          onStartConversation={handleStartConversation}
           refreshTrigger={refreshTrigger}
+          activeWorkspaceId={activeWorkspaceId}
+          isBusinessWorkspace={isBusinessWorkspace}
+          activeWorkspace={activeWorkspace}
+          setActiveWorkspaceId={setActiveWorkspaceId}
         />
         </div>
         
@@ -126,6 +120,7 @@ export default function ConversationsPage() {
             selectedConversation={selectedConversation}
             onBackToList={() => setSelectedConversation(null)}
             onCreateGuestChat={handleNewChatClick}
+            isBusinessWorkspace={isBusinessWorkspace}
           />
         </div>
       </div>
@@ -143,6 +138,7 @@ export default function ConversationsPage() {
         isOpen={activeDialog === 'group'}
         onClose={() => setActiveDialog(null)}
         onGroupCreated={handleGroupCreated}
+        activeWorkspaceId={activeWorkspaceId}
       />
 
       {/* Create Guest Chat Dialog */}

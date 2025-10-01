@@ -12,12 +12,26 @@ async function verifyAdmin(req) {
     const decodedToken = await auth.verifyIdToken(token);
     const uid = decodedToken.uid;
     const client = await pool.connect();
-    const result = await client.query('SELECT role, organization_id FROM users WHERE id = $1', [uid]);
+    // Get user's role in the active workspace
+    const result = await client.query(`
+      SELECT om.role, om.organization_id 
+      FROM organization_members om 
+      WHERE om.user_id = $1
+    `, [uid]);
     client.release();
-    if (result.rows.length === 0 || result.rows[0].role !== 'admin') {
+    
+    if (result.rows.length === 0) {
+      return { error: 'User not found in any workspace', status: 404 };
+    }
+    
+    // For now, check if user is admin in any workspace
+    // In the future, we might want to check specific workspace
+    const adminWorkspace = result.rows.find(row => row.role === 'admin');
+    if (!adminWorkspace) {
       return { error: 'Forbidden', status: 403 };
     }
-    return { uid, organizationId: result.rows[0].organization_id };
+    
+    return { uid, organizationId: adminWorkspace.organization_id };
   } catch (error) {
     console.error('Error verifying token:', error);
     if (error.code && error.code.startsWith('auth/')) {

@@ -218,7 +218,7 @@ export default function DirectChatPage() {
               </div>
               <div className="flex-1">
                 <h1 className="font-semibold">{otherUser.full_name}</h1>
-                <p className="text-sm text-muted-foreground">@{otherUser.username}</p>
+                <p className="text-sm text-muted-foreground">@{otherUser.username || 'no-username'}</p>
               </div>
             </div>
 

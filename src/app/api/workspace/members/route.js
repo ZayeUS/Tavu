@@ -59,7 +59,7 @@ export async function GET(req) {
 
         // Then, fetch all members of that organization
         const membersQuery = `
-            SELECT u.full_name, u.email, om.role
+            SELECT u.id, u.full_name, u.email, u.username, u.profile_url, om.role
             FROM users u
             JOIN organization_members om ON u.id = om.user_id
             WHERE om.organization_id = $1
