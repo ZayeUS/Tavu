@@ -71,8 +71,8 @@ export async function POST(req) {
             const randomNumber = Math.floor(100000 + Math.random() * 900000);
             const generalChatName = `${name.trim()}-${randomNumber}`;
             
-            const groupQuery = 'INSERT INTO groups (name, created_by) VALUES ($1, $2) RETURNING id';
-            const groupResult = await client.query(groupQuery, [generalChatName, uid]);
+            const groupQuery = 'INSERT INTO groups (name, created_by, organization_id) VALUES ($1, $2, $3) RETURNING id';
+            const groupResult = await client.query(groupQuery, [generalChatName, uid, organizationId]);
             const groupId = groupResult.rows[0].id;
 
             // Add the creator to the general chat

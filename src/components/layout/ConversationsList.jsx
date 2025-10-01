@@ -35,11 +35,15 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
 
   // Fetch guest chats and groups when user is available
   useEffect(() => {
-    if (user?.id) {
+    if (user?.id && activeWorkspaceId) {
       fetchGuestChats();
       fetchGroups();
-      if (activeWorkspaceId && isBusinessWorkspace) {
+      if (isBusinessWorkspace) {
         fetchGeneralChat();
+      } else {
+        // Clear general chat when switching to personal workspace
+        setGeneralChat(null);
+        setLoadingGeneralChat(false);
       }
     } else {
       // If no user, stop loading
@@ -51,11 +55,15 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
 
   // Respond to refresh trigger from parent
   useEffect(() => {
-    if (refreshTrigger > 0 && user?.id) {
+    if (refreshTrigger > 0 && user?.id && activeWorkspaceId) {
       fetchGuestChats();
       fetchGroups();
-      if (activeWorkspaceId && isBusinessWorkspace) {
+      if (isBusinessWorkspace) {
         fetchGeneralChat();
+      } else {
+        // Clear general chat when refreshing personal workspace
+        setGeneralChat(null);
+        setLoadingGeneralChat(false);
       }
     }
   }, [refreshTrigger, user?.id, activeWorkspaceId, isBusinessWorkspace]);
@@ -79,8 +87,8 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
     setLoadingGroups(true);
     try {
       const token = await auth.currentUser.getIdToken();
-      // Fetch groups from all workspaces so users can see and switch to groups from different workspaces
-      const response = await fetch('/api/groups?allWorkspaces=true', {
+      // Fetch groups from the current workspace only
+      const response = await fetch(`/api/groups?workspaceId=${activeWorkspaceId}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -100,7 +108,7 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
     setLoadingGeneralChat(true);
     try {
       const token = await auth.currentUser.getIdToken();
-      const response = await fetch('/api/workspace/general-chat', {
+      const response = await fetch(`/api/workspace/general-chat?workspaceId=${activeWorkspaceId}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -108,9 +116,13 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
       if (response.ok) {
         const data = await response.json();
         setGeneralChat(data.group);
+      } else {
+        // If no general chat found for this workspace, clear it
+        setGeneralChat(null);
       }
     } catch (error) {
       console.error('Error fetching general chat:', error);
+      setGeneralChat(null);
     } finally {
       setLoadingGeneralChat(false);
     }
@@ -163,9 +175,9 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
   // Expose refresh function to parent component
   useImperativeHandle(ref, () => ({
     refreshConversations: async () => {
-      if (user?.id) {
+      if (user?.id && activeWorkspaceId) {
         const promises = [fetchGuestChats(), fetchGroups()];
-        if (activeWorkspaceId && isBusinessWorkspace) {
+        if (isBusinessWorkspace) {
           promises.push(fetchGeneralChat());
         }
         await Promise.all(promises);
@@ -213,9 +225,9 @@ export const ConversationsList = forwardRef(({ selectedConversation, onSelectCon
       {/* Conversations List */}
       <PullToRefreshContainer
         onRefresh={async () => {
-          if (user?.id) {
+          if (user?.id && activeWorkspaceId) {
             const promises = [fetchGuestChats(), fetchGroups()];
-            if (activeWorkspaceId && isBusinessWorkspace) {
+            if (isBusinessWorkspace) {
               promises.push(fetchGeneralChat());
             }
             await Promise.all(promises);
